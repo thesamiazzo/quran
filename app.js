@@ -1609,6 +1609,27 @@
     }).catch(function () { state.tjData = null; });
   }
 
+  // Conventional teaching-mushaf palette. Keyed by the rule classes the source
+  // carries, so the colours follow the printed scheme rather than the API's.
+  var CLASS_STYLE = {
+    madda_necessary: ['lazim', 6],      // مد لازم — بنفسجي
+    madda_permissible: ['jais', 0],     // مد جائز — أخضر
+    madda_obligatory: ['wajib', 0],     // مد واجب — برتقالي
+    madda_normal: ['tabii', 2],         // مد طبيعي — أصفر
+    ikhafa: ['ikhfa', 2],
+    ikhafa_shafawi: ['ikhfa', 2],
+    ghunnah: ['ikhfa', 2],              // الغنة تُلوَّن مع الإخفاء بالأزرق
+    idgham_ghunnah: ['idgham', 2],
+    idgham_wo_ghunnah: ['idgham', 0],
+    idgham_shafawi: ['idgham', 0],
+    idgham_mutajanisayn: ['idgham', 0],
+    idgham_mutaqaribayn: ['idgham', 0],
+    ham_wasl: ['silent', 0],
+    laam_shamsiyah: ['silent', 0],
+    slnt: ['silent', 0],
+    qalaqah: ['qalqalah', 0]
+  };
+
   function verseHTML(s, a) {
     var text = surah(s).verses[a - 1];
     var body = esc(text);
@@ -1618,9 +1639,10 @@
         body = segs.map(function (seg) {
           var meta = state.tjData.classes[seg[0]];
           var txt = esc(seg[1]);
-          if (!meta || !meta.name || meta.family === 'other') return txt;
-          return '<span class="tj f-' + meta.family + '"' +
-            (meta.count ? ' data-c="' + ar(meta.count) + '"' : '') + '>' + txt + '</span>';
+          if (!meta || !meta.name) return txt;
+          var style = CLASS_STYLE[meta.name];
+          if (!style) return txt;
+          return '<span class="tj f-' + style[0] + '">' + txt + '</span>';
         }).join('');
       }
     }
@@ -1629,44 +1651,47 @@
   }
 
   var TJ_KEY = [
-    { family: 'madd', name: 'المدّ', count: '٢ أو ٤ أو ٦ حركات',
-      text: 'إطالة الصوت بحرف المدّ. الطبيعي حركتان، والواجب أربع أو خمس، واللازم ست حركات.' },
-    { family: 'ghunnah', name: 'الغُنّة', count: 'حركتان',
-      text: 'صوت يخرج من الأنف في النون والميم المشدّدتين، بمقدار حركتين.' },
-    { family: 'ikhfa', name: 'الإخفاء', count: 'حركتان',
-      text: 'إخفاء النون الساكنة أو التنوين عند حروف الإخفاء، مع غنّة بمقدار حركتين.' },
-    { family: 'idgham', name: 'الإدغام', count: 'حركتان مع الغنّة، وبلا غنّة في إدغام بغير غنّة',
-      text: 'إدخال حرف في حرف. مع حروف (ينمو) تبقى غنّة حركتين، ومع اللام والراء يدغم بلا غنّة.' },
-    { family: 'iqlab', name: 'الإقلاب', count: 'حركتان',
-      text: 'قلب النون الساكنة أو التنوين ميماً عند الباء، مع غنّة حركتين.' },
-    { family: 'qalqalah', name: 'القلقلة', count: 'بلا عدد',
-      text: 'اضطراب الحرف عند سكونه في حروف (قطب جد). لا تُمدّ بمقدار محدد؛ تُنطق نطقاً مقلقلاً فقط.' },
-    { family: 'silent', name: 'حروف لا تُنطق', count: 'بلا عدد',
-      text: 'همزة الوصل ولام (ال) الشمسية وحروف أخرى تُكتب ولا تُنطق في الوصل. لا عدد لها؛ تُترك.' }
+    { family: 'lazim', name: 'مدّ لازم', count: '٦ حركات',
+      text: 'حرف مدّ بعده سكون لازم أو حرف مشدّد. يُمدّ ستّ حركات.' },
+    { family: 'wajib', name: 'مدّ واجب', count: '٤ أو ٥ حركات',
+      text: 'حرف مدّ بعده همزة في الكلمة نفسها. يُمدّ أربع أو خمس حركات.' },
+    { family: 'jais', name: 'مدّ جائز', count: '٢ أو ٤ أو ٦ حركات',
+      text: 'حرف مدّ بعده همزة في كلمة أخرى، أو سكون عارض. يجوز فيه الوجهان.' },
+    { family: 'tabii', name: 'مدّ طبيعي', count: 'حركتان',
+      text: 'حرف المدّ بلا همز ولا سكون بعده. يُمدّ حركتين فقط.' },
+    { family: 'ikhfa', name: 'إخفاء وغُنّة', count: 'حركتان',
+      text: 'النون الساكنة أو التنوين عند حروف الإخفاء، والنون والميم المشدّدتان. غنّة بمقدار حركتين.' },
+    { family: 'idgham', name: 'إدغام', count: 'حركتان مع الغنّة',
+      text: 'إدخال حرف في حرف. مع حروف (ينمو) تبقى غنّة حركتين، ومع اللام والراء يُدغم بلا غنّة.' },
+    { family: 'qalqalah', name: 'قلقلة', count: 'بلا عدد',
+      text: 'اضطراب الحرف عند سكونه في حروف (قطب جد). تُنطق مقلقلة ولا تُمدّ بمقدار.' },
+    { family: 'silent', name: 'حروف تُكتب ولا تُنطق', count: 'بلا عدد',
+      text: 'همزة الوصل ولام (ال) الشمسية وحروف أخرى تُكتب ولا تُنطق في الوصل. لا عدد لها.' }
   ];
 
   function renderTajweedKey() {
     state.view = 'tajweed-key';
     setTab('settings');
-    setTopbar({ title: 'مفتاح ألوان التجويد', sub: 'ما معنى كل لون', actions: [{ label: 'رجوع', icon: ICON.back, onClick: function () { history.back(); } }] });
+    setTopbar({ title: 'مفتاح الألوان', sub: 'التجويد كما في المصحف المعلّم', actions: [{ label: 'رجوع', icon: ICON.back, onClick: function () { history.back(); } }] });
     el.view.className = '';
 
-    var html = '<p class="hint">الألوان تتبع أحكام التجويد في النص. بعض الأحكام لها عدد حركات محدد فيُكتب تحت الحرف، ' +
-      'وبعضها له صفة بلا عدد فلا يُكتب له رقم.</p>';
+    var html = '<p class="hint">كل لون حكم، والعدد بجانبه هو مقدار المدّ أو الغنّة. ' +
+      'الحكمان الأخيران لهما صفة بلا عدد، فلا يُكتب لهما رقم.</p>';
+    html += '<div class="legend">';
     TJ_KEY.forEach(function (k) {
-      html += '<div class="key-card"><div class="key-head"><span class="swatch f-' + k.family + '"></span>' +
-        '<span class="key-name">' + k.name + '</span>' +
-        '<span class="key-count' + (k.count === 'بلا عدد' ? ' none' : '') + '">' + k.count + '</span></div>' +
-        '<p>' + k.text + '</p></div>';
+      html += '<div class="legend-row">' +
+        '<span class="chip f-' + k.family + '"></span>' +
+        '<span class="legend-name">' + k.name + '</span>' +
+        '<span class="legend-count' + (k.count === 'بلا عدد' ? ' none' : '') + '">' + k.count + '</span>' +
+        '</div>' +
+        '<p class="legend-note">' + k.text + '</p>';
     });
+    html += '</div>';
     html += '<div class="card"><div class="card-head">من أين يأتي التلوين</div>' +
       '<p class="hint">حدود الأحكام من وسم التجويد في واجهة Quran.com، والنص نفسه هو نص تنزيل المُدقّق. ' +
       'الآيات التي لم يتوافق فيها الوسمان تُعرض بلا تلوين بدل أن تُلوَّن خطأً.</p></div>';
     el.view.innerHTML = html;
   }
-
-  // exposed for the build-time checks; not used by the UI
-  window.__QP = { prayerMinutes: prayerMinutes, qiblaBearing: qiblaBearing, methods: METHODS };
 
   /* ---------- shared actions for the new screens ---------- */
 

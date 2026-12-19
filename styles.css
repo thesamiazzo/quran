@@ -734,42 +734,69 @@ table.month tr.today td { background: var(--accent-soft); font-weight: 600; }
 .c-kaaba { position: absolute; top: 6px; left: 50%; transform: translate(-50%, 0) ; font-size: 0; }
 .qibla-fig { text-align: center; font-size: 30px; font-weight: 600; color: var(--accent); }
 
-/* ---------- tajweed ---------- */
+/* ---------- tajweed (teaching-mushaf palette) ---------- */
 
-.reading.tj-on .ayah { line-height: 2.8; }
+.reading.tj-on .ayah { line-height: 2.25; }
+
 .tj { position: relative; }
-.tj[data-c]::after {
-  content: attr(data-c);
-  position: absolute; left: 50%; top: calc(100% + 1px);
-  transform: translateX(-50%);
-  font-family: var(--ui); font-size: 11px; font-weight: 600; line-height: 1;
-  color: currentColor;
-  background: var(--paper); border: 1px solid currentColor; border-radius: 5px;
-  padding: 1px 2px; opacity: .95;
-  pointer-events: none; white-space: nowrap;
-}
-.f-madd { color: #c0392b; }
-.f-ghunnah { color: #1e7d32; }
-.f-ikhfa { color: #1565c0; }
-.f-idgham { color: #6a1b9a; }
-.f-iqlab { color: #a86400; }
-.f-qalqalah { color: #00796b; }
-.f-silent { color: #9aa0a6; }
-html[data-theme="dark"] .f-madd { color: #ef7b6f; }
-html[data-theme="dark"] .f-ghunnah { color: #6fd18a; }
-html[data-theme="dark"] .f-ikhfa { color: #74a8f5; }
-html[data-theme="dark"] .f-idgham { color: #c79bf0; }
-html[data-theme="dark"] .f-iqlab { color: #e0a44a; }
-html[data-theme="dark"] .f-qalqalah { color: #4fc9b8; }
-html[data-theme="dark"] .f-silent { color: #8d949a; }
 
-.key-card {
-  background: var(--card); border: 1px solid var(--line);
-  border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px;
+/* one colour per rule family, as in a printed teaching mushaf */
+.f-lazim   { color: #6a1b9a; }   /* مد لازم ٦ */
+.f-jais    { color: #1e7d32; }   /* مد جائز ٢/٤/٦ */
+.f-wajib   { color: #c05621; }   /* مد واجب ٤-٥ */
+.f-tabii   { color: #a88600; }   /* مد طبيعي ٢ */
+.f-ikhfa   { color: #1565c0; }   /* إخفاء وغنة ٢ */
+.f-idgham  { color: #6d6d6d; }   /* إدغام */
+.f-qalqalah{ color: #c62828; }   /* قلقلة */
+.f-silent  { color: #6d6d6d; }   /* حروف لا تُنطق */
+
+html[data-theme="dark"] .f-lazim    { color: #c9a0f0; }
+html[data-theme="dark"] .f-jais     { color: #79d68f; }
+html[data-theme="dark"] .f-wajib    { color: #f0a86a; }
+html[data-theme="dark"] .f-tabii    { color: #e3c65c; }
+html[data-theme="dark"] .f-ikhfa    { color: #7fb0f5; }
+html[data-theme="dark"] .f-idgham   { color: #a9a9a9; }
+html[data-theme="dark"] .f-qalqalah { color: #ef7f76; }
+html[data-theme="dark"] .f-silent   { color: #a9a9a9; }
+
+/* ---------- colour legend ---------- */
+
+.legend {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 6px 14px 10px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
 }
-.key-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
-.swatch { width: 18px; height: 18px; border-radius: 5px; display: inline-block; background: currentColor; }
-.key-name { font-size: 15.5px; font-weight: 600; }
-.key-count { margin-inline-start: auto; font-size: 12px; color: var(--accent); }
-.key-count.none { color: var(--ink-faint); }
-.key-card p { margin: 0; font-size: 13.5px; line-height: 1.85; color: var(--ink-soft); }
+.legend-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 0 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+.legend-row:last-of-type { border-bottom: 0; }
+.chip {
+  width: 16px; height: 16px; border-radius: 4px;
+  flex: 0 0 auto; background: currentColor;
+}
+.legend-name { font-weight: 600; }
+.legend-count {
+  margin-inline-start: auto;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  background: var(--paper-2);
+  border-radius: 999px;
+  padding: 2px 9px;
+  white-space: nowrap;
+}
+.legend-count.none { color: var(--ink-faint); background: transparent; border: 1px dashed var(--line); }
+.legend-note {
+  margin: 4px 0 10px;
+  padding-inline-start: 26px;
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: var(--ink-faint);
+}
