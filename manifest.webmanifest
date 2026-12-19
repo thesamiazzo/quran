@@ -1,0 +1,19 @@
+{
+  "name": "المصحف — قرآن كريم",
+  "short_name": "المصحف",
+  "description": "قرآن كريم كامل: قراءة بالرسم العثماني، وتلاوة بعدة قراء، وعلامات، وعمل دون إنترنت للنص. مجاني بلا إعلانات ولا تتبع.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8f5ed",
+  "theme_color": "#14533f",
+  "categories": ["books", "education", "lifestyle"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
