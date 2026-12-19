@@ -81,6 +81,8 @@
     }
   };
 
+  var internalNav = false;   // a hash this app set itself (restoring the saved place), not a link the user followed
+
   var state = {
     data: null,
     view: 'surahs',
@@ -303,7 +305,12 @@
 
   function renderRead(jumpTo) {
     state.view = 'read';
+    lastPaint = { a: -1, w: -2 };   // the DOM is rebuilt below, so nothing is painted any more
     setTab('surahs');
+    if (state.mode === 'mushaf' && state.mushaf && state.page) {
+      var psn = surahOfPage(state.page);
+      if (psn) { state.s = psn; state.pageSurah = psn; }
+    }
     var s = state.s;
     var su = surah(s);
 
@@ -328,6 +335,8 @@
         if (hs.length) {
           headTitle = hs.map(function (n) { return 'سورة ' + surah(n).name; }).join(' · ');
           headSub = 'صفحة ' + ar(hpn) + ' · الجزء ' + ar(hd.j || 1);
+          state.s = hs[0];          // play, tafsir and bookmarks follow the page on screen
+          state.pageSurah = hs[0];
         }
       }
     }
@@ -721,8 +730,10 @@
         state.page = want;
         state.pageSurah = p.s;
         store.set('page', want);
+        if (location.hash !== '#/page/' + want) { try { history.replaceState(null, '', '#/page/' + want); } catch (e) {} }
         lastPaint = { a: -1, w: -2 };
         renderRead();
+        paintAyah(cur, safe ? wi : null);   // light the ayah on the page we just turned to
         return;
       }
     }
@@ -1093,6 +1104,7 @@
   }
 
   function route() {
+    var internal = internalNav; internalNav = false;
     stopCompass();
     if (prayerTick) { clearInterval(prayerTick); prayerTick = null; }
     var h = location.hash.replace(/^#/, '') || '/surahs';
@@ -1103,7 +1115,7 @@
       if (s >= 1 && s <= 114) {
         var jump = parts[2] === 'a' && parts[3] ? parseInt(parts[3], 10) : 0;
         state.s = s;
-        if (!jump) { state.page = null; state.pageSurah = null; }   // a link to a surah opens its first page
+        if (!jump && !internal) { state.page = null; state.pageSurah = null; }   // a link to a surah opens its first page; restoring the saved place keeps it
         renderRead(jump);
         return;
       }
@@ -1114,7 +1126,7 @@
         state.mode = 'mushaf'; store.set('mode', 'mushaf');
         if (!state.s) state.s = 1;
         state.page = pn;
-        state.pageSurah = state.s;   // the page is what was asked for, not a surah
+        state.pageSurah = null;   // renderRead sets the surah from the page itself
         store.set('page', pn);
         renderRead();
         return;
@@ -1257,7 +1269,13 @@
     state.data = data;
     if (!location.hash) {
       var lr = lastRead();
-      if (lr) { state.s = lr.s; if (!state.page) state.page = null; location.hash = '#/read/' + lr.s; }
+      if (lr) {
+        state.s = lr.s;
+        internalNav = true;
+        // replaceState, not a hash assignment: a hash assignment fires hashchange,
+        // which would route a second time and throw the saved page away.
+        try { history.replaceState(null, '', '#/read/' + lr.s); } catch (e) { location.hash = '#/read/' + lr.s; }
+      }
     }
     applyTheme();
     applyFontSize();
@@ -2034,6 +2052,21 @@
     var parts = key.split('|');
     var klass = 'tj' + (parts[0] ? ' f-' + parts[0] : '') + (parts[1] ? ' tf' : '');
     return '<span class="' + klass + '">' + esc(txt) + '</span>';
+  }
+
+  // the first surah printed on a page, so play and the header follow the page on screen
+  function surahOfPage(pn) {
+    var hd = state.mushaf && state.mushaf[pn];
+    if (!hd || !hd.l) return null;
+    for (var i = 0; i < hd.l.length; i++) {
+      var ln = hd.l[i]; if (!ln) continue;
+      for (var j = 0; j < ln.length; j++) {
+        var r = ln[j]; if (!r || !r.length) continue;
+        var sn = typeof r[0] === 'number' ? r[0] : (r[0] === 's' || r[0] === 'b') ? r[1] : null;
+        if (sn) return sn;
+      }
+    }
+    return null;
   }
 
   function pageOfVerse(s, a) {
