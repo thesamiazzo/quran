@@ -136,6 +136,7 @@
 
   var el = {
     view: $('#view'),
+    topbar: $('#topbar'),
     tbTitle: $('#tb-title'),
     tbSub: $('#tb-sub'),
     tbActions: $('#tb-actions'),
@@ -188,12 +189,16 @@
     book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2 2 0 0 1 6 3.5h5v15H6a2 2 0 0 0-2 2z"/><path d="M20 5.5a2 2 0 0 0-2-2h-5v15h5a2 2 0 0 1 2 2z"/></svg>',
     compass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>',
     pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>',
+    list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19.5" cy="18" r="1.6"/></svg>',
     trans: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17"/><path d="M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>'
   };
 
   /* ---------------- chrome ---------------- */
 
   function setTopbar(opts) {
+    Array.prototype.forEach.call(el.topbar.querySelectorAll('.tb-lead'), function (n) {
+      n.parentNode.removeChild(n);
+    });
     el.tbTitle.textContent = opts.title;
     el.tbSub.textContent = opts.sub || '';
     el.tbActions.innerHTML = '';
@@ -206,6 +211,13 @@
       b.addEventListener('click', a.onClick);
       el.tbActions.appendChild(b);
     });
+    // in a right-to-left screen the back control belongs before the title,
+    // on the right; opts.lead moves the first action there
+    if (opts.lead && el.tbActions.firstChild) {
+      var first = el.tbActions.querySelector('[aria-label="رجوع"]') || el.tbActions.firstChild;
+      first.classList.add('tb-lead');
+      el.topbar.insertBefore(first, el.topbar.firstChild);
+    }
   }
 
   function setTab(tab) {
@@ -277,7 +289,7 @@
       out += '<li><button class="surah-row" type="button" data-act="open" data-s="' + s.n + '">' +
         '<span class="surah-no">' + ar(s.n) + '</span>' +
         '<span class="grow"><span class="surah-name">سورة ' + esc(s.name) + '</span>' +
-        '<span class="surah-meta">' + s.type + ' · ' + ar(s.verses.length) + ' آية</span></span>' +
+        '<span class="surah-meta">' + s.type + ' · ' + ar(s.verses.length) + ' ' + ayahWord(s.verses.length) + '</span></span>' +
         '</button></li>';
     });
     if (!out) out = '<li><div class="empty">لا توجد سورة بهذا الاسم</div></li>';
@@ -291,7 +303,7 @@
     var su = surah(s);
 
     var headTitle = 'سورة ' + su.name;
-    var headSub = su.type + ' · ' + ar(su.verses.length) + ' آية';
+    var headSub = su.type + ' · ' + ar(su.verses.length) + ' ' + ayahWord(su.verses.length);
     if (state.mode === 'mushaf' && state.mushaf) {
       var hpn = state.page;
       if (!hpn || (state.pageSurah !== null && state.pageSurah !== s)) {
@@ -318,6 +330,7 @@
       title: headTitle,
       sub: headSub,
       actions: [
+        { label: 'فهرس السور', icon: ICON.list, onClick: function () { go('#/index'); } },
         {
           label: 'وضع العرض', icon: ICON.book, onClick: function () {
             state.mode = state.mode === 'mushaf' ? 'verses' : 'mushaf';
@@ -413,7 +426,7 @@
   function renderMarks() {
     state.view = 'marks';
     setTab('marks');
-    setTopbar({ title: 'العلامات', sub: state.marks.length ? ar(state.marks.length) + ' آية محفوظة' : '' });
+    setTopbar({ title: 'العلامات', sub: state.marks.length ? ar(state.marks.length) + ' ' + ayahWord(state.marks.length) + ' محفوظة' : '' });
     el.view.className = '';
 
     if (!state.marks.length) {
@@ -751,6 +764,7 @@
     setTopbar({
       title: 'التفسير',
       sub: 'سورة ' + surah(s).name + ' · الآية ' + ar(a),
+      lead: true,
       actions: [{ label: 'رجوع', icon: ICON.back, onClick: function () { history.back(); } }]
     });
     el.view.className = '';
@@ -790,6 +804,7 @@
     setTopbar({
       title: 'الترجمة',
       sub: 'سورة ' + surah(s).name + ' · الآية ' + ar(a),
+      lead: true,
       actions: [
         { label: 'تغيير اللغة', icon: ICON.trans, onClick: function () { openEditionSheet(); } },
         { label: 'رجوع', icon: ICON.back, onClick: function () { history.back(); } }
@@ -923,6 +938,7 @@
     if (parts[0] === 'prayer') { renderPrayer(); return; }
     if (parts[0] === 'qibla') { renderQibla(); return; }
     if (parts[0] === 'settings') { renderSettings(); return; }
+    if (parts[0] === 'index') { renderIndex(); return; }
     if (parts[0] === 'tajweed-key') { renderTajweedKey(); return; }
     if (parts[0] === 'tafsir' && parts[1] && parts[2]) {
       var ts = parseInt(parts[1], 10), ta = parseInt(parts[2], 10);
@@ -1930,6 +1946,71 @@
     renderRead();
   }
 
+  // start page of every surah, derived from the page map: the page where the
+  // surah's first word sits. Nothing is typed in by hand.
+  function surahStartPages() {
+    if (state.surahPages) return state.surahPages;
+    var m = state.mushaf || {}, out = {};
+    for (var pn = 1; pn <= 604; pn++) {
+      var pg = m[pn];
+      if (!pg) continue;
+      for (var i = 0; i < pg.l.length; i++) {
+        var ln = pg.l[i];
+        if (!ln) continue;
+        for (var k = 0; k < ln.length; k++) {
+          var r = ln[k];
+          if (r && typeof r[0] === 'number' && r[1] === 1 && !out[r[0]]) out[r[0]] = pn;
+        }
+      }
+    }
+    state.surahPages = out;
+    return out;
+  }
+
+  // Arabic count agreement: 3-10 take the plural (آيات), 11 and up the
+  // singular (آية), as in the print.
+  function ayahWord(n) { return (n >= 3 && n <= 10) ? 'آيات' : 'آية'; }
+
+  function renderIndex() {
+    state.view = 'index';
+    setTab('surahs');
+    if (!state.mushaf) {
+      loadMushaf(function () { if (state.view === 'index') renderIndex(); });
+      el.view.className = '';
+      el.view.innerHTML = '<div class="empty">جارٍ فتح الفهرس…</div>';
+      return;
+    }
+    var pages = surahStartPages();
+    setTopbar({
+      title: 'فهرس السور',
+      sub: 'مائة وأربع عشرة سورة · اضغط سورةً لتفتح صفحتها',
+      lead: true,
+      actions: [{ label: 'رجوع', icon: ICON.back, onClick: function () { history.back(); } }]
+    });
+    var html = pageDefs() + '<div class="idx">';
+    html += '<div class="idx-band">' +
+      '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
+      '<span class="m-rnd">١١٤ سورة</span>' +
+      '<span class="m-carte">فهرس السور</span>' +
+      '<span class="m-rnd">٦٠٤ صفحة</span>' +
+      '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
+      '</div>';
+    html += '<div class="idx-list">';
+    state.data.surahs.forEach(function (su) {
+      var pg = pages[su.n] || '';
+      html += '<button class="idx-row" type="button" data-act="go" data-to="#/page/' + pg + '">' +
+        '<span class="idx-num">' + medallion(su.n) + '</span>' +
+        '<span class="idx-main"><span class="idx-name">سورة ' + esc(su.name) + '</span>' +
+        '<span class="idx-meta">' + ar(su.verses.length) + ' ' + ayahWord(su.verses.length) + ' · ' + esc(su.type) + '</span></span>' +
+        '<span class="idx-page">' + ar(pg) + '<small>صفحة</small></span>' +
+        '</button>';
+    });
+    html += '</div></div>';
+    el.view.className = 'reading';
+    el.view.innerHTML = html;
+    window.scrollTo(0, 0);
+  }
+
   function renderMushaf(s, jumpTo) {
     var keepS = s;
     if (state.tajweed && !state.tjData) {
@@ -2031,7 +2112,7 @@
   function renderTajweedKey() {
     state.view = 'tajweed-key';
     setTab('settings');
-    setTopbar({ title: 'مفتاح الألوان', sub: 'التجويد كما في المصحف المعلّم', actions: [{ label: 'رجوع', icon: ICON.back, onClick: function () { history.back(); } }] });
+    setTopbar({ title: 'مفتاح الألوان', sub: 'التجويد كما في المصحف المعلّم', lead: true, actions: [{ label: 'رجوع', icon: ICON.back, onClick: function () { history.back(); } }] });
     el.view.className = '';
 
     var html = '<p class="hint">كل لون حكم من أحكام التجويد. الأعداد لا تظهر إلا هنا في المفتاح: ' +
