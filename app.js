@@ -71,6 +71,8 @@
     ce: 'الشيشانية'
   };
 
+  var BUILD = 'v22';   // shown in About so a device can be told which build it is running
+
   var store = {
     get: function (k, d) {
       try { var v = localStorage.getItem('quran.' + k); return v == null ? d : JSON.parse(v); }
@@ -563,7 +565,7 @@
         '<p>هذا التطبيق صدقة جارية عن <strong>محمد محمود عبد العال محمد</strong> — ' +
         'مجاني بالكامل، بلا إعلانات ولا تبرعات ولا مقابل.</p>' +
         '<p>نسأل الله أن ينفع به، وأن يجعله صدقة جارية له ولمن قرأ فيه.</p>' +
-        '<p style="color:var(--ink-faint);font-size:12.5px;margin-top:12px">الإصدار ١٫٠ · ' +
+        '<p style="color:var(--ink-faint);font-size:12.5px;margin-top:12px">الإصدار ١٫٠ · بناء ' + BUILD + ' · ' +
         'النص: ٦٢٣٦ آية · ' + ar(RECITERS.length) + ' قارئ · ' + ar(TAFSIRS.length) + ' تفسير</p>' +
       '</div>';
   }
@@ -1284,7 +1286,13 @@
     startAdhanWatch();
 
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-      var reg = function () { navigator.serviceWorker.register('sw.js').catch(function () {}); };
+      var reg = function () {
+        // updateViaCache:'none' + an explicit update() means a deploy is picked up on the
+        // next launch instead of whenever the browser feels like checking.
+        navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+          .then(function (r) { try { r.update(); } catch (e) {} })
+          .catch(function () {});
+      };
       if (document.readyState === 'complete') reg();
       else window.addEventListener('load', reg);
     }

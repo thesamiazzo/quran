@@ -2,17 +2,17 @@
    Caches the whole app shell and the Quran text so reading works offline.
    Audio is streamed from everyayah.com and is deliberately not cached. */
 
-var VERSION = 'quran-v21';
+var VERSION = 'quran-v22';
 var SHELL = [
   './',
   'index.html',
+  'privacy.html',
   'styles.css',
   'app.js',
   'manifest.webmanifest',
   'data/quran.json',
   'data/tajweed.json',
   'data/pages.json',
-  'privacy.html',
   'data/mushaf.json',
   'data/tafkhim.json',
   'data/adhkar.json',
@@ -27,8 +27,7 @@ var SHELL = [
   'icons/icon-maskable-512.png'
 ];
 
-// Fetch every shell file past the browser's HTTP cache, so a new deploy is
-// never re-cached as stale bytes while GitHub Pages still holds the old copy.
+// precache past the browser's HTTP cache, so install never stores stale bytes
 var SHELL_REQ = SHELL.map(function (u) { return new Request(u, { cache: 'reload' }); });
 
 self.addEventListener('install', function (event) {
@@ -48,34 +47,54 @@ self.addEventListener('activate', function (event) {
   );
 });
 
+// reads always come from this build's own cache, so an older cache can never win
+function cacheMatch(req) {
+  return caches.open(VERSION).then(function (c) { return c.match(req, { ignoreSearch: true }); })
+    .catch(function () { return null; });
+}
+
+function put(req, res) {
+  if (!res || !res.ok || res.type !== 'basic') return;
+  var copy = res.clone();
+  caches.open(VERSION).then(function (c) { c.put(req, copy); }).catch(function () {});
+}
+
+// The shell is fetched from the network first: a new deploy has to land on the
+// next launch, not after some cache expires. Everything else (Quran text, fonts,
+// icons, adhan) stays cache-first so reading still works with no connection.
+var NET_FIRST = /\.(html|js|css|webmanifest)$/;
+
 self.addEventListener('fetch', function (event) {
   var req = event.request;
   if (req.method !== 'GET') return;
-
   var url = new URL(req.url);
-  // audio and anything off-origin: go to the network untouched
-  if (url.origin !== location.origin) return;
+  if (url.origin !== location.origin) return;   // audio and anything off-origin: straight to the network
+
+  if (req.mode === 'navigate' || NET_FIRST.test(url.pathname)) {
+    event.respondWith(
+      fetch(req).then(function (res) { put(req, res); return res; })
+        .catch(function () {
+          return cacheMatch(req).then(function (hit) {
+            if (hit) return hit;
+            if (req.mode === 'navigate') return cacheMatch('index.html');
+            return new Response('', { status: 504, statusText: 'offline' });
+          });
+        })
+    );
+    return;
+  }
 
   event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then(function (hit) {
+    cacheMatch(req).then(function (hit) {
       if (hit) {
-        // refresh quietly in the background
-        fetch(req, { cache: 'no-cache' }).then(function (res) {
-          if (res && res.ok) caches.open(VERSION).then(function (c) { c.put(req, res.clone()); });
-        }).catch(function () {});
+        fetch(req).then(function (res) { put(req, res); }).catch(function () {});
         return hit;
       }
-      return fetch(req).then(function (res) {
-        if (res && res.ok && res.type === 'basic') {
-          var copy = res.clone();
-          caches.open(VERSION).then(function (c) { c.put(req, copy); });
-        }
-        return res;
-      }).catch(function () {
-        // offline navigation fallback
-        if (req.mode === 'navigate') return caches.match('index.html');
-        return new Response('', { status: 504, statusText: 'offline' });
-      });
+      return fetch(req).then(function (res) { put(req, res); return res; })
+        .catch(function () {
+          if (req.mode === 'navigate') return cacheMatch('index.html');
+          return new Response('', { status: 504, statusText: 'offline' });
+        });
     })
   );
 });
