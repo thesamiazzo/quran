@@ -1,3 +1,4 @@
+
 /* ============================================================
    المصحف — app
    Quran text: Tanzil Project (tanzil.net), Uthmani script.
@@ -96,7 +97,11 @@
     mode: store.get('mode', 'mushaf'),
     pages: null,
     tajweed: store.get('tajweed', false),
+    tfData: null,
     tjData: null,
+    mushaf: null,
+    page: store.get('page', null),
+    pageSurah: null,
     method: store.get('method', 'diyanet'),
     location: store.get('location', null),
     adhanSound: store.get('adhanSound', 'chime'),
@@ -285,9 +290,33 @@
     var s = state.s;
     var su = surah(s);
 
+    var headTitle = 'سورة ' + su.name;
+    var headSub = su.type + ' · ' + ar(su.verses.length) + ' آية';
+    if (state.mode === 'mushaf' && state.mushaf) {
+      var hpn = state.page;
+      if (!hpn || (state.pageSurah !== null && state.pageSurah !== s)) {
+        var hg = pageOfVerse(s, jumpTo || 1); if (hg) hpn = hg;
+      }
+      var hd = hpn ? state.mushaf[hpn] : null;
+      if (hd) {
+        var hs = [];
+        hd.l.forEach(function (ln) {
+          if (!ln) return;
+          ln.forEach(function (r) {
+            if (!r || !r.length) return;
+            var sn = typeof r[0] === 'number' ? r[0] : (r[0] === 's' || r[0] === 'b') ? r[1] : null;
+            if (sn && hs.indexOf(sn) < 0) hs.push(sn);
+          });
+        });
+        if (hs.length) {
+          headTitle = hs.map(function (n) { return 'سورة ' + surah(n).name; }).join(' · ');
+          headSub = 'صفحة ' + ar(hpn) + ' · الجزء ' + ar(hd.j || 1);
+        }
+      }
+    }
     setTopbar({
-      title: 'سورة ' + su.name,
-      sub: su.type + ' · ' + ar(su.verses.length) + ' آية',
+      title: headTitle,
+      sub: headSub,
       actions: [
         {
           label: 'وضع العرض', icon: ICON.book, onClick: function () {
@@ -546,8 +575,8 @@
         artist: reciterName(state.reciter),
         album: 'المصحف',
         artwork: [
-          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }
+          { src: (window.__ICONS && window.__ICONS['192']) || 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: (window.__ICONS && window.__ICONS['512']) || 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }
         ]
       });
       navigator.mediaSession.playbackState = el.audio.paused ? 'paused' : 'playing';
@@ -878,6 +907,18 @@
         return;
       }
     }
+    if (parts[0] === 'page' && parts[1]) {
+      var pn = parseInt(parts[1], 10);
+      if (pn >= 1 && pn <= 604) {
+        state.mode = 'mushaf'; store.set('mode', 'mushaf');
+        if (!state.s) state.s = 1;
+        state.page = pn;
+        state.pageSurah = state.s;   // the page is what was asked for, not a surah
+        store.set('page', pn);
+        renderRead();
+        return;
+      }
+    }
     if (parts[0] === 'listen') { renderListen(); return; }
     if (parts[0] === 'prayer') { renderPrayer(); return; }
     if (parts[0] === 'qibla') { renderQibla(); return; }
@@ -902,7 +943,10 @@
     var t = e.target.closest('[data-act]');
     if (!t) {
       var ayah = e.target.closest('.ayah');
-      if (ayah && state.view === 'read') openSheet(+ayah.dataset.a);
+      if (ayah && state.view === 'read') {
+        if (ayah.dataset.s) state.s = +ayah.dataset.s;
+        openSheet(+ayah.dataset.a);
+      }
       return;
     }
     var act = t.dataset.act;
@@ -990,6 +1034,14 @@
     if (e.key === 'Escape') closeSheet();
   });
 
+  window.addEventListener('resize', function () {
+    if (state.view === 'read' && state.mode === 'mushaf') {
+      var pgw = el.view.clientWidth || 340;
+      document.documentElement.style.setProperty('--pgw', pgw + 'px');
+      fitPage();
+    }
+  });
+
   /* ---------------- boot ---------------- */
 
   window.addEventListener('beforeinstallprompt', function (e) {
@@ -1000,6 +1052,10 @@
 
   function boot(data) {
     state.data = data;
+    if (!location.hash) {
+      var lr = lastRead();
+      if (lr) { state.s = lr.s; if (!state.page) state.page = null; location.hash = '#/read/' + lr.s; }
+    }
     applyTheme();
     applyFontSize();
     route();
@@ -1471,7 +1527,7 @@
             try {
               new Notification('حان الآن وقت صلاة ' + name, {
                 body: 'المصحف — مواقيت ' + currentLocation().label,
-                icon: 'icons/icon-192.png',
+                icon: (window.__ICONS && window.__ICONS['192']) || 'icons/icon-192.png',
                 tag: 'adhan-' + id
               });
             } catch (e) {}
@@ -1627,6 +1683,15 @@
 
   /* ---------- tajweed ---------- */
 
+  function loadTafkhim(then) {
+    if (state.tfData) { if (then) then(); return; }
+    var p = window.__TAFKHIM__
+      ? Promise.resolve(window.__TAFKHIM__)
+      : fetch('data/tafkhim.json').then(function (r) { return r.json(); });
+    p.then(function (d) { state.tfData = d; if (then) then(); })
+      .catch(function () { state.tfData = null; });
+  }
+
   function loadTajweed(then) {
     if (state.tjData) { if (then) then(); return; }
     var p = window.__TAJWEED__
@@ -1667,58 +1732,236 @@
       .catch(function () { state.pages = {}; });
   }
 
+  /* ---------- printed page mode ----------
+     Page, line and word positions come from the KFGQPC V2 (1421H) Madani
+     layout published through the Quran.com API, so the 15 printed lines are
+     reproduced instead of re-wrapped by the browser. */
+
+  var BASMALA = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
+  var JUZ_AR = ['', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع',
+    'الثامن', 'التاسع', 'العاشر', 'الحادي عشر', 'الثاني عشر', 'الثالث عشر', 'الرابع عشر',
+    'الخامس عشر', 'السادس عشر', 'السابع عشر', 'الثامن عشر', 'التاسع عشر', 'العشرون',
+    'الحادي والعشرون', 'الثاني والعشرون', 'الثالث والعشرون', 'الرابع والعشرون',
+    'الخامس والعشرون', 'السادس والعشرون', 'السابع والعشرون', 'الثامن والعشرون',
+    'التاسع والعشرون', 'الثلاثون'];
+
+  function loadMushaf(then) {
+    if (state.mushaf) { if (then) then(); return; }
+    var p = window.__MUSHAF__ ? Promise.resolve(window.__MUSHAF__)
+      : fetch('data/mushaf.json').then(function (r) { return r.json(); });
+    p.then(function (d) { state.mushaf = d; if (then) then(); })
+      .catch(function () { state.mushaf = null; });
+  }
+
+  // Ornaments drawn once as SVG symbols and reused: the rosette medallion,
+  // the arabesque border tile and the surah-band cartouche. Same shapes on
+  // every page, no per-line redrawing.
+  function pageDefs() {
+    return '<svg class="m-defs" aria-hidden="true" focusable="false"><defs>' +
+      '<symbol id="m-rose" viewBox="0 0 40 40"><path d="M20.00 0.80L21.22 1.32L22.27 2.75L23.04 4.70L23.57 6.67L24.01 8.18L24.59 8.91L25.52 8.80L26.90 8.05L28.67 7.03L30.59 6.20L32.34 5.93L33.58 6.42L34.07 7.66L33.80 9.41L32.97 11.33L31.95 13.10L31.20 14.48L31.09 15.41L31.82 15.99L33.33 16.43L35.30 16.96L37.25 17.73L38.68 18.78L39.20 20.00L38.68 21.22L37.25 22.27L35.30 23.04L33.33 23.57L31.82 24.01L31.09 24.59L31.20 25.52L31.95 26.90L32.97 28.67L33.80 30.59L34.07 32.34L33.58 33.58L32.34 34.07L30.59 33.80L28.67 32.97L26.90 31.95L25.52 31.20L24.59 31.09L24.01 31.82L23.57 33.33L23.04 35.30L22.27 37.25L21.22 38.68L20.00 39.20L18.78 38.68L17.73 37.25L16.96 35.30L16.43 33.33L15.99 31.82L15.41 31.09L14.48 31.20L13.10 31.95L11.33 32.97L9.41 33.80L7.66 34.07L6.42 33.58L5.93 32.34L6.20 30.59L7.03 28.67L8.05 26.90L8.80 25.52L8.91 24.59L8.18 24.01L6.67 23.57L4.70 23.04L2.75 22.27L1.32 21.22L0.80 20.00L1.32 18.78L2.75 17.73L4.70 16.96L6.67 16.43L8.18 15.99L8.91 15.41L8.80 14.48L8.05 13.10L7.03 11.33L6.20 9.41L5.93 7.66L6.42 6.42L7.66 5.93L9.41 6.20L11.33 7.03L13.10 8.05L14.48 8.80L15.41 8.91L15.99 8.18L16.43 6.67L16.96 4.70L17.73 2.75L18.78 1.32Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/><circle cx="20" cy="20" r="9.2" fill="none" stroke="currentColor" stroke-width="0.8"/></symbol>' +
+      '<pattern id="m-arab" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M0 11C4 11 5 7 11 7C17 7 18 11 22 11" fill="none" stroke="rgba(224,192,120,.75)" stroke-width="0.85"/><path d="M0 11C4 11 5 15 11 15C17 15 18 11 22 11" fill="none" stroke="rgba(224,192,120,.75)" stroke-width="0.85"/><path d="M11 0C11 4 15 5 15 11C15 17 11 18 11 22" fill="none" stroke="rgba(224,192,120,.45)" stroke-width="0.7"/><path d="M11 0C11 4 7 5 7 11C7 17 11 18 11 22" fill="none" stroke="rgba(224,192,120,.45)" stroke-width="0.7"/><circle cx="11" cy="11" r="1.5" fill="none" stroke="rgba(240,214,150,.7)" stroke-width="0.7"/><circle cx="0" cy="0" r="1.1" fill="rgba(240,214,150,.55)"/><circle cx="22" cy="22" r="1.1" fill="rgba(240,214,150,.55)"/></pattern>' +
+      '<symbol id="m-corner" viewBox="0 0 60 60"><path d="M3 57C3 32 14 14 36 8C27 21 25 31 25 43C25 50 27 54 31 57Z" fill="none" stroke="rgba(224,192,120,.8)" stroke-width="1.1"/><path d="M9 57C9 38 18 22 36 14" fill="none" stroke="rgba(224,192,120,.5)" stroke-width="0.7"/><circle cx="15" cy="45" r="1.9" fill="none" stroke="rgba(240,214,150,.7)" stroke-width="0.7"/></symbol>' +
+    '</defs></svg>';
+  }
+
+  function medallion(n) {
+    return '<span class="m-end" aria-hidden="true">' +
+      '<svg viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
+      '<b>' + ar(n) + '</b></span>';
+  }
+
+  // one HTML string per word of the verse, tajweed colouring kept inside words
+  // one HTML string per word of the verse: tajweed colour classes and tafkhim
+  // merged per character, so a letter carries at most one colour, as in print.
+  function verseWords(s, a) {
+    var text = surah(s).verses[a - 1];
+    var toks = text.split(' ');
+    var flags = (state.tfData && state.tfData[s + ':' + a]) || '';
+    var cls = null;
+    if (state.tajweed && state.tjData) {
+      var segs = state.tjData.verses[s + ':' + a];
+      if (segs) {
+        var stripped = text.replace(/ /g, '');
+        var arr = new Array(stripped.length), i = 0;
+        segs.forEach(function (seg) {
+          var meta = state.tjData.classes[seg[0]];
+          var style = meta && meta.name ? CLASS_STYLE[meta.name] : null;
+          for (var k = 0; k < seg[1].length; k++) {
+            var ch = seg[1][k];
+            if (ch === ' ') continue;
+            if (i < arr.length && stripped[i] === ch) { arr[i] = style ? style[0] : null; i++; }
+          }
+        });
+        if (i === stripped.length) cls = arr;
+      }
+    }
+    var out = [], g = 0, off = 0;   // g: char index with spaces removed; off: index in the verse text
+    toks.forEach(function (tok) {
+      var html = '', buf = '', cur = null;
+      for (var j = 0; j < tok.length; j++, g++) {
+        var c = cls ? (cls[g] || '') : '';
+        var tf = flags.charAt(off + j) === '1';
+        var key = (c || '') + (tf ? '|tf' : '');
+        if (key !== cur) {
+          if (buf) html += wrap(buf, cur);
+          buf = ''; cur = key;
+        }
+        buf += tok[j];
+      }
+      if (buf) html += wrap(buf, cur);
+      out.push(html);
+      off += tok.length + 1;
+    });
+    return out;
+  }
+
+  function wrap(txt, key) {
+    if (!key) return esc(txt);
+    var parts = key.split('|');
+    var klass = 'tj' + (parts[0] ? ' f-' + parts[0] : '') + (parts[1] ? ' tf' : '');
+    return '<span class="' + klass + '">' + esc(txt) + '</span>';
+  }
+
+  function pageOfVerse(s, a) {
+    var pg = state.pages || {};
+    return pg[s + ':' + a] || null;
+  }
+
+  function fitPage() {
+    var box = document.querySelector('.m-lines');
+    if (!box) return;
+    box.style.fontSize = '';
+    var cur = parseFloat(getComputedStyle(box).fontSize) || 18;
+    for (var it = 0; it < 7; it++) {
+      var ratio = 0;
+      Array.prototype.forEach.call(box.querySelectorAll('.m-ln'), function (l) {
+        if (l.scrollWidth > l.clientWidth + 1) ratio = Math.max(ratio, l.scrollWidth / l.clientWidth);
+      });
+      if (ratio <= 1) break;
+      cur = cur / ratio * 0.995;
+      box.style.fontSize = cur + 'px';
+    }
+    if (box.classList.contains('m-sparse')) {
+      for (var k = 0; k < 5; k++) {
+        var over = 0;
+        box.style.fontSize = (cur * 1.06) + 'px';
+        Array.prototype.forEach.call(box.querySelectorAll('.m-ln'), function (l) {
+          if (l.scrollWidth > l.clientWidth + 1) over++;
+        });
+        if (over) { box.style.fontSize = cur + 'px'; break; }
+        cur = cur * 1.06;
+      }
+    }
+  }
+
+  function pageHTML(pn) {
+    var m = state.mushaf || {}, page = m[pn];
+    if (!page) return '<div class="empty">لا توجد هذه الصفحة.</div>';
+    var startSurah = null, firstSurah = null;
+    page.l.forEach(function (l) {
+      if (l && typeof l[0] === 'string') { if (l[0] === 's' && !startSurah) startSurah = l[1]; }
+      else if (l && l.length && !firstSurah) firstSurah = l[0][0];
+    });
+    var shown = surah(startSurah || firstSurah);
+    var html = pageDefs() + '<div class="m-page"><div class="m-frame">' +
+      '<svg class="m-bord" aria-hidden="true" focusable="false" preserveAspectRatio="none">' +
+        '<rect x="0" y="0" width="100%" height="100%" fill="url(#m-arab)"/>' +
+      '</svg>' +
+      '<svg class="m-corner m-corner-tl" viewBox="0 0 60 60"><use href="#m-corner"/></svg>' +
+      '<svg class="m-corner m-corner-tr" viewBox="0 0 60 60"><use href="#m-corner"/></svg>' +
+      '<svg class="m-corner m-corner-bl" viewBox="0 0 60 60"><use href="#m-corner"/></svg>' +
+      '<svg class="m-corner m-corner-br" viewBox="0 0 60 60"><use href="#m-corner"/></svg>' +
+      '</div><div class="m-inner">';
+    html += '<div class="m-top">' +
+      '<span class="m-cart">الجزء ' + (JUZ_AR[page.j] || ar(page.j)) + '</span>' +
+      '<span class="m-cart">سورة ' + esc(shown.name) + ' ' + ar(shown.n) + '</span></div>';
+    // the print's two opening pages carry fewer lines and spread them over the
+    // whole page; a page that is genuinely sparse does the same here
+    var filled = page.l.filter(function (l) { return !!l; }).length;
+    var lines = filled <= 11 ? page.l.filter(function (l) { return !!l; }) : page.l;
+    html += '<div class="m-lines' + (filled <= 11 ? ' m-sparse' : '') + '">';
+    var seen = {};
+    lines.forEach(function (line) {
+      if (!line) { html += '<div class="m-ln"></div>'; return; }
+      if (typeof line[0] === 'string') {
+        if (line[0] === 's') {
+          var sb = surah(line[1]);
+          html += '<div class="m-ln m-band">' +
+            '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
+            '<span class="m-rnd">' + ar(sb.verses.length) + ' آية</span>' +
+            '<span class="m-carte">سُورَةُ ' + esc(sb.name) + '</span>' +
+            '<span class="m-rnd">' + esc(sb.type) + '</span>' +
+            '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
+            '</div>';
+        } else {
+          html += '<div class="m-ln m-bas">' + BASMALA + '</div>';
+        }
+        return;
+      }
+      var parts = [], lineSurah = line[0][0];
+      line.forEach(function (run) {
+        var vs = run[0], va = run[1], w0 = run[2], w1 = run[3];
+        var ex = m._x && m._x[vs + ':' + va];
+        var words = ex ? ex.map(esc) : verseWords(vs, va);
+        var id = seen[vs + ':' + va] ? '' : ' id="a' + va + '"';
+        seen[vs + ':' + va] = 1;
+        parts.push('<span class="ayah ayah-inline vwrap"' + id + ' data-s="' + vs + '" data-a="' + va + '">');
+        for (var i = w0; i <= w1 && i <= words.length; i++) {
+          parts.push('<span class="w">' + words[i - 1] + '</span>');
+        }
+        parts.push('</span>');
+        if (w1 >= words.length) parts.push(medallion(va));
+      });
+      html += '<div class="m-ln" data-s="' + lineSurah + '">' + parts.join('') + '</div>';
+    });
+    html += '</div>';
+    html += '<div class="m-num">' + ar(pn) + '</div>';
+    html += '</div></div>';
+    return html;
+  }
+
+  function turnPage(d) {
+    var m = state.mushaf || {};
+    var pn = (state.page || 1) + d;
+    if (!m[pn]) return;
+    state.page = pn;
+    state.pageSurah = state.s;
+    store.set('page', pn);
+    renderRead();
+  }
+
   function renderMushaf(s, jumpTo) {
-    var su = surah(s);
     var keepS = s;
     if (state.tajweed && !state.tjData) {
       loadTajweed(function () { if (state.view === 'read' && state.s === keepS) renderRead(); });
     }
-    if (!state.pages) {
-      loadPages(function () { if (state.view === 'read' && state.s === keepS) renderRead(); });
+    if (!state.pages) loadPages(function () { if (state.view === 'read' && state.s === keepS) renderRead(); });
+    if (!state.tfData) {
+      loadTafkhim(function () { if (state.view === 'read' && state.s === keepS) renderRead(); });
     }
-
-    var pages = state.pages || {};
-    var lastPage = null;
-    var body = '';
-    su.verses.forEach(function (t, i) {
-      var a = i + 1;
-      var pg = pages[s + ':' + a];
-      if (pg && pg !== lastPage) {
-        lastPage = pg;
-        body += '<span class="page-mark">' + ar(pg) + '</span>';
-      }
-      var text = esc(t);
-      if (state.tajweed && state.tjData) {
-        var segs = state.tjData.verses[s + ':' + a];
-        if (segs) {
-          text = segs.map(function (seg) {
-            var meta = state.tjData.classes[seg[0]];
-            var txt = esc(seg[1]);
-            if (!meta || !meta.name) return txt;
-            var style = CLASS_STYLE[meta.name];
-            if (!style) return txt;
-            return '<span class="tj f-' + style[0] + '">' + txt + '</span>';
-          }).join('');
-        }
-      }
-      body += '<span class="ayah ayah-inline" id="a' + a + '" data-a="' + a + '">' + text + '</span>' +
-        '<span class="aya-end">\u06DD' + ar(a) + '</span> ';
-    });
-
-    el.view.className = 'reading mushaf-mode' + (state.tajweed ? ' tj-on' : '');
-    el.view.innerHTML =
-      legendStrip() +
-      '<div class="mushaf-frame"><div class="mushaf-inner">' +
-        '<div class="surah-band"><div class="band-name">\u0633\u0648\u0631\u0629 ' + esc(su.name) + '</div>' +
-        '<div class="band-meta">' + su.type + ' \u00b7 ' + ar(su.verses.length) + ' آية' +
-        (pages[s + ':1'] ? ' · صفحة ' + ar(pages[s + ':1']) : '') + '</div></div>' +
-        (su.basmala ? '<div class="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>' : '') +
-        '<div class="mushaf-body" id="verses">' + body + '</div>' +
-        '<div class="mushaf-foot">' + (pages[s + ':' + su.verses.length]
-          ? 'إلى صفحة ' + ar(pages[s + ':' + su.verses.length]) : '') + '</div>' +
-      '</div></div>';
-
-    if (state.playing && state.playing.s === s) markPlaying(state.playing.a);
+    if (!state.mushaf) {
+      loadMushaf(function () { if (state.view === 'read' && state.s === keepS) renderRead(); });
+      el.view.className = '';
+      el.view.innerHTML = '<div class="empty">جارٍ فتح الصفحة…</div>';
+      return;
+    }
+    if (jumpTo || !state.page || (state.pageSurah !== null && state.pageSurah !== s)) {
+      var pg = pageOfVerse(s, jumpTo || 1);
+      if (pg) state.page = pg;
+      state.pageSurah = s;
+      store.set('page', state.page);
+    }
+    el.view.className = 'reading page-mode' + (state.tajweed ? ' tj-on' : '');
+    el.view.innerHTML = legendStrip() +
+      pageHTML(state.page) +
+      '<div class="m-page-nav">' +
+        '<button type="button" data-act="pnext">الصفحة التالية ›</button>' +
+        '<span class="pnum">' + ar(state.page) + ' / ' + ar(604) + '</span>' +
+        '<button type="button" data-act="pprev">‹ الصفحة السابقة</button>' +
+      '</div>';
+    var pgw = el.view.clientWidth || 340;
+    document.documentElement.style.setProperty('--pgw', pgw + 'px');
+    fitPage();
     if (jumpTo) {
       requestAnimationFrame(function () {
         var node = document.getElementById('a' + jumpTo);
@@ -1763,10 +2006,10 @@
     { family: 'idgham', name: 'إدغام، وما لا يُلفظ', count: 'حركتان مع الغنّة',
       text: 'إدخال حرف في حرف. مع حروف (ينمو) تبقى غنّة حركتين، ومع اللام والراء يُدغم بلا غنّة. ' +
         'وفي هذا الرمادي نفسه همزة الوصل ولام (ال) الشمسية وحروف تُكتب ولا تُنطق في الوصل.' },
-    { family: 'tafkhim', name: 'تفخيم', count: 'لم يُلوَّن بعد', pending: true,
-      text: 'ترقيق الحرف وتفخيمه: حروف الاستعلاء (خص ضغط قظ) والراء واللام في مواضعها. ' +
-        'مصدر التجويد الذي نأخذ منه حدود الأحكام لا يصنّف التفخيم، فلم نُلوّنه ولم نخمّنه. ' +
-        'يبقى هذا السطر ظاهراً بلا لون حتى يُضاف له مصدر.' },
+    { family: 'tafkhim', name: 'تفخيم', count: 'بلا عدد',
+      text: 'كل حرف يُنطق مفخّماً: حروف الاستعلاء السبعة (خص ضغط قظ) دائماً، ' +
+        'والراء بحسب حركتها وما قبلها، واللام في لفظ الجلالة بعد الفتح أو الضم. ' +
+        'اللون على الحرف نفسه، وحيث اجتمع حكم آخر مع التفخيم بقي لون الحكم الآخر كما في المصحف المطبوع.' },
     { family: 'qalqalah', name: 'قلقلة', count: 'بلا عدد',
       text: 'اضطراب الحرف عند سكونه في حروف (قطب جد). تُنطق مقلقلة ولا تُمدّ بمقدار.' }
   ];
@@ -1774,7 +2017,7 @@
   // the condensed strip that sits under the page, in his mushaf's order
   var TJ_STRIP = [
     ['lazim', 'لازم ٦'], ['wajib', 'واجب ٤-٥'], ['jais', 'جائز ٢-٤-٦'], ['tabii', 'طبيعي ٢'],
-    ['ikhfa', 'إخفاء ٢'], ['idgham', 'إدغام'], ['tafkhim', 'تفخيم', true], ['qalqalah', 'قلقلة']
+    ['ikhfa', 'إخفاء ٢'], ['idgham', 'إدغام'], ['tafkhim', 'تفخيم'], ['qalqalah', 'قلقلة']
   ];
 
   function legendStrip() {
@@ -1814,6 +2057,8 @@
 
   function handleNewAction(act, t) {
     if (act === 'go') { go(t.dataset.to); return true; }
+    if (act === 'pnext') { turnPage(1); return true; }
+    if (act === 'pprev') { turnPage(-1); return true; }
     if (act === 'gps') {
       askLocation(function (ok) {
         if (!ok) { openCitySheet(); return; }
@@ -1879,3 +2124,4 @@
   }
 
 })();
+
