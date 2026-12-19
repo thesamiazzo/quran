@@ -71,7 +71,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v22';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v23';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -1151,6 +1151,10 @@
     }
     if (parts[0] === 'marks') { renderMarks(); return; }
     if (parts[0] === 'about') { renderAbout(); return; }
+    // an address that matches nothing falls back to the index, and the address says so
+    if (location.hash && location.hash !== '#/index') {
+      try { history.replaceState(null, '', '#/index'); } catch (e) {}
+    }
     renderSurahs();
   }
 
@@ -1274,9 +1278,13 @@
       if (lr) {
         state.s = lr.s;
         internalNav = true;
+        // the address must name what is actually shown: the saved page when there is
+        // one, the surah only when the reader is at that surah's first page.
+        var sp = state.page;
+        var hh = (state.mode === 'mushaf' && sp) ? '#/page/' + sp : '#/read/' + lr.s;
         // replaceState, not a hash assignment: a hash assignment fires hashchange,
         // which would route a second time and throw the saved page away.
-        try { history.replaceState(null, '', '#/read/' + lr.s); } catch (e) { location.hash = '#/read/' + lr.s; }
+        try { history.replaceState(null, '', hh); } catch (e) { location.hash = hh; }
       }
     }
     applyTheme();
