@@ -2,7 +2,7 @@
    Caches the whole app shell and the Quran text so reading works offline.
    Audio is streamed from everyayah.com and is deliberately not cached. */
 
-var VERSION = 'quran-v4';
+var VERSION = 'quran-v5';
 var SHELL = [
   './',
   'index.html',
@@ -21,10 +21,14 @@ var SHELL = [
   'icons/icon-maskable-512.png'
 ];
 
+// Fetch every shell file past the browser's HTTP cache, so a new deploy is
+// never re-cached as stale bytes while GitHub Pages still holds the old copy.
+var SHELL_REQ = SHELL.map(function (u) { return new Request(u, { cache: 'reload' }); });
+
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(VERSION).then(function (cache) {
-      return cache.addAll(SHELL);
+      return cache.addAll(SHELL_REQ);
     }).then(function () { return self.skipWaiting(); })
   );
 });
@@ -50,7 +54,7 @@ self.addEventListener('fetch', function (event) {
     caches.match(req, { ignoreSearch: true }).then(function (hit) {
       if (hit) {
         // refresh quietly in the background
-        fetch(req).then(function (res) {
+        fetch(req, { cache: 'no-cache' }).then(function (res) {
           if (res && res.ok) caches.open(VERSION).then(function (c) { c.put(req, res.clone()); });
         }).catch(function () {});
         return hit;
