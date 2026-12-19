@@ -2,7 +2,7 @@
 /* ============================================================
    المصحف — app
    Quran text: Tanzil Project (tanzil.net), Uthmani script.
-   Audio: everyayah.com, per-verse MP3.
+   Audio: mp3quran.net, one file per surah. Word timings: Voltaro Studio, CC-BY 4.0.
    No ads, no tracking, no accounts, no network calls except audio.
    ============================================================ */
 (function () {
@@ -14,38 +14,39 @@
   var pad3 = function (n) { return String(n).padStart(3, '0'); };
 
   var RECITERS = [
-    { id: 'Abdul_Basit_Murattal_192kbps', name: 'عبد الباسط عبد الصمد (مرتّل)' },
-    { id: 'Abdul_Basit_Mujawwad_128kbps', name: 'عبد الباسط عبد الصمد (مجوّد)' },
-    { id: 'Husary_128kbps', name: 'محمود خليل الحصري' },
-    { id: 'Husary_128kbps_Mujawwad', name: 'محمود خليل الحصري (مجوّد)' },
-    { id: 'Minshawy_Murattal_128kbps', name: 'محمد صديق المنشاوي (مرتّل)' },
-    { id: 'Minshawy_Mujawwad_192kbps', name: 'محمد صديق المنشاوي (مجوّد)' },
-    { id: 'mahmoud_ali_al_banna_32kbps', name: 'محمود علي البنا' },
-    { id: 'Mustafa_Ismail_48kbps', name: 'مصطفى إسماعيل' },
-    { id: 'Alafasy_128kbps', name: 'مشاري راشد العفاسي' },
-    { id: 'Abdurrahmaan_As-Sudais_192kbps', name: 'عبد الرحمن السديس' },
-    { id: 'Saood_ash-Shuraym_128kbps', name: 'سعود الشريم' },
-    { id: 'MaherAlMuaiqly128kbps', name: 'ماهر المعيقلي' },
-    { id: 'Abu_Bakr_Ash-Shaatree_128kbps', name: 'أبو بكر الشاطري' },
-    { id: 'Muhammad_Ayyoub_128kbps', name: 'محمد أيوب' },
-    { id: 'Hudhaify_128kbps', name: 'علي بن عبد الرحمن الحذيفي' },
-    { id: 'Ghamadi_40kbps', name: 'سعد الغامدي' },
-    { id: 'Mohammad_al_Tablaway_128kbps', name: 'محمد محمود الطبلاوي' },
-    { id: 'Khaalid_Abdullaah_al-Qahtaanee_192kbps', name: 'خالد القحطاني' },
-    { id: 'Yasser_Ad-Dussary_128kbps', name: 'ياسر الدوسري' },
-    { id: 'Nasser_Alqatami_128kbps', name: 'ناصر القطامي' },
-    { id: 'Fares_Abbad_64kbps', name: 'فارس عباد' },
-    { id: 'Ali_Jaber_64kbps', name: 'علي جابر' },
-    { id: 'Salah_Al_Budair_128kbps', name: 'صلاح البدير' },
-    { id: 'Muhammad_Jibreel_128kbps', name: 'محمد جبريل' },
-    { id: 'Hani_Rifai_192kbps', name: 'هاني الرفاعي' },
-    { id: 'Muhsin_Al_Qasim_192kbps', name: 'محسن القاسم' },
-    { id: 'Abdullah_Matroud_128kbps', name: 'عبد الله المطرود' },
-    { id: 'Yaser_Salamah_128kbps', name: 'ياسر سلامة' },
-    { id: 'Abdullaah_3awwaad_Al-Juhaynee_128kbps', name: 'عبد الله عواد الجهني' },
-    { id: 'Ibrahim_Akhdar_32kbps', name: 'إبراهيم الأخضر' }
+    { id: 'Abdul_Basit_Murattal_192kbps', slug: 'abdulbasit', folder: 'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3/', name: 'عبد الباسط عبد الصمد (مرتّل)' },
+    { id: 'Abdul_Basit_Mujawwad_128kbps', slug: 'abdulbasit-abdulsamad-mujawwad', folder: 'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r1/', name: 'عبد الباسط عبد الصمد (مجوّد)' },
+    { id: 'Husary_128kbps', slug: 'husary', folder: 'https://cdn.mp3quran.net/audio/mahmoud-husary/r1/', name: 'محمود خليل الحصري' },
+    { id: 'Husary_128kbps_Mujawwad', slug: 'mahmoud-husary-mujawwad', folder: 'https://cdn.mp3quran.net/audio/mahmoud-husary/r2/', name: 'محمود خليل الحصري (مجوّد)' },
+    { id: 'Minshawy_Murattal_128kbps', slug: 'minshawi', folder: 'https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/', name: 'محمد صديق المنشاوي (مرتّل)' },
+    { id: 'mahmoud_ali_al_banna_32kbps', slug: 'mahmoud-banna-mujawwad', folder: 'https://cdn.mp3quran.net/audio/mahmoud-banna/r2/', name: 'محمود علي البنا' },
+    { id: 'Mustafa_Ismail_48kbps', slug: 'mustafa-ismail-mujawwad', folder: 'https://cdn.mp3quran.net/audio/mustafa-ismail/r2/', name: 'مصطفى إسماعيل' },
+    { id: 'Alafasy_128kbps', slug: 'alafasy', folder: 'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/', name: 'مشاري راشد العفاسي' },
+    { id: 'Abdurrahmaan_As-Sudais_192kbps', slug: 'sudais', folder: 'https://cdn.mp3quran.net/audio/abdulrahman-sudais/r1/', name: 'عبد الرحمن السديس' },
+    { id: 'Saood_ash-Shuraym_128kbps', slug: 'shuraim', folder: 'https://cdn.mp3quran.net/audio/saud-shuraim/r1/', name: 'سعود الشريم' },
+    { id: 'MaherAlMuaiqly128kbps', slug: 'maher-muaiqly-mujawwad', folder: 'https://cdn.mp3quran.net/audio/maher-muaiqly/r3/', name: 'ماهر المعيقلي' },
+    { id: 'Abu_Bakr_Ash-Shaatree_128kbps', slug: 'shatri', folder: 'https://cdn.mp3quran.net/audio/abubakr-shatri/r1/', name: 'أبو بكر الشاطري' },
+    { id: 'Muhammad_Ayyoub_128kbps', slug: 'ayyub', folder: 'https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/', name: 'محمد أيوب' },
+    { id: 'Hudhaify_128kbps', slug: 'ali-hudhaifi', folder: 'https://cdn.mp3quran.net/audio/ali-hudhaifi/r1/', name: 'علي بن عبد الرحمن الحذيفي' },
+    { id: 'Ghamadi_40kbps', slug: 'ghamdi', folder: 'https://cdn.mp3quran.net/audio/saad-ghamdi/r1/', name: 'سعد الغامدي' },
+    { id: 'Mohammad_al_Tablaway_128kbps', slug: 'tablawi', folder: 'https://cdn.mp3quran.net/audio/muhammad-tablawi/r1/', name: 'محمد محمود الطبلاوي' },
+    { id: 'Khaalid_Abdullaah_al-Qahtaanee_192kbps', slug: 'khalid-qahtani', folder: 'https://cdn.mp3quran.net/audio/khalid-qahtani/r1/', name: 'خالد القحطاني' },
+    { id: 'Yasser_Ad-Dussary_128kbps', slug: 'yasser-dosari', folder: 'https://cdn.mp3quran.net/audio/yasser-dosari/r1/', name: 'ياسر الدوسري' },
+    { id: 'Nasser_Alqatami_128kbps', slug: 'qatami', folder: 'https://cdn.mp3quran.net/audio/nasser-qatami/r1/', name: 'ناصر القطامي' },
+    { id: 'Fares_Abbad_64kbps', slug: 'fares-abbad', folder: 'https://cdn.mp3quran.net/audio/fares-abbad/r1/', name: 'فارس عباد' },
+    { id: 'Ali_Jaber_64kbps', slug: 'ali-jaber', folder: 'https://cdn.mp3quran.net/audio/ali-jaber/r1/', name: 'علي جابر' },
+    { id: 'Salah_Al_Budair_128kbps', slug: 'salah-budair', folder: 'https://cdn.mp3quran.net/audio/salah-budair/r1/', name: 'صلاح البدير' },
+    { id: 'Hani_Rifai_192kbps', slug: 'hani-rifai', folder: 'https://cdn.mp3quran.net/audio/hani-rifai/r1/', name: 'هاني الرفاعي' },
+    { id: 'Muhsin_Al_Qasim_192kbps', slug: 'abdulmohsen-qasim', folder: 'https://cdn.mp3quran.net/audio/abdulmohsen-qasim/r1/', name: 'محسن القاسم' },
+    { id: 'Abdullah_Matroud_128kbps', slug: 'abdullah-matrood', folder: 'https://cdn.mp3quran.net/audio/abdullah-matrood/r1/', name: 'عبد الله المطرود' },
+    { id: 'Abdullaah_3awwaad_Al-Juhaynee_128kbps', slug: 'juhani', folder: 'https://cdn.mp3quran.net/audio/abdullah-juhani/r1/', name: 'عبد الله عواد الجهني' },
+    { id: 'Ibrahim_Akhdar_32kbps', slug: 'ibrahim-akhdar', folder: 'https://cdn.mp3quran.net/audio/ibrahim-akhdar/r1/', name: 'إبراهيم الأخضر' },
   ];
-  var AUDIO_BASE = 'https://everyayah.com/data/';
+  // Word timings: quran-word-timings-mp3quran by Voltaro Studio, CC-BY 4.0.
+  // The recordings and their ayah timings are from mp3quran.net, whose site states
+  // that any visitor or developer may use any material or link from it.
+  var TIMING_BASE = 'https://huggingface.co/datasets/voltarostudio/quran-word-timings-mp3quran/resolve/main/timings/';
+  var HL_MIN_CONF = 0.5;   // a word is pointed at only when the aligner heard it clearly
   var FONT_SIZES = ['24px', '28px', '32px', '36px'];
 
   // Tafsir editions served by the Quran.com API (api.quran.com/api/v4).
@@ -98,6 +99,7 @@
     pages: null,
     tajweed: store.get('tajweed', false),
     tfData: null,
+    timings: {},
     tjData: null,
     mushaf: null,
     page: store.get('page', null),
@@ -165,8 +167,11 @@
     var r = RECITERS.filter(function (x) { return x.id === id; })[0];
     return r ? r.name : id;
   };
-  var audioUrl = function (s, a) {
-    return AUDIO_BASE + state.reciter + '/' + pad3(s) + pad3(a) + '.mp3';
+  var reciterMeta = function (id) {
+    return RECITERS.filter(function (x) { return x.id === id; })[0] || RECITERS[0];
+  };
+  var surahAudioUrl = function (s) {
+    return reciterMeta(state.reciter).folder + pad3(s) + '.mp3';
   };
   var esc = function (t) {
     return String(t).replace(/[&<>"']/g, function (c) {
@@ -414,7 +419,8 @@
     });
     html += '</ul><div class="section-label">ابدأ الاستماع من سورة</div>' +
       '<p class="hint">يبدأ التشغيل من أول آية في السورة، ثم يكمل وحده حتى نهايتها. ' +
-      'للتشغيل من آية معيّنة، افتح السورة واضغط على الآية.</p><div class="chips">';
+      'للتشغيل من آية معيّنة، افتح السورة واضغط على الآية. ' +
+      'أثناء التلاوة يُضاء موضع الكلمة المقروءة، ويُضاء الآية كاملة حين لا يكون التوقيت دقيقًا.</p><div class="chips">';
     state.data.surahs.forEach(function (s) {
       html += '<button class="chip" type="button" data-act="playsurah" data-s="' + s.n + '">' +
         '<span class="n">' + ar(s.n) + '</span><span>' + esc(s.name) + '</span></button>';
@@ -462,7 +468,7 @@
         'ولا تُرسل إلى أي جهة.</p>' +
         '<p>لا يوجد حساب ولا مزامنة سحابية: المزامنة تحتاج حساباً وخادماً وتتبّعاً، وقد وعدناك بلا حساب ولا تتبع. ' +
         'لذلك تُحفظ العلامات على جهازك، ويمكنك تصديرها واستعادتها من الإعدادات.</p>' +
-        '<p>الاتصال بالإنترنت يُستخدم لثلاثة أشياء فقط: تحميل صوت التلاوة من everyayah.com، ' +
+        '<p>الاتصال بالإنترنت يُستخدم لثلاثة أشياء فقط: تحميل صوت التلاوة من mp3quran.net، ' +
         'والتفسير من Quran.com، والترجمة من AlQuran Cloud. ' +
         'ونص القرآن كامل محفوظ داخل التطبيق ويعمل دون إنترنت، وكذلك كل تفسير أو ترجمة فتحتها من قبل.</p>' +
       '</div>' +
@@ -506,7 +512,11 @@
         '<h2>المصادر</h2>' +
         '<ul>' +
           '<li>نص القرآن (الرسم العثماني): مشروع تنزيل — <a href="https://tanzil.net" target="_blank" rel="noopener">tanzil.net</a></li>' +
-          '<li>التلاوات آية بآية: <a href="https://everyayah.com" target="_blank" rel="noopener">everyayah.com</a></li>' +
+          '<li>التلاوات: <a href="https://www.mp3quran.net" target="_blank" rel="noopener">mp3quran.net</a></li>' +
+          '<li>توقيت الكلمات: Voltaro Studio، رخصة CC-BY 4.0، على تسجيلات mp3quran.net<br>' +
+            '<span dir="ltr" style="display:inline-block;font-size:11.5px;color:var(--ink-faint)">' +
+            'Word timings: quran-word-align by Voltaro Studio (CC-BY 4.0), ' +
+            'on recordings and ayah timings from mp3quran.net.</span></li>' +
           '<li>التفسير: واجهة Quran.com (api.quran.com)</li>' +
           '<li>الترجمات: AlQuran Cloud (alquran.cloud)</li>' +
           '<li>الخطوط: Scheherazade New و IBM Plex Sans Arabic (رخصة SIL Open Font)</li>' +
@@ -566,7 +576,11 @@
     }
     el.player.classList.add('on');
     el.plTitle.textContent = 'سورة ' + surah(p.s).name + ' · الآية ' + ar(p.a);
-    el.plSub.textContent = ar(p.a) + ' / ' + ar(surah(p.s).verses.length);
+    el.plSub.textContent = state.audioFailed
+      ? (navigator.onLine === false
+        ? 'التلاوة تحتاج اتصالًا — القراءة تعمل'
+        : 'تعذّر تحميل التلاوة — تحقّق من الاتصال')
+      : ar(p.a) + ' / ' + ar(surah(p.s).verses.length);
     el.plReciter.textContent = reciterName(state.reciter);
     setPlayingIcon(!el.audio.paused);
     document.title = 'سورة ' + surah(p.s).name + ' · ' + ar(p.a);
@@ -596,32 +610,150 @@
     } catch (e) {}
   }
 
-  var prefetchEl = null;
-  function prefetchNext(s, a) {
-    var su = surah(s);
-    if (a + 1 > su.verses.length) return;
-    if (prefetchEl) { try { prefetchEl.removeAttribute('src'); prefetchEl.load(); } catch (e) {} }
-    prefetchEl = new Audio();
-    prefetchEl.preload = 'auto';
-    prefetchEl.src = audioUrl(s, a + 1);
+  // ---- timings, highlight ------------------------------------------------
+  function loadTimings(s, then) {
+    if (state.timings[s] !== undefined) { if (then) then(state.timings[s]); return; }
+    var slug = reciterMeta(state.reciter).slug;
+    var url = TIMING_BASE + slug + '/' + pad3(s) + '.json';
+    var key = 'timings-' + slug + '-' + pad3(s);
+    var cached = (window.caches && caches.open) ? caches.open('quran-timings').then(function (c) {
+      return c.match(key);
+    }).catch(function () { return null; }) : Promise.resolve(null);
+    cached.then(function (hit) {
+      if (hit) return hit.json();
+      return fetch(url).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        var copy = r.clone();
+        if (window.caches && caches.open) {
+          caches.open('quran-timings').then(function (c) { c.put(key, copy); }).catch(function () {});
+        }
+        return r.json();
+      });
+    }).then(function (d) {
+      state.timings[s] = (d && typeof d === 'object') ? d : null;
+      if (then) then(state.timings[s]);
+    }).catch(function () {
+      state.timings[s] = null;
+      if (then) then(null);
+    });
+  }
+
+  function ayahStart(t, a) {
+    var w = t && t[a];
+    return (w && w.length) ? w[0][1] : null;
+  }
+
+  // the reader sees a word lit only when the aligner was sure of it; a whole
+  // ayah whose words are not all clear is lit as an ayah instead.
+  function paintAyah(a, wi) {
+    if (lastPaint.a === a && lastPaint.w === wi) return;
+    if (lastPaint.a > 0) {
+      var prev = document.getElementById('a' + lastPaint.a);
+      if (prev) {
+        prev.classList.remove('hl-ayah');
+        Array.prototype.forEach.call(prev.querySelectorAll('.w.hl'), function (n) { n.classList.remove('hl'); });
+      }
+    }
+    var ayah = document.getElementById('a' + a);
+    if (ayah) {
+      ayah.classList.remove('hl-ayah');
+      Array.prototype.forEach.call(ayah.querySelectorAll('.w.hl'), function (n) { n.classList.remove('hl'); });
+      if (wi === null) {
+        ayah.classList.add('hl-ayah');
+      } else {
+        var nodes = ayah.querySelectorAll('.w');
+        if (nodes[wi]) nodes[wi].classList.add('hl');
+      }
+    }
+    lastPaint = { a: a, w: wi };
+  }
+
+  function clearHighlight() {
+    Array.prototype.forEach.call(document.querySelectorAll('.hl-ayah'), function (n) { n.classList.remove('hl-ayah'); });
+    Array.prototype.forEach.call(document.querySelectorAll('.w.hl'), function (n) { n.classList.remove('hl'); });
+    lastPaint = { a: -1, w: -2 };
+  }
+
+  function hlTick() {
+    var p = state.playing;
+    if (!p || state.hlOff || state.view !== 'read') return;
+    var t = state.timings[p.s];
+    if (!t) return;
+    var ms = el.audio.currentTime * 1000;
+    var keys = Object.keys(t).map(Number).sort(function (x, y) { return x - y; });
+    var cur = 0;
+    for (var i = 0; i < keys.length; i++) {
+      var w = t[keys[i]];
+      if (w && w.length && w[0][1] <= ms) cur = keys[i]; else break;
+    }
+    if (!cur) return;
+    if (state.s !== p.s) { state.s = p.s; }
+    var words = t[cur];
+    var text = surah(p.s).verses[cur - 1] || '';
+    var count = text.split(/\s+/).filter(Boolean).length;
+    var safe = words.length === count;
+    if (safe) {
+      for (var j = 0; j < words.length; j++) {
+        if (words[j][3] < HL_MIN_CONF) { safe = false; break; }
+      }
+    }
+    var wi = null;
+    if (safe) {
+      for (var k = 0; k < words.length; k++) {
+        if (words[k][1] <= ms && ms < words[k][2]) { wi = k; break; }
+      }
+      if (wi === null) safe = false;
+    }
+    if (p.a !== cur) { p.a = cur; store.set('last', { s: p.s, a: cur }); markPlaying(cur); updatePlayer(); }
+    paintAyah(cur, safe ? wi : null);
   }
 
   function playAyah(s, a) {
     var su = surah(s);
     if (a < 1) a = 1;
     if (a > su.verses.length) a = su.verses.length;
-
+    var sameSurah = state.playing && state.playing.s === s && el.audio.getAttribute('src') === surahAudioUrl(s);
     state.playing = { s: s, a: a };
     store.set('last', { s: s, a: a });
-
-    el.audio.src = audioUrl(s, a);
+    state.hlOff = false;
+    state.audioFailed = false;
+    if (!sameSurah) {
+      clearHighlight();
+      lastPaint = { a: -1, w: -2 };
+      el.audio.src = surahAudioUrl(s);
+    }
+    loadTimings(s, function (t) {
+      if (!state.playing || state.playing.s !== s) return;
+      var st = ayahStart(t, state.playing.a);
+      if (st != null && el.audio.getAttribute('src') === surahAudioUrl(s)) {
+        el.audio.currentTime = st / 1000;
+      }
+      if (!t) {
+        el.plSub.textContent = navigator.onLine === false
+          ? 'لا تلاوة ولا تظليل بلا اتصال'
+          : 'التلاوة تعمل — التوقيت غير متاح';
+      }
+    });
     var pr = el.audio.play();
     if (pr && pr.catch) pr.catch(function () { setPlayingIcon(false); });
-
+    // if nothing has arrived after a few seconds, say so plainly instead of
+    // leaving a player that looks like it is playing
+    var guard = setTimeout(function () {
+      if (!state.playing || state.playing.s !== s) return;
+      if (el.audio.readyState < 2 && !state.audioFailed) {
+        state.audioFailed = true;
+        state.hlOff = true;
+        clearHighlight();
+        updatePlayer();
+      }
+    }, 6000);
+    el.audio.addEventListener('playing', function once() {
+      clearTimeout(guard);
+      el.audio.removeEventListener('playing', once);
+    });
     if (state.view === 'read' && state.s === s) markPlaying(a);
     updatePlayer();
     setMediaSession({ s: s, a: a });
-    prefetchNext(s, a);
   }
 
   function stopPlayback() {
@@ -631,38 +763,70 @@
     state.playing = null;
     el.progress.style.width = '0%';
     markPlaying(-1);
+    clearHighlight();
     updatePlayer();
     if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
   }
 
-  function nextAyah() {
+  function seekAyah(delta) {
     var p = state.playing;
     if (!p) return;
     var su = surah(p.s);
-    if (p.a < su.verses.length) playAyah(p.s, p.a + 1);
-    else if (p.s < 114) playAyah(p.s + 1, 1);
-    else stopPlayback();
+    var a = p.a + delta;
+    if (a < 1) {
+      if (p.s > 1) playAyah(p.s - 1, surah(p.s - 1).verses.length);
+      return;
+    }
+    if (a > su.verses.length) {
+      if (p.s < 114) playAyah(p.s + 1, 1); else stopPlayback();
+      return;
+    }
+    playAyah(p.s, a);
   }
 
+  function nextAyah() { seekAyah(1); }
   function prevAyah() {
     var p = state.playing;
     if (!p) return;
-    if (el.audio.currentTime > 3) { el.audio.currentTime = 0; return; }
-    if (p.a > 1) playAyah(p.s, p.a - 1);
-    else if (p.s > 1) playAyah(p.s - 1, surah(p.s - 1).verses.length);
+    var t = state.timings[p.s];
+    var st = ayahStart(t, p.a);
+    if (st != null && el.audio.currentTime * 1000 > st + 3000) {
+      el.audio.currentTime = st / 1000;
+      return;
+    }
+    seekAyah(-1);
   }
 
-  el.audio.addEventListener('ended', nextAyah);
+  var lastPaint = { a: -1, w: -2 };
+
+  el.audio.addEventListener('ended', function () {
+    var p = state.playing;
+    if (!p) return;
+    if (p.s < 114) playAyah(p.s + 1, 1); else stopPlayback();
+  });
   el.audio.addEventListener('play', function () { setPlayingIcon(true); });
   el.audio.addEventListener('pause', function () { setPlayingIcon(false); });
   el.audio.addEventListener('timeupdate', function () {
     var d = el.audio.duration;
     if (d && isFinite(d)) el.progress.style.width = (el.audio.currentTime / d * 100).toFixed(1) + '%';
+    hlTick();
   });
+  el.audio.addEventListener('loadedmetadata', function () {
+    var p = state.playing;
+    if (!p) return;
+    var st = ayahStart(state.timings[p.s], p.a);
+    if (st != null && el.audio.currentTime < st / 1000) el.audio.currentTime = st / 1000;
+  });
+
   el.audio.addEventListener('error', function () {
     if (!state.playing) return;
     setPlayingIcon(false);
-    el.plSub.textContent = 'تعذّر تحميل الصوت — تحقّق من الاتصال';
+    clearHighlight();
+    state.hlOff = true;
+    state.audioFailed = true;
+    el.plSub.textContent = navigator.onLine === false
+      ? 'التلاوة تحتاج اتصالًا — القراءة تعمل'
+      : 'تعذّر تحميل التلاوة — تحقّق من الاتصال';
   });
 
   el.plToggle.addEventListener('click', function () {
@@ -984,7 +1148,7 @@
       renderListen();
       if (state.playing) {
         var p = state.playing;
-        el.audio.src = audioUrl(p.s, p.a);
+        el.audio.src = surahAudioUrl(p.s);
         el.audio.play().catch(function () {});
         updatePlayer();
       }
@@ -2139,23 +2303,36 @@
     }
   }
 
+  // each word is its own span so the recitation can light it; the spans carry
+  // no styling of their own, so the page looks exactly as it did before.
   function verseHTML(s, a) {
     var text = surah(s).verses[a - 1];
-    var body = esc(text);
-    if (state.tajweed && state.tjData) {
-      var segs = state.tjData.verses[s + ':' + a];
-      if (segs) {
-        body = segs.map(function (seg) {
-          var meta = state.tjData.classes[seg[0]];
-          var txt = esc(seg[1]);
-          if (!meta || !meta.name) return txt;
-          var style = CLASS_STYLE[meta.name];
-          if (!style) return txt;
-          return '<span class="tj f-' + style[0] + '">' + txt + '</span>';
-        }).join('');
-      }
+    var segs = (state.tajweed && state.tjData) ? state.tjData.verses[s + ':' + a] : null;
+    var pieces = [];
+    if (segs) {
+      segs.forEach(function (seg) {
+        var meta = state.tjData.classes[seg[0]];
+        var style = meta && meta.name ? CLASS_STYLE[meta.name] : null;
+        pieces.push([seg[1], style ? 'tj f-' + style[0] : '']);
+      });
+    } else {
+      pieces.push([text, '']);
     }
-    return '<div class="ayah" id="a' + a + '" data-a="' + a + '">' + body +
+    var out = '', wi = 0, inWord = false;
+    pieces.forEach(function (piece) {
+      String(piece[0]).split(/(\s+)/).forEach(function (chunk) {
+        if (!chunk) return;
+        if (/^\s+$/.test(chunk)) {
+          if (inWord) { out += '</span>'; inWord = false; }
+          out += chunk;
+          return;
+        }
+        if (!inWord) { out += '<span class="w" data-w="' + (wi++) + '">'; inWord = true; }
+        out += piece[1] ? '<span class="' + piece[1] + '">' + esc(chunk) + '</span>' : esc(chunk);
+      });
+    });
+    if (inWord) out += '</span>';
+    return '<div class="ayah" id="a' + a + '" data-a="' + a + '">' + out +
       ' <span class="num">' + ar(a) + '</span></div>';
   }
 
