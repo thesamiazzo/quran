@@ -734,30 +734,60 @@ table.month tr.today td { background: var(--accent-soft); font-weight: 600; }
 .c-kaaba { position: absolute; top: 6px; left: 50%; transform: translate(-50%, 0) ; font-size: 0; }
 .qibla-fig { text-align: center; font-size: 30px; font-weight: 600; color: var(--accent); }
 
-/* ---------- tajweed (teaching-mushaf palette) ---------- */
+/* ---------- tajweed (teaching-mushaf palette) ----------
+
+   Every rule colour is declared once, here. Change a hex in :root and the
+   reading view, the strip under it and the legend all follow.
+
+   taken from his own teaching mushaf's colour key:
+   madd lazim   deep magenta   madd wajib  pink
+   madd ja'iz   orange         madd tabi'i  gold
+   ikhfa/ghunnah green         idgham + silent letters grey
+   tafkhim      deep teal      qalqalah    bright sky blue
+   ---------------------------------------------------------------------- */
+
+:root {
+  --tj-lazim: #b00160;
+  --tj-wajib: #e5017e;
+  --tj-jais: #ef7d02;
+  --tj-tabii: #f9b902;
+  --tj-ikhfa: #01943f;
+  --tj-idgham: #a8a8a8;
+  --tj-silent: #a8a8a8;   /* the same grey: silent letters sit inside the idgham entry */
+  --tj-tafkhim: #016a93;
+  --tj-qalqalah: #01a0e3;
+}
+html[data-theme="dark"] {
+  --tj-lazim: #e065ac;
+  --tj-wajib: #ff8ec8;
+  --tj-jais: #ffa04d;
+  --tj-tabii: #ffd24a;
+  --tj-ikhfa: #35b871;
+  --tj-idgham: #b4b4b4;
+  --tj-silent: #b4b4b4;
+  --tj-tafkhim: #3fa8cc;
+  --tj-qalqalah: #56d0ff;
+}
 
 .reading.tj-on .ayah { line-height: 2.25; }
-
 .tj { position: relative; }
 
-/* one colour per rule family, as in a printed teaching mushaf */
-.f-lazim   { color: #6a1b9a; }   /* مد لازم ٦ */
-.f-jais    { color: #1e7d32; }   /* مد جائز ٢/٤/٦ */
-.f-wajib   { color: #c05621; }   /* مد واجب ٤-٥ */
-.f-tabii   { color: #a88600; }   /* مد طبيعي ٢ */
-.f-ikhfa   { color: #1565c0; }   /* إخفاء وغنة ٢ */
-.f-idgham  { color: #6d6d6d; }   /* إدغام */
-.f-qalqalah{ color: #c62828; }   /* قلقلة */
-.f-silent  { color: #6d6d6d; }   /* حروف لا تُنطق */
+.f-lazim    { color: var(--tj-lazim); }
+.f-jais     { color: var(--tj-jais); }
+.f-wajib    { color: var(--tj-wajib); }
+.f-tabii    { color: var(--tj-tabii); }
+.f-ikhfa    { color: var(--tj-ikhfa); }
+.f-idgham   { color: var(--tj-idgham); }
+.f-tafkhim  { color: var(--tj-tafkhim); }
+.f-qalqalah { color: var(--tj-qalqalah); }
+.f-silent   { color: var(--tj-silent); }
 
-html[data-theme="dark"] .f-lazim    { color: #c9a0f0; }
-html[data-theme="dark"] .f-jais     { color: #79d68f; }
-html[data-theme="dark"] .f-wajib    { color: #f0a86a; }
-html[data-theme="dark"] .f-tabii    { color: #e3c65c; }
-html[data-theme="dark"] .f-ikhfa    { color: #7fb0f5; }
-html[data-theme="dark"] .f-idgham   { color: #a9a9a9; }
-html[data-theme="dark"] .f-qalqalah { color: #ef7f76; }
-html[data-theme="dark"] .f-silent   { color: #a9a9a9; }
+/* a rule his key has but our source does not classify yet: shown, not faked */
+.chip.pending {
+  background: transparent;
+  border: 1.5px dashed var(--ink-faint);
+  box-sizing: border-box;
+}
 
 /* ---------- colour legend ---------- */
 
@@ -800,3 +830,109 @@ html[data-theme="dark"] .f-silent   { color: #a9a9a9; }
   line-height: 1.8;
   color: var(--ink-faint);
 }
+
+/* ---------- mushaf page mode ---------- */
+
+.mushaf-mode #view { padding-left: 10px; padding-right: 10px; }
+
+.mushaf-frame {
+  border: 1px solid var(--gold-soft);
+  border-radius: 6px;
+  padding: 5px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.mushaf-inner {
+  border: 3px double var(--gold-soft);
+  border-radius: 4px;
+  padding: 16px 14px 12px;
+  position: relative;
+}
+.mushaf-inner::before,
+.mushaf-inner::after {
+  content: "";
+  position: absolute;
+  width: 18px; height: 18px;
+  border: 1px solid var(--gold);
+  border-radius: 2px;
+  transform: rotate(45deg);
+  opacity: .5;
+}
+.mushaf-inner::before { top: -9px; right: -9px; }
+.mushaf-inner::after { bottom: -9px; left: -9px; }
+
+.surah-band {
+  text-align: center;
+  border-top: 1px solid var(--gold-soft);
+  border-bottom: 1px solid var(--gold-soft);
+  padding: 8px 0 7px;
+  margin-bottom: 14px;
+  background: color-mix(in srgb, var(--gold) 5%, transparent);
+}
+.band-name { font-family: var(--quran); font-size: 25px; color: var(--ink); line-height: 1.5; }
+.band-meta { font-size: 11.5px; color: var(--gold); margin-top: 2px; }
+
+.mushaf-body {
+  font-family: var(--quran);
+  font-size: var(--quran-size);
+  line-height: 2.15;
+  color: var(--ink);
+  text-align: justify;
+  text-align-last: center;
+  word-spacing: 0.02em;
+}
+.mushaf-mode.tj-on .mushaf-body { line-height: 2.3; }
+
+.mushaf-body .ayah { display: inline; padding: 0; margin: 0; border-radius: 4px; }
+.mushaf-body .ayah.playing { background: var(--accent-soft); }
+.mushaf-body .ayah.selected { background: var(--paper-2); }
+
+.aya-end {
+  color: var(--gold);
+  font-size: 0.78em;
+  margin: 0 .12em;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.page-mark {
+  font-family: var(--ui);
+  font-size: 9px;
+  color: var(--gold);
+  vertical-align: super;
+  margin: 0 .2em;
+  opacity: .75;
+}
+.mushaf-foot {
+  text-align: center;
+  font-size: 11px;
+  color: var(--ink-faint);
+  margin-top: 10px;
+}
+
+/* condensed legend strip under the reading view */
+.legend-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  justify-content: center;
+  width: 100%;
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  position: sticky;
+  top: 58px;
+  z-index: 6;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  cursor: pointer;
+}
+.strip-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.strip-item .chip { width: 10px; height: 10px; border-radius: 3px; }

@@ -93,6 +93,8 @@
     tafsir: store.get('tafsir', 14),
     trans: store.get('trans', 'en.sahih'),
     editions: null,
+    mode: store.get('mode', 'mushaf'),
+    pages: null,
     tajweed: store.get('tajweed', false),
     tjData: null,
     method: store.get('method', 'diyanet'),
@@ -178,6 +180,7 @@
     tick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
     empty: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12a1 1 0 0 1 1 1v16l-7-4-7 4V5a1 1 0 0 1 1-1z"/></svg>',
     tafsir: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2 2 0 0 1 6 3.5h5v15H6a2 2 0 0 0-2 2z"/><path d="M20 5.5a2 2 0 0 0-2-2h-5v15h5a2 2 0 0 1 2 2z"/></svg>',
+    book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2 2 0 0 1 6 3.5h5v15H6a2 2 0 0 0-2 2z"/><path d="M20 5.5a2 2 0 0 0-2-2h-5v15h5a2 2 0 0 1 2 2z"/></svg>',
     compass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>',
     pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>',
     trans: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17"/><path d="M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>'
@@ -287,6 +290,13 @@
       sub: su.type + ' · ' + ar(su.verses.length) + ' آية',
       actions: [
         {
+          label: 'وضع العرض', icon: ICON.book, onClick: function () {
+            state.mode = state.mode === 'mushaf' ? 'verses' : 'mushaf';
+            store.set('mode', state.mode);
+            renderRead();
+          }
+        },
+        {
           label: 'تلوين التجويد', icon: ICON.compass, onClick: function () {
             state.tajweed = !state.tajweed;
             store.set('tajweed', state.tajweed);
@@ -307,7 +317,12 @@
       ]
     });
 
-    var html = '';
+    if (state.mode === 'mushaf') {
+      renderMushaf(s, jumpTo);
+      return;
+    }
+
+    var html = legendStrip();
     if (su.basmala) {
       html += '<div class="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
     }
@@ -461,6 +476,16 @@
         '<p style="font-size:12.5px">نص القرآن هنا هو نص تنزيل بالرسم العثماني، ' +
         'وهو نص مُراجع ومُدقّق ومطابق لمصحف المدينة النبوية، وعدد آياته ٦٢٣٦ آية. ' +
         'لذلك يبقى النص صحيحاً كاملاً حتى لو لم تكن تلاوة قارئ معيّن متوفرة.</p>' +
+      '</div>' +
+
+      '<div class="about-card">' +
+        '<h2>وضع صفحة المصحف</h2>' +
+        '<p>العرض المتصل مرتّب على هيئة صفحة مطبوعة: نص متصل مضبوط الطرفين، وعلامات نهاية الآيات، ' +
+        'وإطار الصفحة، وشريط اسم السورة. وحدود الصفحات هي تقسيم مصحف المدينة الحقيقي (٦٠٤ صفحات)، ' +
+        'مأخوذ من واجهة Quran.com.</p>' +
+        '<p style="font-size:12.5px">هذا ليس نسخة طبق الأصل من مصحف المدينة: فواصل الأسطر داخل الصفحة ' +
+        'يحسبها المتصفح حسب حجم الشاشة وحجم الخط، لا كما في الطبعة المطبوعة. يمكنك التبديل بين ' +
+        '«صفحة مصحف» و«آية آية» من الإعدادات أو من زر الكتاب أعلى شاشة القراءة.</p>' +
       '</div>' +
 
       '<div class="about-card">' +
@@ -1504,6 +1529,10 @@
       '</p></div>';
 
     html += '<div class="card"><div class="card-head">القراءة</div>' +
+      '<div class="row"><span>وضع القراءة</span><span class="seg">' +
+        '<button type="button" data-act="mode" data-v="mushaf" aria-pressed="' + (state.mode === 'mushaf') + '">صفحة مصحف</button>' +
+        '<button type="button" data-act="mode" data-v="verses" aria-pressed="' + (state.mode === 'verses') + '">آية آية</button>' +
+      '</span></div>' +
       '<div class="row"><span>تلوين التجويد</span><span class="seg">' +
         '<button type="button" data-act="tajweed-on" aria-pressed="' + state.tajweed + '">مُلوّن</button>' +
         '<button type="button" data-act="tajweed-off" aria-pressed="' + (!state.tajweed) + '">عادي</button>' +
@@ -1630,6 +1659,76 @@
     qalaqah: ['qalqalah', 0]
   };
 
+  function loadPages(then) {
+    if (state.pages) { if (then) then(); return; }
+    var pr = window.__PAGES__ ? Promise.resolve(window.__PAGES__)
+      : fetch('data/pages.json').then(function (r) { return r.json(); });
+    pr.then(function (d) { state.pages = d.pages || d; if (then) then(); })
+      .catch(function () { state.pages = {}; });
+  }
+
+  function renderMushaf(s, jumpTo) {
+    var su = surah(s);
+    var keepS = s;
+    if (state.tajweed && !state.tjData) {
+      loadTajweed(function () { if (state.view === 'read' && state.s === keepS) renderRead(); });
+    }
+    if (!state.pages) {
+      loadPages(function () { if (state.view === 'read' && state.s === keepS) renderRead(); });
+    }
+
+    var pages = state.pages || {};
+    var lastPage = null;
+    var body = '';
+    su.verses.forEach(function (t, i) {
+      var a = i + 1;
+      var pg = pages[s + ':' + a];
+      if (pg && pg !== lastPage) {
+        lastPage = pg;
+        body += '<span class="page-mark">' + ar(pg) + '</span>';
+      }
+      var text = esc(t);
+      if (state.tajweed && state.tjData) {
+        var segs = state.tjData.verses[s + ':' + a];
+        if (segs) {
+          text = segs.map(function (seg) {
+            var meta = state.tjData.classes[seg[0]];
+            var txt = esc(seg[1]);
+            if (!meta || !meta.name) return txt;
+            var style = CLASS_STYLE[meta.name];
+            if (!style) return txt;
+            return '<span class="tj f-' + style[0] + '">' + txt + '</span>';
+          }).join('');
+        }
+      }
+      body += '<span class="ayah ayah-inline" id="a' + a + '" data-a="' + a + '">' + text + '</span>' +
+        '<span class="aya-end">\u06DD' + ar(a) + '</span> ';
+    });
+
+    el.view.className = 'reading mushaf-mode' + (state.tajweed ? ' tj-on' : '');
+    el.view.innerHTML =
+      legendStrip() +
+      '<div class="mushaf-frame"><div class="mushaf-inner">' +
+        '<div class="surah-band"><div class="band-name">\u0633\u0648\u0631\u0629 ' + esc(su.name) + '</div>' +
+        '<div class="band-meta">' + su.type + ' \u00b7 ' + ar(su.verses.length) + ' آية' +
+        (pages[s + ':1'] ? ' · صفحة ' + ar(pages[s + ':1']) : '') + '</div></div>' +
+        (su.basmala ? '<div class="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>' : '') +
+        '<div class="mushaf-body" id="verses">' + body + '</div>' +
+        '<div class="mushaf-foot">' + (pages[s + ':' + su.verses.length]
+          ? 'إلى صفحة ' + ar(pages[s + ':' + su.verses.length]) : '') + '</div>' +
+      '</div></div>';
+
+    if (state.playing && state.playing.s === s) markPlaying(state.playing.a);
+    if (jumpTo) {
+      requestAnimationFrame(function () {
+        var node = document.getElementById('a' + jumpTo);
+        if (node) node.scrollIntoView({ block: 'center' });
+      });
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }
+
   function verseHTML(s, a) {
     var text = surah(s).verses[a - 1];
     var body = esc(text);
@@ -1661,13 +1760,30 @@
       text: 'حرف المدّ بلا همز ولا سكون بعده. يُمدّ حركتين فقط.' },
     { family: 'ikhfa', name: 'إخفاء وغُنّة', count: 'حركتان',
       text: 'النون الساكنة أو التنوين عند حروف الإخفاء، والنون والميم المشدّدتان. غنّة بمقدار حركتين.' },
-    { family: 'idgham', name: 'إدغام', count: 'حركتان مع الغنّة',
-      text: 'إدخال حرف في حرف. مع حروف (ينمو) تبقى غنّة حركتين، ومع اللام والراء يُدغم بلا غنّة.' },
+    { family: 'idgham', name: 'إدغام، وما لا يُلفظ', count: 'حركتان مع الغنّة',
+      text: 'إدخال حرف في حرف. مع حروف (ينمو) تبقى غنّة حركتين، ومع اللام والراء يُدغم بلا غنّة. ' +
+        'وفي هذا الرمادي نفسه همزة الوصل ولام (ال) الشمسية وحروف تُكتب ولا تُنطق في الوصل.' },
+    { family: 'tafkhim', name: 'تفخيم', count: 'لم يُلوَّن بعد', pending: true,
+      text: 'ترقيق الحرف وتفخيمه: حروف الاستعلاء (خص ضغط قظ) والراء واللام في مواضعها. ' +
+        'مصدر التجويد الذي نأخذ منه حدود الأحكام لا يصنّف التفخيم، فلم نُلوّنه ولم نخمّنه. ' +
+        'يبقى هذا السطر ظاهراً بلا لون حتى يُضاف له مصدر.' },
     { family: 'qalqalah', name: 'قلقلة', count: 'بلا عدد',
-      text: 'اضطراب الحرف عند سكونه في حروف (قطب جد). تُنطق مقلقلة ولا تُمدّ بمقدار.' },
-    { family: 'silent', name: 'حروف تُكتب ولا تُنطق', count: 'بلا عدد',
-      text: 'همزة الوصل ولام (ال) الشمسية وحروف أخرى تُكتب ولا تُنطق في الوصل. لا عدد لها.' }
+      text: 'اضطراب الحرف عند سكونه في حروف (قطب جد). تُنطق مقلقلة ولا تُمدّ بمقدار.' }
   ];
+
+  // the condensed strip that sits under the page, in his mushaf's order
+  var TJ_STRIP = [
+    ['lazim', 'لازم ٦'], ['wajib', 'واجب ٤-٥'], ['jais', 'جائز ٢-٤-٦'], ['tabii', 'طبيعي ٢'],
+    ['ikhfa', 'إخفاء ٢'], ['idgham', 'إدغام'], ['tafkhim', 'تفخيم', true], ['qalqalah', 'قلقلة']
+  ];
+
+  function legendStrip() {
+    if (!state.tajweed) return '';
+    return '<button class="legend-strip" type="button" data-act="go" data-to="#/tajweed-key" aria-label="مفتاح الألوان">' +
+      TJ_STRIP.map(function (x) {
+        return '<span class="strip-item"><span class="chip f-' + x[0] + (x[2] ? ' pending' : '') + '"></span>' + x[1] + '</span>';
+      }).join('') + '</button>';
+  }
 
   function renderTajweedKey() {
     state.view = 'tajweed-key';
@@ -1675,12 +1791,13 @@
     setTopbar({ title: 'مفتاح الألوان', sub: 'التجويد كما في المصحف المعلّم', actions: [{ label: 'رجوع', icon: ICON.back, onClick: function () { history.back(); } }] });
     el.view.className = '';
 
-    var html = '<p class="hint">كل لون حكم، والعدد بجانبه هو مقدار المدّ أو الغنّة. ' +
-      'الحكمان الأخيران لهما صفة بلا عدد، فلا يُكتب لهما رقم.</p>';
+    var html = '<p class="hint">كل لون حكم من أحكام التجويد. الأعداد لا تظهر إلا هنا في المفتاح: ' +
+      'مقدار المدّ أو الغنّة بالحركات. أما صفحة القراءة فخالية من الأرقام، ' +
+      'واللون وحده يدلّ على الحكم حتى تبقى الصفحة هادئة كالمصحف.</p>';
     html += '<div class="legend">';
     TJ_KEY.forEach(function (k) {
       html += '<div class="legend-row">' +
-        '<span class="chip f-' + k.family + '"></span>' +
+        '<span class="chip f-' + k.family + (k.pending ? ' pending' : '') + '"></span>' +
         '<span class="legend-name">' + k.name + '</span>' +
         '<span class="legend-count' + (k.count === 'بلا عدد' ? ' none' : '') + '">' + k.count + '</span>' +
         '</div>' +
@@ -1734,6 +1851,12 @@
       } else {
         alert('هذا المتصفح لا يدعم التنبيهات.');
       }
+      return true;
+    }
+    if (act === 'mode') {
+      state.mode = t.dataset.v;
+      store.set('mode', state.mode);
+      renderSettings();
       return true;
     }
     if (act === 'tajweed-on') {
