@@ -1179,3 +1179,11 @@ html[data-theme="dark"] .adh-seg { background: var(--card); }
 }
 html[data-theme="dark"] .ayah .w.hl { background: rgba(120,220,160,.20); }
 html[data-theme="dark"] .ayah.hl-ayah { background: rgba(120,220,160,.09); }
+
+/* ---- Meccan / Medinan mark in the surah index -------------------------- */
+.idx-type {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; color: var(--gold);
+}
+.idx-type svg { width: 30px; height: 30px; display: block; }
+html[data-theme="dark"] .idx-type { color: var(--gold-soft); }
