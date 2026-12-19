@@ -323,7 +323,13 @@
     el.view.innerHTML = html;
 
     if (state.tajweed && !state.tjData) {
-      loadTajweed(function () { if (state.view === 'read' && state.s === s) renderRead(); });
+      loadTajweed(function () {
+        if (state.view === 'read' && state.s === s) {
+          var keep = window.scrollY;
+          renderRead();
+          requestAnimationFrame(function () { window.scrollTo(0, keep); });
+        }
+      });
     }
     if (state.playing && state.playing.s === s) markPlaying(state.playing.a);
 
@@ -455,6 +461,15 @@
         '<p style="font-size:12.5px">نص القرآن هنا هو نص تنزيل بالرسم العثماني، ' +
         'وهو نص مُراجع ومُدقّق ومطابق لمصحف المدينة النبوية، وعدد آياته ٦٢٣٦ آية. ' +
         'لذلك يبقى النص صحيحاً كاملاً حتى لو لم تكن تلاوة قارئ معيّن متوفرة.</p>' +
+      '</div>' +
+
+      '<div class="about-card">' +
+        '<h2>صوت الأذان</h2>' +
+        '<p>تسجيل أذان من المسجد الحرام بمكة المكرمة، من ويكيميديا كومنز، برخصة ' +
+        '<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>، ' +
+        'تصوير ورفع Seyfula Islam.</p>' +
+        '<p style="font-size:12.5px"><a href="https://commons.wikimedia.org/wiki/File:Adhan,_Great_Mosque_of_Mecca_-_Jan_21,_2013.webm" target="_blank" rel="noopener">ملف المصدر على ويكيميديا كومنز</a> — ' +
+        'أُعيد ترميزه إلى ملف صوتي أحادي القناة ٤٨ كيلوبت لتقليل حجمه، والمدة ٣:١٧.</p>' +
       '</div>' +
 
       '<div class="about-card">' +
@@ -1389,6 +1404,25 @@
     } catch (e) {}
   }
 
+  var adhanAudio = null;
+  function playAdhanSound(kind) {
+    if (kind === 'adhan') {
+      try {
+        var src = window.__ADHAN__ || 'audio/adhan.mp3';
+        if (!adhanAudio) { adhanAudio = new Audio(src); adhanAudio.preload = 'auto'; }
+        adhanAudio.currentTime = 0;
+        var pr = adhanAudio.play();
+        if (pr && pr.catch) pr.catch(function () { chime(); });
+      } catch (e) { chime(); }
+      return;
+    }
+    if (kind === 'vibrate') {
+      if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+      return;
+    }
+    chime();
+  }
+
   function startAdhanWatch() {
     if (adhanTimer) clearInterval(adhanTimer);
     adhanTimer = setInterval(function () {
@@ -1407,8 +1441,7 @@
           if (!adhanEnabled(p)) return;
           var sound = (state.adhan[p] && state.adhan[p].sound) || 'chime';
           var name = PRAYER_NAMES.filter(function (x) { return x.id === p; })[0].name;
-          if (sound === 'chime') chime();
-          if (sound === 'vibrate' && navigator.vibrate) navigator.vibrate([300, 150, 300]);
+          playAdhanSound(sound);
           if ('Notification' in window && Notification.permission === 'granted') {
             try {
               new Notification('حان الآن وقت صلاة ' + name, {
@@ -1460,6 +1493,7 @@
       '<div class="row"><span>نوع التنبيه</span><span class="seg">' +
         '<button type="button" data-act="sound" data-v="chime" aria-pressed="' + (state.adhanSound === 'chime') + '">رنة</button>' +
         '<button type="button" data-act="sound" data-v="vibrate" aria-pressed="' + (state.adhanSound === 'vibrate') + '">اهتزاز</button>' +
+        '<button type="button" data-act="sound" data-v="adhan" aria-pressed="' + (state.adhanSound === 'adhan') + '">أذان</button>' +
       '</span></div>' +
       '<button class="link-btn" type="button" data-act="notify">السماح بالتنبيهات</button>' +
       '<p class="hint" style="margin-top:8px">' +

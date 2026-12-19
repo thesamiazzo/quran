@@ -2,7 +2,7 @@
    Caches the whole app shell and the Quran text so reading works offline.
    Audio is streamed from everyayah.com and is deliberately not cached. */
 
-var VERSION = 'quran-v6';
+var VERSION = 'quran-v7';
 var SHELL = [
   './',
   'index.html',
@@ -19,6 +19,7 @@ var SHELL = [
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/icon-180.png',
+  'audio/adhan.mp3',
   'icons/icon-maskable-512.png'
 ];
 
