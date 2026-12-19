@@ -645,24 +645,34 @@
 
   // the reader sees a word lit only when the aligner was sure of it; a whole
   // ayah whose words are not all clear is lit as an ayah instead.
+  // an ayah can be drawn as several fragments — one per line it runs across on a
+  // mushaf page — so every fragment with this ayah's number is lit, and a word is
+  // looked for in the fragment that holds it.
   function paintAyah(a, wi) {
     if (lastPaint.a === a && lastPaint.w === wi) return;
     if (lastPaint.a > 0) {
-      var prev = document.getElementById('a' + lastPaint.a);
-      if (prev) {
-        prev.classList.remove('hl-ayah');
-        Array.prototype.forEach.call(prev.querySelectorAll('.w.hl'), function (n) { n.classList.remove('hl'); });
-      }
+      Array.prototype.forEach.call(document.querySelectorAll('[data-a="' + lastPaint.a + '"]'), function (n) {
+        n.classList.remove('hl-ayah');
+        Array.prototype.forEach.call(n.querySelectorAll('.w.hl'), function (w) { w.classList.remove('hl'); });
+      });
     }
-    var ayah = document.getElementById('a' + a);
-    if (ayah) {
-      ayah.classList.remove('hl-ayah');
-      Array.prototype.forEach.call(ayah.querySelectorAll('.w.hl'), function (n) { n.classList.remove('hl'); });
-      if (wi === null) {
-        ayah.classList.add('hl-ayah');
-      } else {
-        var nodes = ayah.querySelectorAll('.w');
-        if (nodes[wi]) nodes[wi].classList.add('hl');
+    var frags = document.querySelectorAll('[data-a="' + a + '"]');
+    Array.prototype.forEach.call(frags, function (n) {
+      n.classList.remove('hl-ayah');
+      Array.prototype.forEach.call(n.querySelectorAll('.w.hl'), function (w) { w.classList.remove('hl'); });
+    });
+    if (wi === null) {
+      Array.prototype.forEach.call(frags, function (n) { n.classList.add('hl-ayah'); });
+    } else {
+      var want = wi + 1;   // the data numbers the ayah's words from 1
+      for (var i = 0; i < frags.length; i++) {
+        var f = frags[i];
+        var w0 = parseInt(f.getAttribute('data-w0') || '1', 10);
+        var nodes = f.querySelectorAll('.w');
+        if (want >= w0 && want < w0 + nodes.length) {
+          nodes[want - w0].classList.add('hl');
+          break;
+        }
       }
     }
     lastPaint = { a: a, w: wi };
@@ -705,6 +715,17 @@
       if (wi === null) safe = false;
     }
     if (p.a !== cur) { p.a = cur; store.set('last', { s: p.s, a: cur }); markPlaying(cur); updatePlayer(); }
+    if (state.mode === 'mushaf' && state.view === 'read' && !el.audio.paused) {
+      var want = pageOfVerse(p.s, cur);
+      if (want && state.page && want !== state.page) {
+        state.page = want;
+        state.pageSurah = p.s;
+        store.set('page', want);
+        lastPaint = { a: -1, w: -2 };
+        renderRead();
+        return;
+      }
+    }
     paintAyah(cur, safe ? wi : null);
   }
 
@@ -1082,6 +1103,7 @@
       if (s >= 1 && s <= 114) {
         var jump = parts[2] === 'a' && parts[3] ? parseInt(parts[3], 10) : 0;
         state.s = s;
+        if (!jump) { state.page = null; state.pageSurah = null; }   // a link to a surah opens its first page
         renderRead(jump);
         return;
       }
@@ -2097,7 +2119,7 @@
         var words = ex ? ex.map(esc) : verseWords(vs, va);
         var id = seen[vs + ':' + va] ? '' : ' id="a' + va + '"';
         seen[vs + ':' + va] = 1;
-        parts.push('<span class="ayah ayah-inline vwrap"' + id + ' data-s="' + vs + '" data-a="' + va + '">');
+        parts.push('<span class="ayah ayah-inline vwrap"' + id + ' data-s="' + vs + '" data-a="' + va + '" data-w0="' + w0 + '">');
         for (var i = w0; i <= w1 && i <= words.length; i++) {
           parts.push('<span class="w">' + words[i - 1] + '</span>');
         }

@@ -1174,9 +1174,10 @@ html[data-theme="dark"] .adh-seg { background: var(--card); }
   box-shadow: 0 0 0 1px rgba(29,143,72,.10);
 }
 .ayah.hl-ayah {
-  background: rgba(29,143,72,.07);
-  border-radius: 8px;
+  background: rgba(29,143,72,.13);
+  border-radius: 6px;
 }
+.m-lines .ayah.hl-ayah { background: rgba(29,143,72,.14); }
 html[data-theme="dark"] .ayah .w.hl { background: rgba(120,220,160,.20); }
 html[data-theme="dark"] .ayah.hl-ayah { background: rgba(120,220,160,.09); }
 
