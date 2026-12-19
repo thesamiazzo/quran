@@ -631,3 +631,145 @@ html[data-theme="dark"] .pill[aria-pressed="true"] { color: #0b120e; }
   cursor: pointer;
 }
 html[data-theme="dark"] .install-btn { color: #0b120e; }
+
+/* ---------- prayer, qibla, settings ---------- */
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+.card-head {
+  font-size: 14.5px; font-weight: 600; margin-bottom: 10px;
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+}
+.card-meta { font-size: 11.5px; color: var(--ink-faint); font-weight: 400; }
+
+.prayer-next {
+  background: var(--accent);
+  color: var(--paper);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+html[data-theme="dark"] .prayer-next { color: #0b120e; }
+.pn-label { font-size: 12px; opacity: .8; }
+.pn-name { font-size: 26px; font-weight: 600; margin: 4px 0 2px; }
+.pn-time { font-size: 17px; opacity: .95; }
+.pn-count { font-size: 13px; opacity: .8; margin-top: 6px; }
+
+.times { list-style: none; margin: 0; padding: 0; }
+.times li {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 9px 2px; border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+.times li:last-child { border-bottom: 0; }
+.times li.dim { color: var(--ink-faint); }
+.times li.next { color: var(--accent); font-weight: 600; }
+.t-time { font-variant-numeric: tabular-nums; }
+
+.month-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table.month { border-collapse: collapse; width: 100%; font-size: 11.5px; }
+table.month th, table.month td {
+  padding: 6px 4px; text-align: center; white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+table.month th { color: var(--ink-faint); font-weight: 500; }
+table.month tr.today td { background: var(--accent-soft); font-weight: 600; }
+
+.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; font-size: 14.5px; }
+.row-sub { font-size: 12px; color: var(--ink-faint); direction: ltr; }
+
+.radio-row {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 10px 2px; border: 0; border-bottom: 1px solid var(--line);
+  background: transparent; text-align: right; font-size: 14.5px; cursor: pointer; color: var(--ink);
+}
+.radio-row:last-child { border-bottom: 0; }
+.radio-row[aria-checked="true"] { color: var(--accent); font-weight: 500; }
+.radio-row .tick {
+  width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--line);
+  display: grid; place-items: center; color: transparent; flex: 0 0 auto;
+}
+.radio-row[aria-checked="true"] .tick { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+.radio-row .tick svg { width: 11px; height: 11px; }
+
+.link-btn {
+  display: block; width: 100%; text-align: right;
+  background: none; border: 0; padding: 10px 2px;
+  color: var(--accent); font-family: var(--ui); font-size: 14px; cursor: pointer;
+  border-bottom: 1px solid var(--line);
+}
+.link-btn:last-child { border-bottom: 0; }
+
+.compass-wrap { display: grid; place-items: center; margin: 18px 0 10px; }
+.compass {
+  position: relative; width: 240px; height: 240px; border-radius: 50%;
+  border: 1px solid var(--gold-soft);
+  background: radial-gradient(circle at 50% 50%, var(--card) 0%, var(--paper-2) 100%);
+  box-shadow: var(--shadow);
+}
+.c-ring { position: absolute; inset: 18px; border-radius: 50%; border: 1px dashed var(--line); }
+.c-mark { position: absolute; font-size: 12px; color: var(--ink-faint); }
+.c-mark.n { top: 6px; left: 50%; transform: translateX(-50%); color: var(--gold); font-weight: 600; }
+.c-mark.s { bottom: 6px; left: 50%; transform: translateX(-50%); }
+.c-mark.e { right: 8px; top: 50%; transform: translateY(-50%); }
+.c-mark.w { left: 8px; top: 50%; transform: translateY(-50%); }
+.c-needle {
+  position: absolute; inset: 0; transition: transform .18s ease-out;
+  display: grid; place-items: start center; padding-top: 26px;
+}
+.c-arrow {
+  width: 0; height: 0;
+  border-left: 9px solid transparent; border-right: 9px solid transparent;
+  border-bottom: 92px solid var(--accent);
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,.15));
+}
+.c-kaaba { position: absolute; top: 6px; left: 50%; transform: translate(-50%, 0) ; font-size: 0; }
+.qibla-fig { text-align: center; font-size: 30px; font-weight: 600; color: var(--accent); }
+
+/* ---------- tajweed ---------- */
+
+.reading.tj-on .ayah { line-height: 2.8; }
+.tj { position: relative; }
+.tj[data-c]::after {
+  content: attr(data-c);
+  position: absolute; left: 50%; top: calc(100% + 1px);
+  transform: translateX(-50%);
+  font-family: var(--ui); font-size: 11px; font-weight: 600; line-height: 1;
+  color: currentColor;
+  background: var(--paper); border: 1px solid currentColor; border-radius: 5px;
+  padding: 1px 2px; opacity: .95;
+  pointer-events: none; white-space: nowrap;
+}
+.f-madd { color: #c0392b; }
+.f-ghunnah { color: #1e7d32; }
+.f-ikhfa { color: #1565c0; }
+.f-idgham { color: #6a1b9a; }
+.f-iqlab { color: #a86400; }
+.f-qalqalah { color: #00796b; }
+.f-silent { color: #9aa0a6; }
+html[data-theme="dark"] .f-madd { color: #ef7b6f; }
+html[data-theme="dark"] .f-ghunnah { color: #6fd18a; }
+html[data-theme="dark"] .f-ikhfa { color: #74a8f5; }
+html[data-theme="dark"] .f-idgham { color: #c79bf0; }
+html[data-theme="dark"] .f-iqlab { color: #e0a44a; }
+html[data-theme="dark"] .f-qalqalah { color: #4fc9b8; }
+html[data-theme="dark"] .f-silent { color: #8d949a; }
+
+.key-card {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px;
+}
+.key-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.swatch { width: 18px; height: 18px; border-radius: 5px; display: inline-block; background: currentColor; }
+.key-name { font-size: 15.5px; font-weight: 600; }
+.key-count { margin-inline-start: auto; font-size: 12px; color: var(--accent); }
+.key-count.none { color: var(--ink-faint); }
+.key-card p { margin: 0; font-size: 13.5px; line-height: 1.85; color: var(--ink-soft); }

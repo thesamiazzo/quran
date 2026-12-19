@@ -92,7 +92,14 @@
     query: '',
     tafsir: store.get('tafsir', 14),
     trans: store.get('trans', 'en.sahih'),
-    editions: null
+    editions: null,
+    tajweed: store.get('tajweed', false),
+    tjData: null,
+    method: store.get('method', 'diyanet'),
+    location: store.get('location', null),
+    adhanSound: store.get('adhanSound', 'chime'),
+    adhan: store.get('adhan', { fajr: { on: false, sound: 'chime' }, dhuhr: { on: false, sound: 'chime' },
+      asr: { on: false, sound: 'chime' }, maghrib: { on: false, sound: 'chime' }, isha: { on: false, sound: 'chime' } })
   };
 
   // Small on-device cache for tafsir / translation lookups.
@@ -171,6 +178,8 @@
     tick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
     empty: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12a1 1 0 0 1 1 1v16l-7-4-7 4V5a1 1 0 0 1 1-1z"/></svg>',
     tafsir: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2 2 0 0 1 6 3.5h5v15H6a2 2 0 0 0-2 2z"/><path d="M20 5.5a2 2 0 0 0-2-2h-5v15h5a2 2 0 0 1 2 2z"/></svg>',
+    compass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>',
     trans: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17"/><path d="M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>'
   };
 
@@ -278,6 +287,14 @@
       sub: su.type + ' · ' + ar(su.verses.length) + ' آية',
       actions: [
         {
+          label: 'تلوين التجويد', icon: ICON.compass, onClick: function () {
+            state.tajweed = !state.tajweed;
+            store.set('tajweed', state.tajweed);
+            if (state.tajweed) loadTajweed(function () { if (state.view === 'read' && state.s === s) renderRead(); });
+            else renderRead();
+          }
+        },
+        {
           label: 'حجم الخط', icon: ICON.text, onClick: function () {
             state.fontSize = (state.fontSize + 1) % FONT_SIZES.length;
             store.set('fontSize', state.fontSize);
@@ -296,17 +313,18 @@
     }
     html += '<div class="verses" id="verses">';
     su.verses.forEach(function (t, i) {
-      var a = i + 1;
-      html += '<div class="ayah" id="a' + a + '" data-a="' + a + '">' + esc(t) +
-        ' <span class="num">' + ar(a) + '</span></div>';
+      html += verseHTML(s, i + 1);
     });
     html += '</div><div class="surah-end">' + (s < 114
       ? 'انتهت سورة ' + esc(su.name) + ' · التالية: ' + esc(surah(s + 1).name)
       : 'انتهت سورة ' + esc(su.name)) + '</div>';
 
-    el.view.className = 'reading';
+    el.view.className = 'reading' + (state.tajweed ? ' tj-on' : '');
     el.view.innerHTML = html;
 
+    if (state.tajweed && !state.tjData) {
+      loadTajweed(function () { if (state.view === 'read' && state.s === s) renderRead(); });
+    }
     if (state.playing && state.playing.s === s) markPlaying(state.playing.a);
 
     if (jumpTo) {
@@ -369,7 +387,7 @@
 
   function renderAbout() {
     state.view = 'about';
-    setTab('about');
+    setTab('settings');
     setTopbar({ title: 'عن التطبيق' });
     el.view.className = '';
 
@@ -379,6 +397,8 @@
         '<p>لا إعلانات، ولا تحليلات، ولا حساب، ولا نجمع أي بيانات عنك. ' +
         'آخر موضع قراءة، والعلامات، واختيار القارئ وحجم الخط تُحفظ على جهازك وحده، ' +
         'ولا تُرسل إلى أي جهة.</p>' +
+        '<p>لا يوجد حساب ولا مزامنة سحابية: المزامنة تحتاج حساباً وخادماً وتتبّعاً، وقد وعدناك بلا حساب ولا تتبع. ' +
+        'لذلك تُحفظ العلامات على جهازك، ويمكنك تصديرها واستعادتها من الإعدادات.</p>' +
         '<p>الاتصال بالإنترنت يُستخدم لثلاثة أشياء فقط: تحميل صوت التلاوة من everyayah.com، ' +
         'والتفسير من Quran.com، والترجمة من AlQuran Cloud. ' +
         'ونص القرآن كامل محفوظ داخل التطبيق ويعمل دون إنترنت، وكذلك كل تفسير أو ترجمة فتحتها من قبل.</p>' +
@@ -804,6 +824,8 @@
   }
 
   function route() {
+    stopCompass();
+    if (prayerTick) { clearInterval(prayerTick); prayerTick = null; }
     var h = location.hash.replace(/^#/, '') || '/surahs';
     var parts = h.split('/').filter(Boolean);
 
@@ -817,6 +839,10 @@
       }
     }
     if (parts[0] === 'listen') { renderListen(); return; }
+    if (parts[0] === 'prayer') { renderPrayer(); return; }
+    if (parts[0] === 'qibla') { renderQibla(); return; }
+    if (parts[0] === 'settings') { renderSettings(); return; }
+    if (parts[0] === 'tajweed-key') { renderTajweedKey(); return; }
     if (parts[0] === 'tafsir' && parts[1] && parts[2]) {
       var ts = parseInt(parts[1], 10), ta = parseInt(parts[2], 10);
       if (ts >= 1 && ts <= 114 && ta >= 1) { state.s = ts; state.a = ta; lastTarget = [ts, ta]; renderTafsir(ts, ta); return; }
@@ -841,6 +867,7 @@
     }
     var act = t.dataset.act;
 
+    if (handleNewAction(act, t)) return;
     if (act === 'open') go('#/read/' + t.dataset.s);
     else if (act === 'continue') {
       var l = lastRead();
@@ -937,6 +964,7 @@
     applyFontSize();
     route();
     updatePlayer();
+    startAdhanWatch();
 
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       var reg = function () { navigator.serviceWorker.register('sw.js').catch(function () {}); };
@@ -955,4 +983,717 @@
         el.view.innerHTML = '<div class="empty">تعذّر تحميل نص القرآن.<br>أعد فتح التطبيق.</div>';
       });
   }
+  /* ============================================================
+     Prayer times, qibla, adhan, settings, tajweed
+     ============================================================ */
+
+  var KAABA = { lat: 21.4225, lng: 39.8262 };
+
+  var METHODS = [
+    { id: 'diyanet', name: 'ديانة تركيا (Diyanet)', fajr: 18, isha: 17, note: 'حساب فلكي؛ تقويم ديانة المطبوع يضيف احتياطات بضع دقائق، فقد تختلف الدقائق قليلاً عن المسجد.' },
+    { id: 'mwl', name: 'رابطة العالم الإسلامي', fajr: 18, isha: 17 },
+    { id: 'egypt', name: 'الهيئة المصرية العامة للمساحة', fajr: 19.5, isha: 17.5 },
+    { id: 'makkah', name: 'أم القرى — مكة المكرمة', fajr: 18.5, isha: 90 },
+    { id: 'karachi', name: 'جامعة العلوم الإسلامية — كراتشي', fajr: 18, isha: 18 },
+    { id: 'isna', name: 'الجمعية الإسلامية لأمريكا الشمالية', fajr: 15, isha: 15 }
+  ];
+
+  var CITIES = [
+    { name: 'إسطنبول', lat: 41.0082, lng: 28.9784 },
+    { name: 'أنقرة', lat: 39.9334, lng: 32.8597 },
+    { name: 'إزمير', lat: 38.4237, lng: 27.1428 },
+    { name: 'بورصة', lat: 40.1885, lng: 29.0610 },
+    { name: 'لولبورغاز', lat: 41.4036, lng: 27.3544 },
+    { name: 'القاهرة', lat: 30.0444, lng: 31.2357 },
+    { name: 'الإسكندرية', lat: 31.2001, lng: 29.9187 },
+    { name: 'الرياض', lat: 24.7136, lng: 46.6753 },
+    { name: 'جدة', lat: 21.4858, lng: 39.1925 },
+    { name: 'دبي', lat: 25.2048, lng: 55.2708 },
+    { name: 'الدوحة', lat: 25.2854, lng: 51.5310 },
+    { name: 'الكويت', lat: 29.3759, lng: 47.9774 },
+    { name: 'عمّان', lat: 31.9454, lng: 35.9284 },
+    { name: 'بيروت', lat: 33.8938, lng: 35.5018 },
+    { name: 'بغداد', lat: 33.3152, lng: 44.3661 },
+    { name: 'الخرطوم', lat: 15.5007, lng: 32.5599 },
+    { name: 'الدار البيضاء', lat: 33.5731, lng: -7.5898 },
+    { name: 'تونس', lat: 36.8065, lng: 10.1815 },
+    { name: 'الجزائر', lat: 36.7538, lng: 3.0588 },
+    { name: 'لندن', lat: 51.5074, lng: -0.1278 },
+    { name: 'برلين', lat: 52.5200, lng: 13.4050 },
+    { name: 'موسكو', lat: 55.7558, lng: 37.6173 },
+    { name: 'باريس', lat: 48.8566, lng: 2.3522 },
+    { name: 'نيويورك', lat: 40.7128, lng: -74.0060 }
+  ];
+
+  var PRAYER_NAMES = [
+    { id: 'fajr', name: 'الفجر' },
+    { id: 'sunrise', name: 'الشروق' },
+    { id: 'dhuhr', name: 'الظهر' },
+    { id: 'asr', name: 'العصر' },
+    { id: 'maghrib', name: 'المغرب' },
+    { id: 'isha', name: 'العشاء' }
+  ];
+
+  /* ---------- astronomy ---------- */
+
+  var rad = function (d) { return d * Math.PI / 180; };
+  var deg = function (r) { return r * 180 / Math.PI; };
+  var dsin = function (d) { return Math.sin(rad(d)); };
+  var dcos = function (d) { return Math.cos(rad(d)); };
+  var dtan = function (d) { return Math.tan(rad(d)); };
+  var darcsin = function (x) { return deg(Math.asin(x)); };
+  var darctan = function (x) { return deg(Math.atan(x)); };
+  var darctan2 = function (y, x) { return deg(Math.atan2(y, x)); };
+  var fixAngle = function (a) { a = a - 360 * Math.floor(a / 360); return a < 0 ? a + 360 : a; };
+  var fixHour = function (h) { h = h - 24 * Math.floor(h / 24); return h < 0 ? h + 24 : h; };
+
+  function julian(y, m, d) {
+    if (m <= 2) { y -= 1; m += 12; }
+    var A = Math.floor(y / 100);
+    var B = 2 - A + Math.floor(A / 4);
+    return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5;
+  }
+
+  function sunPosition(jd) {
+    var D = jd - 2451545.0;
+    var g = fixAngle(357.529 + 0.98560028 * D);
+    var q = fixAngle(280.459 + 0.98564736 * D);
+    var L = fixAngle(q + 1.915 * dsin(g) + 0.020 * dsin(2 * g));
+    var e = 23.439 - 0.00000036 * D;
+    var RA = darctan2(dcos(e) * dsin(L), dcos(L)) / 15;
+    var eqt = q / 15 - fixHour(RA);
+    var decl = darcsin(dsin(e) * dsin(L));
+    return { decl: decl, eqt: eqt };
+  }
+
+  function hourAngle(angle, lat, decl) {
+    var cosH = (dsin(-angle) - dsin(lat) * dsin(decl)) / (dcos(lat) * dcos(decl));
+    if (cosH > 1 || cosH < -1) return null;
+    return deg(Math.acos(cosH)) / 15;
+  }
+
+  // Returns minutes from local midnight for each prayer, or null where the sun
+  // never reaches the angle (high latitudes).
+  function prayerMinutes(date, lat, lng, methodId) {
+    var method = METHODS.filter(function (m) { return m.id === methodId; })[0] || METHODS[0];
+    var tz = -date.getTimezoneOffset() / 60;
+    var jd = julian(date.getFullYear(), date.getMonth() + 1, date.getDate()) - lng / (15 * 24);
+    var noon = fixHour(12 - sunPosition(jd + 0.5).eqt);
+    var decl = sunPosition(jd + 0.5).decl;
+
+    var T = function (h) { return h + tz - lng / 15; };
+    var at = function (angle, dir) {
+      var H = hourAngle(angle, lat, decl);
+      return H === null ? null : T(noon + (dir === 'ccw' ? -H : H));
+    };
+    var asrAngle = -darctan(1 / (1 + dtan(Math.abs(lat - decl))));
+
+    var out = {};
+    out.fajr = at(method.fajr, 'ccw');
+    out.sunrise = at(0.833, 'ccw');
+    out.dhuhr = T(noon) + 1 / 60;               // one minute after true noon
+    out.asr = (function () { var H = hourAngle(asrAngle, lat, decl); return H === null ? null : T(noon + H); })();
+    out.maghrib = at(0.833, 'cw');
+    out.isha = (method.isha === 90)
+      ? (out.maghrib === null ? null : out.maghrib + 90 / 60)
+      : at(method.isha, 'cw');
+
+    Object.keys(out).forEach(function (k) {
+      if (out[k] !== null) out[k] = Math.round(fixHour(out[k]) * 60);
+    });
+    return out;
+  }
+
+  function qiblaBearing(lat, lng) {
+    var dL = rad(KAABA.lng - lng);
+    var y = Math.sin(dL);
+    var x = dcos(lat) * dtan(KAABA.lat) - dsin(lat) * Math.cos(dL);
+    return (deg(Math.atan2(y, x)) + 360) % 360;
+  }
+
+  function distanceToKaaba(lat, lng) {
+    var R = 6371;
+    var dLat = rad(KAABA.lat - lat);
+    var dLng = rad(KAABA.lng - lng);
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(rad(lat)) * Math.cos(rad(KAABA.lat)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+  }
+
+  /* ---------- location ---------- */
+
+  function currentLocation() {
+    return state.location || { lat: 41.0082, lng: 28.9784, label: 'إسطنبول', source: 'default' };
+  }
+
+  function askLocation(then) {
+    if (!navigator.geolocation) { then(false); return; }
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      state.location = {
+        lat: +pos.coords.latitude.toFixed(4),
+        lng: +pos.coords.longitude.toFixed(4),
+        label: 'موقعك الحالي',
+        source: 'gps'
+      };
+      store.set('location', state.location);
+      then(true);
+    }, function () { then(false); }, { timeout: 12000, maximumAge: 600000 });
+  }
+
+  function setCity(city) {
+    state.location = { lat: city.lat, lng: city.lng, label: city.name, source: 'city' };
+    store.set('location', state.location);
+  }
+
+  /* ---------- formatting ---------- */
+
+  function fmtTime(minutes) {
+    if (minutes === null || minutes === undefined) return '—';
+    var h = Math.floor(minutes / 60) % 24;
+    var m = minutes % 60;
+    var h12 = h % 12 === 0 ? 12 : h % 12;
+    var ampm = h < 12 ? 'ص' : 'م';
+    return ar(h12) + ':' + (m < 10 ? '٠' : '') + ar(m) + ' ' + ampm;
+  }
+
+  function nowMinutes() {
+    var d = new Date();
+    return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
+  }
+
+  function nextPrayer(times, now) {
+    var order = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+    for (var i = 0; i < order.length; i++) {
+      var k = order[i];
+      if (times[k] !== null && times[k] > now) return { id: k, at: times[k] };
+    }
+    return { id: 'fajr', at: null, tomorrow: true };
+  }
+
+  function countdown(seconds) {
+    seconds = Math.max(0, Math.round(seconds));
+    var h = Math.floor(seconds / 3600);
+    var m = Math.floor((seconds % 3600) / 60);
+    var s = seconds % 60;
+    if (h > 0) return ar(h) + ' ساعة و' + ar(m) + ' دقيقة';
+    if (m > 0) return ar(m) + ' دقيقة و' + ar(s) + ' ثانية';
+    return ar(s) + ' ثانية';
+  }
+
+  /* ---------- prayer view ---------- */
+
+  var prayerTick = null;
+
+  function renderPrayer() {
+    state.view = 'prayer';
+    setTab('prayer');
+    var loc = currentLocation();
+    setTopbar({
+      title: 'الصلاة',
+      sub: loc.label,
+      actions: [{ label: 'القبلة', icon: ICON.compass, onClick: function () { go('#/qibla'); } }]
+    });
+    el.view.className = '';
+
+    var times = prayerMinutes(new Date(), loc.lat, loc.lng, state.method);
+    var np = nextPrayer(times, nowMinutes());
+    var tomorrow = np.tomorrow
+      ? prayerMinutes(new Date(Date.now() + 864e5), loc.lat, loc.lng, state.method)
+      : null;
+    var target = np.tomorrow ? tomorrow.fajr : np.at;
+    var npName = PRAYER_NAMES.filter(function (p) { return p.id === np.id; })[0].name;
+
+    var html = '<div class="prayer-next">' +
+      '<div class="pn-label">الصلاة القادمة</div>' +
+      '<div class="pn-name">' + esc(npName) + '</div>' +
+      '<div class="pn-time">' + fmtTime(target) + (np.tomorrow ? ' (غداً)' : '') + '</div>' +
+      '<div class="pn-count" id="pn-count"></div>' +
+      '</div>';
+
+    html += '<div class="card"><div class="card-head">مواقيت اليوم<span class="card-meta">' +
+      esc((METHODS.filter(function (m) { return m.id === state.method; })[0] || METHODS[0]).name) +
+      '</span></div><ul class="times">';
+    PRAYER_NAMES.forEach(function (p) {
+      var isNext = p.id === np.id && !np.tomorrow;
+      html += '<li class="' + (isNext ? 'next' : '') + (p.id === 'sunrise' ? ' dim' : '') + '">' +
+        '<span class="t-name">' + p.name + '</span><span class="t-time">' + fmtTime(times[p.id]) + '</span></li>';
+    });
+    html += '</ul></div>';
+
+    html += '<div class="card"><div class="card-head">جدول الشهر</div>' +
+      '<div class="month-wrap"><table class="month"><thead><tr><th>اليوم</th>' +
+      PRAYER_NAMES.filter(function (p) { return p.id !== 'sunrise'; })
+        .map(function (p) { return '<th>' + p.name + '</th>'; }).join('') +
+      '</tr></thead><tbody>' + monthRows(loc) + '</tbody></table></div></div>';
+
+    html += '<div class="card"><div class="card-head">الأذان</div>' +
+      '<p class="hint">التنبيه يعمل والتطبيق مفتوح أو مثبَّت ويعمل في الخلفية. إغلاق التطبيق يوقف التنبيه في المتصفح؛ ' +
+      'الأذان في كل الأحوال يحتاج نسخة التطبيق المنزّلة من المتجر.</p>' +
+      '<button class="link-btn" type="button" data-act="go" data-to="#/settings">إعدادات الأذان والموقع والحساب</button></div>';
+
+    el.view.innerHTML = html;
+
+    if (prayerTick) clearInterval(prayerTick);
+    var update = function () {
+      var node = document.getElementById('pn-count');
+      if (!node) { clearInterval(prayerTick); prayerTick = null; return; }
+      var now = new Date();
+      var nowM = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+      var t = prayerMinutes(now, loc.lat, loc.lng, state.method);
+      var n = nextPrayer(t, nowM);
+      var at = n.tomorrow ? prayerMinutes(new Date(Date.now() + 864e5), loc.lat, loc.lng, state.method).fajr : n.at;
+      if (at === null) { node.textContent = ''; return; }
+      var secs = (n.tomorrow ? (1440 - nowM + at) : (at - nowM)) * 60;
+      node.textContent = 'بعد ' + countdown(secs);
+    };
+    update();
+    prayerTick = setInterval(update, 1000);
+  }
+
+  function monthRows(loc) {
+    var rows = '';
+    var base = new Date();
+    for (var i = 0; i < 30; i++) {
+      var d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+      var t = prayerMinutes(d, loc.lat, loc.lng, state.method);
+      var label = ar(d.getDate()) + '/' + ar(d.getMonth() + 1);
+      rows += '<tr' + (i === 0 ? ' class="today"' : '') + '><td>' + label + '</td>' +
+        ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].map(function (k) {
+          return '<td>' + fmtTime(t[k]) + '</td>';
+        }).join('') + '</tr>';
+    }
+    return rows;
+  }
+
+  /* ---------- qibla view ---------- */
+
+  var heading = null;
+
+  function renderQibla() {
+    state.view = 'qibla';
+    setTab('prayer');
+    var loc = currentLocation();
+    setTopbar({
+      title: 'القبلة',
+      sub: loc.label,
+      actions: [{ label: 'تغيير المدينة', icon: ICON.pin, onClick: openCitySheet }]
+    });
+    el.view.className = '';
+
+    var bearing = qiblaBearing(loc.lat, loc.lng);
+    var dist = distanceToKaaba(loc.lat, loc.lng);
+
+    el.view.innerHTML =
+      '<p class="hint">القبلة من موقعك هي ' + ar(bearing.toFixed(0)) + '° عن الشمال، والمسافة إلى الكعبة نحو ' +
+      ar(dist.toLocaleString('en-US').replace(/,/g, '٬')) + ' كم.</p>' +
+      '<div class="compass-wrap"><div class="compass" id="compass">' +
+        '<div class="c-ring"></div>' +
+        '<div class="c-mark n">ش</div><div class="c-mark e">ق</div>' +
+        '<div class="c-mark s">ج</div><div class="c-mark w">غ</div>' +
+        '<div class="c-needle" id="c-needle"><span class="c-arrow"></span></div>' +
+        '<div class="c-kaaba">🕋</div>' +
+      '</div></div>' +
+      '<div class="qibla-fig"><span id="q-deg">' + ar(bearing.toFixed(0)) + '°</span></div>' +
+      '<p class="hint" id="q-note">وجّه أعلى الشاشة إلى الشمال، ثم اتّبع السهم. ' +
+      'إذا كان هاتفك يدعم البوصلة فسيدور السهم تلقائياً مع حركتك.</p>' +
+      '<div class="card"><div class="card-head">الموقع المستخدم</div>' +
+        '<p class="hint">' + esc(loc.label) + ' · ' + loc.lat.toFixed(3) + '، ' + loc.lng.toFixed(3) + '</p>' +
+        '<button class="link-btn" type="button" data-act="gps">استخدام موقعي الحالي</button>' +
+        '<button class="link-btn" type="button" data-act="city">اختيار مدينة يدوياً</button>' +
+      '</div>';
+
+    paintCompass(bearing);
+    startCompass(bearing);
+  }
+
+  function paintCompass(bearing) {
+    var needle = document.getElementById('c-needle');
+    if (!needle) return;
+    var rot = heading === null ? bearing : bearing - heading;
+    needle.style.transform = 'rotate(' + rot + 'deg)';
+  }
+
+  var compassHandler = null;
+  function startCompass(bearing) {
+    stopCompass();
+    if (!window.DeviceOrientationEvent) return;
+    compassHandler = function (e) {
+      var h = null;
+      if (typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;
+      else if (typeof e.alpha === 'number') h = 360 - e.alpha;
+      if (h === null) return;
+      heading = h;
+      paintCompass(bearing);
+    };
+    window.addEventListener('deviceorientationabsolute', compassHandler, true);
+    window.addEventListener('deviceorientation', compassHandler, true);
+  }
+  function stopCompass() {
+    if (compassHandler) {
+      window.removeEventListener('deviceorientationabsolute', compassHandler, true);
+      window.removeEventListener('deviceorientation', compassHandler, true);
+      compassHandler = null;
+    }
+  }
+
+  function openCitySheet() {
+    var back = document.createElement('div');
+    back.className = 'sheet-backdrop';
+    back.innerHTML = '<div class="sheet sheet-tall" role="dialog" aria-modal="true">' +
+      '<div class="sheet-handle"></div><div class="sheet-title">اختر المدينة</div>' +
+      '<div class="edition-scroll">' + CITIES.map(function (c, i) {
+        return '<button class="ed-row" type="button" data-city="' + i + '">' + esc(c.name) + '</button>';
+      }).join('') + '</div></div>';
+    document.body.appendChild(back);
+    back.addEventListener('click', function (e) {
+      if (e.target === back) { back.remove(); return; }
+      var b = e.target.closest('[data-city]');
+      if (!b) return;
+      setCity(CITIES[+b.dataset.city]);
+      back.remove();
+      renderQibla();
+    });
+  }
+
+  /* ---------- adhan ---------- */
+
+  var adhanTimer = null;
+  var firedToday = {};
+
+  function adhanEnabled(prayer) {
+    var a = state.adhan[prayer];
+    return !!(a && a.on);
+  }
+
+  function chime() {
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      var ctx = new Ctx();
+      var notes = [523.25, 659.25, 783.99];
+      notes.forEach(function (f, i) {
+        var o = ctx.createOscillator();
+        var g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.value = f;
+        o.connect(g);
+        g.connect(ctx.destination);
+        var t0 = ctx.currentTime + i * 0.45;
+        g.gain.setValueAtTime(0, t0);
+        g.gain.linearRampToValueAtTime(0.22, t0 + 0.06);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + 1.4);
+        o.start(t0);
+        o.stop(t0 + 1.5);
+      });
+      setTimeout(function () { try { ctx.close(); } catch (e) {} }, 3000);
+    } catch (e) {}
+  }
+
+  function startAdhanWatch() {
+    if (adhanTimer) clearInterval(adhanTimer);
+    adhanTimer = setInterval(function () {
+      var loc = currentLocation();
+      var now = new Date();
+      var nowM = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+      var t = prayerMinutes(now, loc.lat, loc.lng, state.method);
+      var key = now.toDateString();
+      ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(function (p) {
+        if (t[p] === null) return;
+        var id = key + ':' + p;
+        if (firedToday[id]) return;
+        var diff = nowM - t[p];
+        if (diff >= 0 && diff < 1) {
+          firedToday[id] = true;
+          if (!adhanEnabled(p)) return;
+          var sound = (state.adhan[p] && state.adhan[p].sound) || 'chime';
+          var name = PRAYER_NAMES.filter(function (x) { return x.id === p; })[0].name;
+          if (sound === 'chime') chime();
+          if (sound === 'vibrate' && navigator.vibrate) navigator.vibrate([300, 150, 300]);
+          if ('Notification' in window && Notification.permission === 'granted') {
+            try {
+              new Notification('حان الآن وقت صلاة ' + name, {
+                body: 'المصحف — مواقيت ' + currentLocation().label,
+                icon: 'icons/icon-192.png',
+                tag: 'adhan-' + id
+              });
+            } catch (e) {}
+          }
+        }
+      });
+    }, 20000);
+  }
+
+  /* ---------- settings view ---------- */
+
+  function renderSettings() {
+    state.view = 'settings';
+    setTab('settings');
+    setTopbar({ title: 'الإعدادات' });
+    el.view.className = '';
+    var loc = currentLocation();
+
+    var html = '';
+
+    html += '<div class="card"><div class="card-head">الموقع</div>' +
+      '<div class="row"><span>' + esc(loc.label) + '</span>' +
+      '<span class="row-sub">' + loc.lat.toFixed(3) + '، ' + loc.lng.toFixed(3) + '</span></div>' +
+      '<button class="link-btn" type="button" data-act="gps">استخدام موقعي الحالي</button>' +
+      '<button class="link-btn" type="button" data-act="city">اختيار مدينة يدوياً</button></div>';
+
+    html += '<div class="card"><div class="card-head">طريقة حساب المواقيت</div>' +
+      METHODS.map(function (m) {
+        return '<button class="radio-row" type="button" role="radio" aria-checked="' + (m.id === state.method) +
+          '" data-act="method" data-id="' + m.id + '"><span class="tick">' + ICON.tick + '</span>' +
+          '<span>' + esc(m.name) + '</span></button>';
+      }).join('') +
+      '<p class="hint" style="margin-top:8px">الافتراضي ديانة تركيا لأنك في إسطنبول، وهي الجهة الرسمية هناك. ' + esc((METHODS.filter(function (m) { return m.id === state.method; })[0] || {}).note || '') + '</p></div>';
+
+    html += '<div class="card"><div class="card-head">الأذان</div>' +
+      PRAYER_NAMES.filter(function (p) { return p.id !== 'sunrise'; }).map(function (p) {
+        var a = state.adhan[p.id] || { on: false, sound: 'chime' };
+        return '<div class="row adhan-row"><span>' + p.name + '</span>' +
+          '<span class="seg">' +
+          '<button type="button" data-act="adhan-on" data-p="' + p.id + '" aria-pressed="' + (a.on) + '">تنبيه</button>' +
+          '<button type="button" data-act="adhan-off" data-p="' + p.id + '" aria-pressed="' + (!a.on) + '">صامت</button>' +
+          '</span></div>';
+      }).join('') +
+      '<div class="row"><span>نوع التنبيه</span><span class="seg">' +
+        '<button type="button" data-act="sound" data-v="chime" aria-pressed="' + (state.adhanSound === 'chime') + '">رنة</button>' +
+        '<button type="button" data-act="sound" data-v="vibrate" aria-pressed="' + (state.adhanSound === 'vibrate') + '">اهتزاز</button>' +
+      '</span></div>' +
+      '<button class="link-btn" type="button" data-act="notify">السماح بالتنبيهات</button>' +
+      '<p class="hint" style="margin-top:8px">' +
+      (('Notification' in window) && Notification.permission === 'granted'
+        ? 'التنبيهات مسموحة. تعمل والتطبيق مفتوح أو مثبَّت ويعمل في الخلفية.'
+        : 'التنبيهات غير مسموحة بعد. في المتصفح يعمل التنبيه فقط والتطبيق مفتوح أو مثبَّت ويعمل؛ ' +
+          'الأذان في الخلفية دائماً يحتاج نسخة المتجر.') +
+      '</p></div>';
+
+    html += '<div class="card"><div class="card-head">القراءة</div>' +
+      '<div class="row"><span>تلوين التجويد</span><span class="seg">' +
+        '<button type="button" data-act="tajweed-on" aria-pressed="' + state.tajweed + '">مُلوّن</button>' +
+        '<button type="button" data-act="tajweed-off" aria-pressed="' + (!state.tajweed) + '">عادي</button>' +
+      '</span></div>' +
+      '<button class="link-btn" type="button" data-act="go" data-to="#/tajweed-key">مفتاح ألوان التجويد</button>' +
+      '<div class="row"><span>حجم خط المصحف</span><span class="seg">' +
+        [0, 1, 2, 3].map(function (i) {
+          return '<button type="button" data-act="font" data-i="' + i + '" aria-pressed="' +
+            (state.fontSize === i) + '">' + ['أ', 'أ+', 'أ++', 'أ+++'][i] + '</button>';
+        }).join('') + '</span></div>' +
+      '<div class="row"><span>المظهر</span><span class="seg">' +
+        '<button type="button" data-act="theme" data-v="light" aria-pressed="' + (state.theme === 'light') + '">نهاري</button>' +
+        '<button type="button" data-act="theme" data-v="dark" aria-pressed="' + (state.theme === 'dark') + '">ليلي</button>' +
+      '</span></div></div>';
+
+    html += '<div class="card"><div class="card-head">العلامات والنسخ الاحتياطي</div>' +
+      '<p class="hint">العلامات وآخر موضع قراءة محفوظة على جهازك وحده. لا يوجد حساب ولا مزامنة سحابية، ' +
+      'لأن ذلك يحتاج حساباً وتتبّعاً، وقد وعدناك بلا حساب ولا تتبع. يمكنك تصديرها في ملف واستعادتها.</p>' +
+      '<button class="link-btn" type="button" data-act="export">تصدير العلامات والموضع</button>' +
+      '<button class="link-btn" type="button" data-act="import">استعادة من ملف</button>' +
+      '<input type="file" id="import-file" accept="application/json,.json" style="display:none"></div>';
+
+    html += '<div class="card"><div class="card-head">التطبيق</div>' +
+      (isStandalone()
+        ? '<p class="hint">التطبيق مثبَّت على هذا الجهاز.</p>'
+        : (deferredInstall
+          ? '<button class="install-btn" type="button" data-act="install">تثبيت التطبيق</button>'
+          : '<p class="hint">من كروم: قائمة النقاط الثلاث ← «تثبيت التطبيق».</p>')) +
+      '<button class="link-btn" type="button" data-act="go" data-to="#/about">عن التطبيق والمصادر</button></div>';
+
+    el.view.innerHTML = html;
+
+    var input = document.getElementById('import-file');
+    if (input) input.addEventListener('change', doImport);
+  }
+
+  function exportData() {
+    var payload = {
+      app: 'quran', version: 1, exportedAt: new Date().toISOString(),
+      marks: state.marks, last: store.get('last', null),
+      settings: {
+        reciter: state.reciter, fontSize: state.fontSize, theme: state.theme,
+        tafsir: state.tafsir, trans: state.trans, tajweed: state.tajweed,
+        method: state.method, location: state.location, adhan: state.adhan
+      }
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'quran-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  }
+
+  function doImport(e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var d = JSON.parse(reader.result);
+        if (!d || d.app !== 'quran') throw new Error('bad file');
+        if (Array.isArray(d.marks)) {
+          var seen = {};
+          state.marks.forEach(function (m) { seen[m.s + ':' + m.a] = 1; });
+          d.marks.forEach(function (m) {
+            if (m && m.s >= 1 && m.s <= 114 && m.a >= 1 && !seen[m.s + ':' + m.a]) {
+              state.marks.push({ s: m.s, a: m.a, t: m.t || Date.now() });
+              seen[m.s + ':' + m.a] = 1;
+            }
+          });
+          store.set('marks', state.marks);
+        }
+        if (d.last && d.last.s >= 1 && d.last.s <= 114) store.set('last', d.last);
+        if (d.settings) {
+          if (d.settings.reciter) { state.reciter = d.settings.reciter; store.set('reciter', state.reciter); }
+          if (typeof d.settings.fontSize === 'number') { state.fontSize = d.settings.fontSize; store.set('fontSize', state.fontSize); applyFontSize(); }
+          if (d.settings.theme) { state.theme = d.settings.theme; store.set('theme', state.theme); applyTheme(); }
+          if (d.settings.method) { state.method = d.settings.method; store.set('method', state.method); }
+          if (d.settings.location) { state.location = d.settings.location; store.set('location', state.location); }
+          if (d.settings.tajweed) { state.tajweed = true; store.set('tajweed', true); }
+        }
+        alert('تمت الاستعادة: ' + state.marks.length + ' علامة.');
+        renderSettings();
+      } catch (err) {
+        alert('الملف غير صالح.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  /* ---------- tajweed ---------- */
+
+  function loadTajweed(then) {
+    if (state.tjData) { if (then) then(); return; }
+    var p = window.__TAJWEED__
+      ? Promise.resolve(window.__TAJWEED__)
+      : fetch('data/tajweed.json').then(function (r) { return r.json(); });
+    p.then(function (d) {
+      state.tjData = d;
+      if (then) then();
+    }).catch(function () { state.tjData = null; });
+  }
+
+  function verseHTML(s, a) {
+    var text = surah(s).verses[a - 1];
+    var body = esc(text);
+    if (state.tajweed && state.tjData) {
+      var segs = state.tjData.verses[s + ':' + a];
+      if (segs) {
+        body = segs.map(function (seg) {
+          var meta = state.tjData.classes[seg[0]];
+          var txt = esc(seg[1]);
+          if (!meta || !meta.name || meta.family === 'other') return txt;
+          return '<span class="tj f-' + meta.family + '"' +
+            (meta.count ? ' data-c="' + ar(meta.count) + '"' : '') + '>' + txt + '</span>';
+        }).join('');
+      }
+    }
+    return '<div class="ayah" id="a' + a + '" data-a="' + a + '">' + body +
+      ' <span class="num">' + ar(a) + '</span></div>';
+  }
+
+  var TJ_KEY = [
+    { family: 'madd', name: 'المدّ', count: '٢ أو ٤ أو ٦ حركات',
+      text: 'إطالة الصوت بحرف المدّ. الطبيعي حركتان، والواجب أربع أو خمس، واللازم ست حركات.' },
+    { family: 'ghunnah', name: 'الغُنّة', count: 'حركتان',
+      text: 'صوت يخرج من الأنف في النون والميم المشدّدتين، بمقدار حركتين.' },
+    { family: 'ikhfa', name: 'الإخفاء', count: 'حركتان',
+      text: 'إخفاء النون الساكنة أو التنوين عند حروف الإخفاء، مع غنّة بمقدار حركتين.' },
+    { family: 'idgham', name: 'الإدغام', count: 'حركتان مع الغنّة، وبلا غنّة في إدغام بغير غنّة',
+      text: 'إدخال حرف في حرف. مع حروف (ينمو) تبقى غنّة حركتين، ومع اللام والراء يدغم بلا غنّة.' },
+    { family: 'iqlab', name: 'الإقلاب', count: 'حركتان',
+      text: 'قلب النون الساكنة أو التنوين ميماً عند الباء، مع غنّة حركتين.' },
+    { family: 'qalqalah', name: 'القلقلة', count: 'بلا عدد',
+      text: 'اضطراب الحرف عند سكونه في حروف (قطب جد). لا تُمدّ بمقدار محدد؛ تُنطق نطقاً مقلقلاً فقط.' },
+    { family: 'silent', name: 'حروف لا تُنطق', count: 'بلا عدد',
+      text: 'همزة الوصل ولام (ال) الشمسية وحروف أخرى تُكتب ولا تُنطق في الوصل. لا عدد لها؛ تُترك.' }
+  ];
+
+  function renderTajweedKey() {
+    state.view = 'tajweed-key';
+    setTab('settings');
+    setTopbar({ title: 'مفتاح ألوان التجويد', sub: 'ما معنى كل لون', actions: [{ label: 'رجوع', icon: ICON.back, onClick: function () { history.back(); } }] });
+    el.view.className = '';
+
+    var html = '<p class="hint">الألوان تتبع أحكام التجويد في النص. بعض الأحكام لها عدد حركات محدد فيُكتب تحت الحرف، ' +
+      'وبعضها له صفة بلا عدد فلا يُكتب له رقم.</p>';
+    TJ_KEY.forEach(function (k) {
+      html += '<div class="key-card"><div class="key-head"><span class="swatch f-' + k.family + '"></span>' +
+        '<span class="key-name">' + k.name + '</span>' +
+        '<span class="key-count' + (k.count === 'بلا عدد' ? ' none' : '') + '">' + k.count + '</span></div>' +
+        '<p>' + k.text + '</p></div>';
+    });
+    html += '<div class="card"><div class="card-head">من أين يأتي التلوين</div>' +
+      '<p class="hint">حدود الأحكام من وسم التجويد في واجهة Quran.com، والنص نفسه هو نص تنزيل المُدقّق. ' +
+      'الآيات التي لم يتوافق فيها الوسمان تُعرض بلا تلوين بدل أن تُلوَّن خطأً.</p></div>';
+    el.view.innerHTML = html;
+  }
+
+  // exposed for the build-time checks; not used by the UI
+  window.__QP = { prayerMinutes: prayerMinutes, qiblaBearing: qiblaBearing, methods: METHODS };
+
+  /* ---------- shared actions for the new screens ---------- */
+
+  function handleNewAction(act, t) {
+    if (act === 'go') { go(t.dataset.to); return true; }
+    if (act === 'gps') {
+      askLocation(function (ok) {
+        if (!ok) { openCitySheet(); return; }
+        if (state.view === 'qibla') renderQibla();
+        else if (state.view === 'prayer') renderPrayer();
+        else renderSettings();
+      });
+      return true;
+    }
+    if (act === 'city') { openCitySheet(); return true; }
+    if (act === 'method') {
+      state.method = t.dataset.id;
+      store.set('method', state.method);
+      renderSettings();
+      return true;
+    }
+    if (act === 'adhan-on' || act === 'adhan-off') {
+      var p = t.dataset.p;
+      state.adhan[p] = { on: act === 'adhan-on', sound: state.adhanSound };
+      store.set('adhan', state.adhan);
+      renderSettings();
+      return true;
+    }
+    if (act === 'sound') {
+      state.adhanSound = t.dataset.v;
+      store.set('adhanSound', state.adhanSound);
+      Object.keys(state.adhan).forEach(function (k) { state.adhan[k].sound = state.adhanSound; });
+      store.set('adhan', state.adhan);
+      renderSettings();
+      return true;
+    }
+    if (act === 'notify') {
+      if ('Notification' in window) {
+        Notification.requestPermission().then(function () { renderSettings(); });
+      } else {
+        alert('هذا المتصفح لا يدعم التنبيهات.');
+      }
+      return true;
+    }
+    if (act === 'tajweed-on') {
+      state.tajweed = true; store.set('tajweed', true);
+      loadTajweed(function () { renderSettings(); });
+      return true;
+    }
+    if (act === 'tajweed-off') {
+      state.tajweed = false; store.set('tajweed', false);
+      renderSettings();
+      return true;
+    }
+    if (act === 'export') { exportData(); return true; }
+    if (act === 'import') {
+      var f = document.getElementById('import-file');
+      if (f) f.click();
+      return true;
+    }
+    return false;
+  }
+
 })();
