@@ -939,6 +939,7 @@
     if (parts[0] === 'qibla') { renderQibla(); return; }
     if (parts[0] === 'settings') { renderSettings(); return; }
     if (parts[0] === 'index') { renderIndex(); return; }
+    if (parts[0] === 'adhkar') { renderAdhkar(); return; }
     if (parts[0] === 'tajweed-key') { renderTajweedKey(); return; }
     if (parts[0] === 'tafsir' && parts[1] && parts[2]) {
       var ts = parseInt(parts[1], 10), ta = parseInt(parts[2], 10);
@@ -1971,6 +1972,91 @@
   // singular (آية), as in the print.
   function ayahWord(n) { return (n >= 3 && n <= 10) ? 'آيات' : 'آية'; }
 
+
+  // ---- adhkar ------------------------------------------------------------
+  function loadAdhkar(then) {
+    if (state.adh) { if (then) then(); return; }
+    var p = window.__ADHKAR__ ? Promise.resolve(window.__ADHKAR__)
+      : fetch('data/adhkar.json').then(function (r) { return r.json(); });
+    p.then(function (d) { state.adh = d; if (then) then(); })
+      .catch(function () { state.adh = null; });
+  }
+
+  function dayKey() {
+    var d = new Date();
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+
+  // the count survives closing the app: kept per item, per set, and reset when
+  // the day changes, because these are said once a day.
+  function adhCounts() {
+    var c = store.get('adhCounts', null);
+    if (!c || !c.day || c.day !== dayKey() || !c.m || !c.e) {
+      c = { day: dayKey(), m: {}, e: {} };
+      store.set('adhCounts', c);
+    }
+    return c;
+  }
+
+  function adhPickSet() {
+    if (state.adhSet) return state.adhSet;
+    var h = new Date().getHours();
+    return (h >= 4 && h < 16) ? 'm' : 'e';
+  }
+
+  function adhLeft(counts, set, it) {
+    var v = counts[set][it.id];
+    return v === undefined ? it.count : v;
+  }
+
+  function renderAdhkar() {
+    state.view = 'adhkar';
+    setTab('adhkar');
+    if (!state.adh) {
+      loadAdhkar(function () { if (state.view === 'adhkar') renderAdhkar(); });
+      el.view.className = '';
+      el.view.innerHTML = '<div class="empty">جارٍ فتح الأذكار…</div>';
+      return;
+    }
+    var set = adhPickSet();
+    var counts = adhCounts();
+    var list = state.adh[set === 'm' ? 'morning' : 'evening'] || [];
+    setTopbar({
+      title: 'الأذكار',
+      sub: (set === 'm' ? 'أذكار الصباح' : 'أذكار المساء') + ' · ' + ar(list.length) + ' ذكرًا'
+    });
+    var html = pageDefs() + '<div class="idx adh">';
+    html += '<div class="idx-band">' +
+      '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
+      '<span class="m-rnd">' + ar(list.length) + ' ذكر</span>' +
+      '<span class="m-carte">الأذكار</span>' +
+      '<span class="m-rnd">' + (set === 'm' ? 'صباح' : 'مساء') + '</span>' +
+      '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
+      '</div>';
+    html += '<div class="adh-seg">' +
+      '<button type="button" data-act="adh-set" data-v="m" aria-pressed="' + (set === 'm') + '">الصباح</button>' +
+      '<button type="button" data-act="adh-set" data-v="e" aria-pressed="' + (set === 'e') + '">المساء</button>' +
+      '</div>';
+    list.forEach(function (it) {
+      var left = adhLeft(counts, set, it);
+      var txt = (set === 'e' && it.evening) ? it.evening : it.text;
+      html += '<div class="adh-card' + (left <= 0 ? ' is-done' : '') + '">' +
+        '<div class="adh-text">' + esc(txt) + '</div>' +
+        '<div class="adh-foot">' +
+          '<button class="adh-count" type="button" data-act="adh-count" data-id="' + it.id + '"' +
+            ' aria-label="عدّ التكرار">' + (left > 0 ? ar(left) : '✓') + '</button>' +
+          '<div class="adh-src">' + esc(it.ref) + ' · ' + esc(it.grade) + '</div>' +
+        '</div>' +
+      '</div>';
+    });
+    html += '<div class="adh-note">الأذكار من «حصن المسلم» للإمام سعيد بن علي بن وهف القحطاني، ' +
+      'ونص كل ذكر وتخريجه من الحديث المذكور تحته.</div>';
+    html += '</div>';
+    el.view.className = 'reading';
+    el.view.innerHTML = html;
+    window.scrollTo(0, 0);
+  }
+
   function renderIndex() {
     state.view = 'index';
     setTab('surahs');
@@ -2138,6 +2224,28 @@
 
   function handleNewAction(act, t) {
     if (act === 'go') { go(t.dataset.to); return true; }
+    if (act === 'adh-set') {
+      state.adhSet = t.dataset.v;
+      renderAdhkar();
+      return true;
+    }
+    if (act === 'adh-count') {
+      var aset = adhPickSet();
+      var ac = adhCounts();
+      var aid = t.dataset.id;
+      var alist = state.adh[aset === 'm' ? 'morning' : 'evening'] || [];
+      var aitem = null;
+      alist.forEach(function (x) { if (x.id === aid) aitem = x; });
+      if (!aitem) return true;
+      var aleft = adhLeft(ac, aset, aitem);
+      aleft = aleft > 0 ? aleft - 1 : aitem.count;   // at zero, a tap starts it again
+      ac[aset][aid] = aleft;
+      store.set('adhCounts', ac);
+      var acard = t.closest('.adh-card');
+      if (acard) acard.classList.toggle('is-done', aleft <= 0);
+      t.textContent = aleft > 0 ? ar(aleft) : '✓';
+      return true;
+    }
     if (act === 'pnext') { turnPage(1); return true; }
     if (act === 'pprev') { turnPage(-1); return true; }
     if (act === 'gps') {

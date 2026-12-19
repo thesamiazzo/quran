@@ -1120,3 +1120,49 @@ html[data-theme="dark"] {
 }
 .idx-page small { font-family: var(--ui); font-size: 9px; color: var(--ink-faint); letter-spacing: .02em; }
 html[data-theme="dark"] .idx-list { background: var(--card); }
+
+/* ---- adhkar ------------------------------------------------------------ */
+.adh-seg {
+  display: flex; gap: 6px; margin: 0 0 10px;
+  background: var(--paper-2); border: 1px solid var(--gold-soft);
+  border-radius: 12px; padding: 4px;
+}
+.adh-seg button {
+  flex: 1; border: 0; background: transparent; border-radius: 9px;
+  font-family: var(--ui); font-size: 14px; color: var(--ink-soft);
+  padding: 8px 0; cursor: pointer;
+}
+.adh-seg button[aria-pressed="true"] {
+  background: var(--paper); color: var(--ink); font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0,0,0,.07), inset 0 0 0 1px var(--gold-soft);
+}
+.adh-card {
+  border: 1px solid var(--gold-soft); border-radius: 10px;
+  background: var(--paper); box-shadow: var(--shadow);
+  padding: 14px 14px 10px; margin-bottom: 10px;
+}
+.adh-text {
+  font-family: var(--quran); font-size: 21px; line-height: 2.05;
+  color: var(--ink); text-align: right; word-spacing: .04em;
+}
+.adh-foot {
+  display: flex; align-items: center; gap: 10px;
+  margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line);
+}
+.adh-src { flex: 1; font-family: var(--ui); font-size: 11.5px; color: var(--ink-faint); }
+.adh-count {
+  flex: 0 0 auto; min-width: 46px; height: 34px; padding: 0 10px;
+  border: 1px solid var(--gold-soft); border-radius: 999px;
+  background: var(--paper-2); color: var(--gold);
+  font-family: var(--quran); font-size: 17px; line-height: 1;
+  cursor: pointer;
+}
+.adh-count:active { transform: scale(.96); }
+.adh-card.is-done { opacity: .62; }
+.adh-card.is-done .adh-count { color: var(--ink-faint); }
+.adh-note {
+  font-family: var(--ui); font-size: 11.5px; line-height: 1.9;
+  color: var(--ink-faint); text-align: center; padding: 6px 10px 0;
+}
+html[data-theme="dark"] .adh-card { background: var(--card); }
+html[data-theme="dark"] .adh-seg { background: var(--card); }
