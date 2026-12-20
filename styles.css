@@ -362,12 +362,17 @@ button { font-family: inherit; color: inherit; }
 html[data-theme="dark"] .pl-btn.primary { color: #0b120e; }
 .pl-btn svg { width: 20px; height: 20px; }
 .pl-btn.primary svg { width: 22px; height: 22px; }
+.pl-btn.on { color: var(--accent); background: var(--paper-2); }
+.pl-rep-label { font-size: 10px; line-height: 1; font-weight: 600; white-space: nowrap; }
+#pl-repeat { display: flex; align-items: center; justify-content: center; gap: 0; }
+#pl-repeat svg { width: 18px; height: 18px; }
 
-.pl-bar {
-  height: 3px; border-radius: 2px; background: var(--line);
-  margin-top: 8px; overflow: hidden;
-}
-.pl-bar span { display: block; height: 100%; width: 0; background: var(--gold); transition: width .2s linear; }
+
+.pl-bar { margin-top: 8px; display: flex; align-items: center; gap: 8px; }
+.pl-track { flex: 1; height: 3px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.pl-track span { display: block; height: 100%; width: 0; background: var(--gold); transition: width .2s linear; }
+#pl-rep-note { font-style: normal; font-size: 10.5px; color: var(--gold); white-space: nowrap; }
+#pl-rep-note:empty { display: none; }
 
 /* ---------- tab bar ---------- */
 

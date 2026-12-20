@@ -71,7 +71,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v23';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v24';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -107,6 +107,9 @@
     tjData: null,
     mushaf: null,
     page: store.get('page', null),
+    repeat: (function () { var r = store.get('repeat', 'off'); return ['off', 'one', 'all', 'shuffle'].indexOf(r) >= 0 ? r : 'off'; })(),
+    shufBag: [],
+    nextUp: null,
     pageSurah: null,
     method: store.get('method', 'diyanet'),
     location: store.get('location', null),
@@ -156,6 +159,7 @@
     plPrev: $('#pl-prev'),
     plNext: $('#pl-next'),
     plClose: $('#pl-close'),
+    plRepeat: $('#pl-repeat'),
     progress: $('#pl-progress'),
     tabbar: $('#tabbar')
   };
@@ -788,6 +792,7 @@
     if (state.view === 'read' && state.s === s) markPlaying(a);
     updatePlayer();
     setMediaSession({ s: s, a: a });
+    planNext();
   }
 
   function stopPlayback() {
@@ -833,10 +838,100 @@
 
   var lastPaint = { a: -1, w: -2 };
 
+  // fetches the next surah in the background so the change is not a wait
+  state.pre = new Audio();
+  state.pre.preload = 'auto';
+  state.pre.muted = true;
+
+  /* ---------------- continuous playback ----------------
+     off     : the surah ends and playback stops (except that 114 rolls into nothing)
+     one     : the same surah starts again, for ever
+     all     : 1..114 in order, then back to 1, for ever
+     shuffle : a random surah next, never the one just played, and a fresh
+               shuffle after all 114 have been played
+     Playback never stops on its own in the last three; only the stop button ends it. */
+
+  var REPEAT_LABEL = { off: '', one: 'سورة', all: 'مصحف', shuffle: 'عشوائي' };
+  var REPEAT_NOTE = { off: '', one: 'تكرار السورة', all: 'تكرار المصحف', shuffle: 'عشوائي' };
+  var REPEAT_TITLE = { off: 'مغلق', one: 'تكرار السورة', all: 'تكرار المصحف بالترتيب', shuffle: 'عشوائي' };
+  var REPEAT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>';
+
+  function renderRepeat() {
+    var b = el.plRepeat;
+    if (!b) return;
+    var lab = REPEAT_LABEL[state.repeat] || '';
+    b.classList.toggle('on', state.repeat !== 'off');
+    b.setAttribute('aria-label', 'التكرار: ' + REPEAT_TITLE[state.repeat]);
+    b.setAttribute('aria-pressed', state.repeat !== 'off');
+    b.setAttribute('title', REPEAT_TITLE[state.repeat]);
+    b.innerHTML = REPEAT_ICON;
+    var note = document.getElementById('pl-rep-note');
+    if (note) note.textContent = REPEAT_NOTE[state.repeat] || '';
+  }
+
+  function nextSurahNumber(p) {
+    if (!p) return null;
+    var r = state.repeat;
+    if (r === 'one') return p.s;
+    if (r === 'shuffle') {
+      if (!state.shufBag.length) {
+        var bag = [], i, j, k, t;
+        for (i = 1; i <= 114; i++) bag.push(i);
+        for (j = bag.length - 1; j > 0; j--) { k = Math.floor(Math.random() * (j + 1)); t = bag[j]; bag[j] = bag[k]; bag[k] = t; }
+        if (bag[0] === p.s && bag.length > 1) { t = bag[0]; bag[0] = bag[1]; bag[1] = t; }
+        state.shufBag = bag;
+      }
+      return state.shufBag.shift();
+    }
+    if (r === 'all') return p.s % 114 + 1;
+    return p.s < 114 ? p.s + 1 : null;
+  }
+
+  // the next surah is chosen once, when a surah starts, so the audio can be
+  // fetched in the background and the change is not heard as a wait
+  function planNext() {
+    var p = state.playing;
+    state.nextUp = p ? nextSurahNumber(p) : null;
+    if (state.nextUp && state.pre) {
+      try { state.pre.src = surahAudioUrl(state.nextUp); state.pre.load(); } catch (e) {}
+    }
+  }
+
+  function playSurahNext(s) {
+    state.playing = { s: s, a: 1 };
+    store.set('last', { s: s, a: 1 });
+    state.hlOff = false;
+    state.audioFailed = false;
+    clearHighlight();
+    lastPaint = { a: -1, w: -2 };
+    el.audio.src = surahAudioUrl(s);
+    loadTimings(s, function () {});
+    var pr = el.audio.play();
+    if (pr && pr.catch) pr.catch(function () { setPlayingIcon(false); });
+    if (state.view === 'read') {
+      state.s = s;
+      if (state.mode === 'mushaf') {
+        var pg = pageOfVerse(s, 1);
+        if (pg) {
+          state.page = pg;
+          state.pageSurah = s;
+          store.set('page', pg);
+          if (location.hash !== '#/page/' + pg) { try { history.replaceState(null, '', '#/page/' + pg); } catch (e) {} }
+        }
+      }
+      renderRead();
+    }
+    updatePlayer();
+    setMediaSession({ s: s, a: 1 });
+    planNext();
+  }
+
   el.audio.addEventListener('ended', function () {
     var p = state.playing;
     if (!p) return;
-    if (p.s < 114) playAyah(p.s + 1, 1); else stopPlayback();
+    var next = (state.nextUp != null) ? state.nextUp : nextSurahNumber(p);
+    if (next == null) { stopPlayback(); return; }
+    playSurahNext(next);
   });
   el.audio.addEventListener('play', function () { setPlayingIcon(true); });
   el.audio.addEventListener('pause', function () { setPlayingIcon(false); });
@@ -868,6 +963,14 @@
     if (el.audio.paused) el.audio.play(); else el.audio.pause();
   });
   el.plNext.addEventListener('click', nextAyah);
+  if (el.plRepeat) el.plRepeat.addEventListener('click', function () {
+    var order = ['off', 'one', 'all', 'shuffle'];
+    state.repeat = order[(order.indexOf(state.repeat) + 1) % order.length];
+    store.set('repeat', state.repeat);
+    if (state.repeat === 'shuffle') state.shufBag = [];
+    renderRepeat();
+    planNext();
+  });
   el.plPrev.addEventListener('click', prevAyah);
   el.plClose.addEventListener('click', stopPlayback);
   el.plReciter.addEventListener('click', function () {
@@ -1290,6 +1393,7 @@
     applyTheme();
     applyFontSize();
     route();
+    renderRepeat();
     updatePlayer();
     startAdhanWatch();
 
