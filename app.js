@@ -71,7 +71,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v34.2';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v34.4';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -2806,9 +2806,6 @@
         '<span class="idx-num">' + medallion(su.n) + '</span>' +
         '<span class="idx-main"><span class="idx-name">سورة ' + esc(su.name) + '</span>' +
         '<span class="idx-meta">' + ar(su.verses.length) + ' ' + ayahWord(su.verses.length) + ' · ' + esc(su.type) + '</span></span>' +
-        '<span class="idx-type' + (su.type === 'مدنية' ? ' is-madani' : ' is-makki') + '" title="' + esc(su.type) + '">' +
-          '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#m-' + (su.type === 'مدنية' ? 'dome' : 'kaaba') + '"/></svg>' +
-        '</span>' +
         '<span class="idx-page">' + ar(pg) + '<small>صفحة</small></span>' +
         '</button>';
     });

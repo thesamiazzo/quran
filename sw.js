@@ -1,8 +1,8 @@
 /* المصحف — service worker
    Caches the whole app shell and the Quran text so reading works offline.
-   Audio is streamed from everyayah.com and is deliberately not cached. */
+   Recitations are streamed from mp3quran.net and are deliberately not cached. */
 
-var VERSION = 'quran-v34.3';
+var VERSION = 'quran-v34.4';
 var SHELL = [
   './',
   'index.html',

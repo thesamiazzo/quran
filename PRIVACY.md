@@ -1,6 +1,6 @@
 # سياسة الخصوصية — تطبيق «المصحف»
 
-آخر تحديث: ١٩ ديسمبر ٢٠٢٦
+آخر تحديث: ٢٠ ديسمبر ٢٠٢٦
 
 ## بالعربية
 
@@ -9,7 +9,8 @@
 **ما يُحفظ على جهازك فقط:** آخر موضع قراءة، والآيات التي وضعت عليها علامة، والقارئ الذي اخترته، وحجم الخط، والمظهر (نهاري/ليلي). تُحفظ هذه القيم في ذاكرة المتصفح على جهازك، ولا تُرسل إلى أي جهة، وتُحذف بحذف بيانات الموقع من المتصفح.
 
 **ما يخرج من الجهاز:** لا شيء سوى طلبات تحميل المحتوى نفسه:
-- ملفات صوت التلاوة من everyayah.com
+- ملفات صوت التلاوة من mp3quran.net
+- توقيت كلمات التلاوة من huggingface.co (مجموعة بيانات Voltaro Studio)
 - نص التفسير من api.quran.com
 - نص الترجمة من api.alquran.cloud
 
@@ -29,7 +30,7 @@ The Quran app ("المصحف") collects no personal data. There is no account, n
 
 **Stored on your device only:** your last reading position, bookmarked verses, chosen reciter, font size and light/dark theme. These are kept in your browser's local storage on your device, are never transmitted anywhere, and are erased when you clear the site's data.
 
-**Network requests:** only for the content itself — recitation audio from everyayah.com, tafsir text from api.quran.com, and translation text from api.alquran.cloud. These requests carry no identifier about you, and the app keeps no log of them.
+**Network requests:** only for the content itself — recitation audio from mp3quran.net, word timings from huggingface.co (Voltaro Studio's dataset), tafsir text from api.quran.com, and translation text from api.alquran.cloud. These requests carry no identifier about you, and the app keeps no log of them.
 
 **Children:** suitable for all ages; no data is collected from any user.
 

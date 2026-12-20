@@ -1335,3 +1335,231 @@ html[data-theme="dark"] .sira-tag { color: #f0cf94; background: #2a2415; border-
   padding: 2px 9px; line-height: 1.6; white-space: nowrap;
 }
 .sa-v { font-family: var(--ui); font-size: 14px; line-height: 1.95; color: var(--ink); }
+
+/* ============================================================
+   The cover of the icon: deep green, gold, cream.
+
+   The icon is a green bound mushaf with a gold double rule and
+   «قرآن كريم» in gold on it. Everything here takes its cue from
+   that: cream paper, one deep green for anything that is chrome,
+   gold for rules and small marks, and no ornament that does not
+   earn its place. Reading stays the loudest thing on the screen.
+   ============================================================ */
+
+:root {
+  --paper: #f5efdf;
+  --paper-2: #ece3cd;
+  --card: #fbf6ea;
+  --ink: #16332a;
+  --ink-soft: #4c6157;
+  --ink-faint: #808a76;
+  --gold: #a67c2e;
+  --gold-d: #8a6a24;
+  --gold-soft: #d5bf8d;
+  --gold-line: #c6ab72;
+  --line: #e0d5b9;
+  --accent: #10493a;
+  --accent-soft: #e3ebe3;
+  --shadow: 0 1px 1px rgba(22, 51, 42, .05), 0 6px 18px rgba(22, 51, 42, .05);
+  --cream: #f7f1e1;
+}
+
+html[data-theme="dark"] {
+  --paper: #0e1512;
+  --paper-2: #131c17;
+  --card: #15201a;
+  --ink: #eee6d3;
+  --ink-soft: #a9b2a4;
+  --ink-faint: #7b857a;
+  --gold: #c9a961;
+  --gold-d: #a8894a;
+  --gold-soft: #5b4f31;
+  --gold-line: #4a3f26;
+  --line: #22302a;
+  --accent: #7cc4a4;
+  --accent-soft: #182a22;
+  --cream: #0e1512;
+}
+
+/* ---------- the two rails ---------- */
+
+#topbar {
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  border-bottom: 1px solid var(--gold-line);
+}
+#topbar::after {
+  content: '';
+  position: absolute; left: 0; right: 0; bottom: 3px; height: 1px;
+  background: color-mix(in srgb, var(--gold-line) 50%, transparent);
+  pointer-events: none;
+}
+.tb-title { color: var(--accent); }
+.icon-btn { color: var(--accent); border-radius: 10px; }
+
+#tabbar {
+  background: color-mix(in srgb, var(--paper) 95%, transparent);
+  border-top: 1px solid var(--gold-line);
+}
+.tab { position: relative; }
+.tab.active { color: var(--accent); font-weight: 600; }
+.tab.active::before {
+  content: '';
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 20px; height: 2px; background: var(--gold); border-radius: 0 0 2px 2px;
+}
+
+/* ---------- cards and lists ---------- */
+
+.continue-card, .about-card {
+  background: var(--card);
+  border: 1px solid var(--gold-line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+.continue-card .cc-label { color: var(--gold); letter-spacing: .04em; }
+
+.search input {
+  background: var(--card);
+  border: 1px solid var(--gold-line);
+  border-radius: 10px;
+}
+.search input:focus { border-color: var(--gold); }
+
+.surah-row { border-bottom: 1px solid var(--line); }
+.surah-no {
+  width: 36px; height: 36px;
+  border: 1px solid var(--gold-line);
+  border-radius: 50%;
+  color: var(--gold);
+  background: transparent;
+}
+
+.reciter-row[aria-checked="true"] { color: var(--accent); }
+.reciter-row[aria-checked="true"] .tick { background: var(--accent); border-color: var(--accent); color: var(--cream); }
+/* the surah chips only: .chip is also the tajweed colour swatch, which keeps its own colour */
+.chips .chip { background: var(--card); border: 1px solid var(--gold-line); border-radius: 10px; }
+.seg { border: 1px solid var(--gold-line); border-radius: 8px; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--cream); }
+html[data-theme="dark"] .seg button[aria-pressed="true"] { color: #0b120e; }
+
+.sheet { background: var(--card); border: 1px solid var(--gold-line); }
+.sheet-btn:active { background: var(--paper-2); }
+
+/* ---------- the page itself ---------- */
+
+.m-page {
+  background: var(--paper);
+  border: 1px solid var(--gold-line);
+  padding: 1.6%;
+  box-shadow: 0 1px 2px rgba(22, 51, 42, .06);
+}
+.m-frame {
+  inset: 1.6%;
+  border: 2px solid var(--gold);
+  background: var(--paper);
+}
+.m-frame::after {
+  content: '';
+  position: absolute; inset: 3px;
+  border: 1px solid var(--gold-line);
+  pointer-events: none;
+}
+.m-bord, .m-corner { display: none; }
+.m-inner {
+  inset: 7.4%;
+  border: 0;
+  background: var(--paper);
+  padding: .7% 1.8% .4%;
+}
+.m-top {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--gold-line);
+  height: 5%;
+  margin-bottom: 1.4%;
+}
+.m-cart {
+  background: transparent;
+  border: 1px solid var(--gold-line);
+  border-radius: 2px;
+  color: var(--gold);
+}
+
+.m-band {
+  background: var(--accent);
+  border: 0;
+  box-shadow: inset 0 2px 0 var(--gold-soft), inset 0 -2px 0 var(--gold-soft);
+}
+.m-band::before { display: none; }
+.m-band-rose { color: var(--gold-soft); opacity: .9; height: 76%; }
+.m-carte {
+  background: transparent;
+  border: 0;
+  color: var(--cream);
+  font-size: calc(var(--pgw) * .042);
+}
+.m-rnd {
+  background: transparent;
+  border: 1px solid var(--gold-soft);
+  color: var(--cream);
+}
+.m-num { color: var(--gold); }
+html[data-theme="dark"] .m-page,
+html[data-theme="dark"] .m-inner,
+html[data-theme="dark"] .m-frame { background: #131a16; }
+
+.m-page-nav button {
+  background: var(--card);
+  border: 1px solid var(--gold-line);
+  border-radius: 8px;
+  color: var(--ink);
+}
+.m-page-nav .pnum { color: var(--gold); }
+
+/* ---------- index ---------- */
+
+.idx-band {
+  background: var(--accent);
+  border: 0;
+  box-shadow: inset 0 2px 0 var(--gold-soft), inset 0 -2px 0 var(--gold-soft);
+}
+.idx-row { border-bottom: 1px solid var(--line); }
+.idx-num .m-end { color: var(--gold); }
+.idx-page { color: var(--gold); }
+
+/* ---------- player: the cover, held in the hand ---------- */
+
+#player {
+  background: var(--accent);
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 10px 26px rgba(10, 30, 24, .28);
+}
+.pl-title { color: var(--cream); }
+.pl-sub { color: color-mix(in srgb, var(--cream) 72%, transparent); }
+.pl-sub button { color: var(--gold-soft); }
+.pl-btn { color: var(--cream); }
+.pl-btn:active { background: rgba(247, 241, 225, .14); }
+.pl-btn.primary { background: var(--gold); color: #16332a; }
+.pl-btn.on { color: var(--gold-soft); background: rgba(247, 241, 225, .12); }
+.pl-track { background: rgba(247, 241, 225, .22); }
+.pl-track span { background: var(--gold-soft); }
+#pl-rep-note { color: var(--gold-soft); }
+html[data-theme="dark"] #player { background: #16302a; }
+
+.legend-strip { background: var(--card); border: 1px solid var(--gold-line); border-radius: 10px; }
+
+/* the lit word reads as light falling on the page, not as a highlight pen */
+.ayah .w.hl {
+  background: rgba(198, 171, 114, .38);
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px rgba(166, 124, 46, .22);
+}
+.ayah.hl-ayah { background: rgba(198, 171, 114, .20); border-radius: 5px; }
+.m-lines .ayah.hl-ayah { background: rgba(198, 171, 114, .22); }
+html[data-theme="dark"] .ayah .w.hl { background: rgba(201, 169, 97, .30); box-shadow: 0 0 0 1px rgba(201, 169, 97, .22); }
+html[data-theme="dark"] .ayah.hl-ayah { background: rgba(201, 169, 97, .14); }
+
+.idx-list { background: var(--card); border-color: var(--gold-line); }
+.idx-row { padding: 10px 12px; }
+.idx-num .m-end { width: 36px; height: 36px; }
