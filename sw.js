@@ -2,10 +2,9 @@
    Caches the whole app shell and the Quran text so reading works offline.
    Audio is streamed from everyayah.com and is deliberately not cached. */
 
-var VERSION = 'quran-v34.2';
+var VERSION = 'quran-v34.3';
 var SHELL = [
   './',
-  'privacy.html',
   'index.html',
   'styles.css',
   'app.js',
@@ -25,17 +24,19 @@ var SHELL = [
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/icon-180.png',
-  'audio/adhan.mp3',
-  'icons/icon-maskable-512.png'
+  'icons/icon-167.png',
+  'icons/icon-152.png',
+  'icons/icon-120.png',
+  'icons/favicon-32.png',
+  'icons/favicon-16.png',
+  'icons/icon-maskable-512.png',
+  'audio/adhan.mp3'
 ];
-
-// precache past the browser's HTTP cache, so install never stores stale bytes
-var SHELL_REQ = SHELL.map(function (u) { return new Request(u, { cache: 'reload' }); });
 
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(VERSION).then(function (cache) {
-      return cache.addAll(SHELL_REQ);
+      return cache.addAll(SHELL);
     }).then(function () { return self.skipWaiting(); })
   );
 });
