@@ -71,7 +71,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v32';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v33.1';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -532,6 +532,15 @@
             : '<p>من متصفح كروم على الأندرويد: اضغط قائمة النقاط الثلاث، ' +
               'ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». ' +
               'سيفتح بعدها في نافذة مستقلة ويعمل دون إنترنت للنص.</p>')) +
+      '</div>' +
+
+      '<div class="about-card">' +
+        '<h2>المكتبة</h2>' +
+        '<p>السيرة النبوية: النص من «السيرة النبوية» لابن هشام، طبعة مصطفى البابي الحلبي، '
+        + 'تحقيق مصطفى السقا وإبراهيم الأبياري وعبد الحفيظ الشلبي، ١٣٧٥هـ / ١٩٥٥م. '
+        + 'والاقتباسات قصيرة، وكل واحدة منسوبة إلى صفحتها في تلك الطبعة.</p>' +
+        '<p>حصن المسلم: النص والتخريج من «حصن المسلم من أذكار الكتاب والسنة» '
+        + 'لسعيد بن علي بن وهف القحطاني.</p>' +
       '</div>' +
 
       '<div class="about-card">' +
@@ -1265,6 +1274,11 @@
       if (parts[1]) { var hn = parseInt(parts[1], 10); if (hn >= 1) { renderHisnChapter(hn); return; } }
       renderHisn(); return;
     }
+    if (parts[0] === 'sira') {
+      if (parts[1] === 'about') { renderSiraAbout(); return; }
+      if (parts[1]) { var sn = parseInt(parts[1], 10); if (sn >= 1) { renderSiraChapter(sn); return; } }
+      renderSira(); return;
+    }
     if (parts[0] === 'tajweed-key') { renderTajweedKey(); return; }
     if (parts[0] === 'tafsir' && parts[1] && parts[2]) {
       var ts = parseInt(parts[1], 10), ta = parseInt(parts[2], 10);
@@ -1311,6 +1325,12 @@
       go('#/hisn');
     } else if (act === 'hisn-open') {
       go('#/hisn/' + t.dataset.n);
+    } else if (act === 'sira-open-list') {
+      go('#/sira');
+    } else if (act === 'sira-open') {
+      go('#/sira/' + t.dataset.n);
+    } else if (act === 'sira-about') {
+      go('#/sira/about');
     } else if (act === 'repeat') {
       state.repeat = t.dataset.v;
       store.set('repeat', state.repeat);
@@ -2434,17 +2454,21 @@
     var counts = adhCounts();
     var list = state.adh[set === 'm' ? 'morning' : 'evening'] || [];
     setTopbar({
-      title: 'الأذكار',
-      sub: (set === 'm' ? 'أذكار الصباح' : 'أذكار المساء') + ' · ' + ar(list.length) + ' ذكرًا'
+      title: 'المكتبة',
+      sub: (set === 'm' ? 'أذكار الصباح' : 'أذكار المساء') + ' · ' + ar(list.length) + ' ' + (list.length >= 3 && list.length <= 10 ? 'أذكار' : (list.length === 1 ? 'ذكر' : 'ذكرًا'))
     });
     var html = pageDefs() + '<div class="idx adh">' +
       '<button class="hisn-entry" type="button" data-act="hisn-open-list">' +
       '<span class="he-main"><span class="he-title">حصن المسلم</span>' +
       '<span class="he-sub">١٢٩ بابًا من أذكار الكتاب والسنة · مع التخريج والدرجة</span></span>' +
+      '<span class="cc-arrow">' + ICON.back + '</span></button>' +
+      '<button class="hisn-entry" type="button" data-act="sira-open-list">' +
+      '<span class="he-main"><span class="he-title">السيرة النبوية</span>' +
+      '<span class="he-sub">من المولد إلى الوفاة · موضع كل خبر من الطبعة</span></span>' +
       '<span class="cc-arrow">' + ICON.back + '</span></button>';
     html += '<div class="idx-band">' +
       '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
-      '<span class="m-rnd">' + ar(list.length) + ' ذكر</span>' +
+      '<span class="m-rnd">' + ar(list.length) + (list.length >= 3 && list.length <= 10 ? ' أذكار' : ' ذكر') + '</span>' +
       '<span class="m-carte">الأذكار</span>' +
       '<span class="m-rnd">' + (set === 'm' ? 'صباح' : 'مساء') + '</span>' +
       '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
@@ -2560,6 +2584,144 @@
       html += '</ol></div>';
     }
     html += '<div class="adh-note">النص والتخريج من «حصن المسلم من أذكار الكتاب والسنة» لسعيد بن علي بن وهف القحطاني.</div>';
+    html += '</div>';
+    el.view.className = 'reading';
+    el.view.innerHTML = html;
+    window.scrollTo(0, 0);
+  }
+
+
+  // ---- السيرة النبوية ---------------------------------------------------
+  function loadSira(then) {
+    if (state.sira) { if (then) then(); return; }
+    var p = window.__SIRA__ ? Promise.resolve(window.__SIRA__)
+      : fetch('data/sira.json').then(function (r) { return r.json(); });
+    p.then(function (d) { state.sira = d; if (then) then(); })
+      .catch(function () { state.sira = null; });
+  }
+
+  function siraChapter(n) {
+    var ch = null;
+    (state.sira ? state.sira.chapters : []).forEach(function (c) { if (c.n === n) ch = c; });
+    return ch;
+  }
+
+  function eventWord(n) { return (n >= 3 && n <= 10) ? 'أحداث' : 'حدثًا'; }
+
+  function renderSira() {
+    state.view = 'sira';
+    setTab('adhkar');
+    if (!state.sira) {
+      loadSira(function () { if (state.view === 'sira') renderSira(); });
+      el.view.className = '';
+      el.view.innerHTML = '<div class="empty">جارٍ فتح السيرة…</div>';
+      return;
+    }
+    var d = state.sira;
+    setTopbar({
+      title: 'السيرة النبوية',
+      sub: ar(d.total) + ' حدثًا · من المولد إلى الوفاة',
+      lead: true,
+      actions: [{ label: 'منهج القسم', icon: ICON.back, onClick: function () { go('#/sira/about'); } }]
+    });
+    var html = '<div class="search">' + ICON.search +
+      '<input id="sq" type="search" inputmode="search" placeholder="ابحث في أحداث السيرة" value="' +
+      esc(state.siraQuery || '') + '" autocomplete="off"></div>' +
+      '<ul class="surah-list hisn-list" id="sira-list">' + siraRows(state.siraQuery) + '</ul>';
+    el.view.className = '';
+    el.view.innerHTML = html;
+    var q = $('#sq');
+    q.addEventListener('input', function () {
+      state.siraQuery = q.value.trim();
+      $('#sira-list').innerHTML = siraRows(state.siraQuery);
+    });
+  }
+
+  function siraRows(query) {
+    var q = (query || '').trim();
+    var out = '';
+    state.sira.chapters.forEach(function (c) {
+      var hit = !q || c.t.indexOf(q) > -1 || String(c.n) === q || ar(c.n) === q;
+      var n = c.cards.length;
+      if (q && !hit) {
+        var m = c.cards.filter(function (x) { return x.t.indexOf(q) > -1; }).length;
+        if (!m) return;
+        n = m;
+      }
+      out += '<li><button class="surah-row hisn-row" type="button" data-act="sira-open" data-n="' + c.n + '">' +
+        '<span class="hs-num">' + ar(c.n) + '</span>' +
+        '<span class="hs-main"><span class="hs-title">' + esc(c.t) + '</span>' +
+        '<span class="hs-meta">' + ar(n) + ' ' + eventWord(n) + ' · ' + esc(c.r) + '</span></span>' +
+        '<span class="cc-arrow">' + ICON.back + '</span>' +
+        '</button></li>';
+    });
+    return out || '<li><div class="empty">لا يوجد حدث بهذا الاسم</div></li>';
+  }
+
+  function renderSiraChapter(n) {
+    state.view = 'sira';
+    setTab('adhkar');
+    if (!state.sira) {
+      loadSira(function () { if (state.view === 'sira') renderSiraChapter(n); });
+      el.view.className = '';
+      el.view.innerHTML = '<div class="empty">جارٍ فتح الباب…</div>';
+      return;
+    }
+    var c = siraChapter(n);
+    if (!c) { renderSira(); return; }
+    setTopbar({
+      title: c.t,
+      sub: 'الباب ' + ar(c.n) + ' من ' + ar(state.sira.chapters.length) + ' · ' + ar(c.cards.length) + ' ' + eventWord(c.cards.length),
+      actions: [{ label: 'رجوع', icon: ICON.back, onClick: function () { go('#/sira'); } }]
+    });
+    var html = '<div class="sira-chapter">';
+    html += '<div class="sira-head">' +
+      '<div class="sh-num">' + ar(c.n) + '</div>' +
+      '<div class="sh-main"><div class="sh-title">' + esc(c.t) + '</div>' +
+      '<div class="sh-meta">' + esc(c.r) + '</div></div></div>';
+    if (c.i) html += '<p class="sira-intro">' + esc(c.i) + '</p>';
+    c.cards.forEach(function (x) {
+      html += '<article class="sira-card">' +
+        '<h3 class="sira-t">' + esc(x.t) + '</h3>' +
+        (x.d ? '<div class="sira-d">' + esc(x.d) + '</div>' : '') +
+        '<p class="sira-x">' + esc(x.x) + '</p>' +
+        (x.q ? '<blockquote class="sira-q">«' + esc(x.q) + '»</blockquote>' : '') +
+        '<div class="sira-foot">' +
+          (x.tag ? '<span class="sira-tag">' + esc(x.tag) + '</span>' : '') +
+          '<span class="sira-ref">' + esc(x.c) + '</span>' +
+        '</div>' +
+      '</article>';
+    });
+    html += '<div class="adh-note">النص من «السيرة النبوية» لابن هشام، طبعة مصطفى البابي الحلبي، ' +
+      'تحقيق السقا والأبياري والشلبي، ١٣٧٥هـ. والاقتباس بالحرف من المطبوع.</div>';
+    html += '</div>';
+    el.view.className = 'reading';
+    el.view.innerHTML = html;
+    window.scrollTo(0, 0);
+  }
+
+  function renderSiraAbout() {
+    state.view = 'sira';
+    setTab('adhkar');
+    if (!state.sira) {
+      loadSira(function () { if (state.view === 'sira') renderSiraAbout(); });
+      el.view.className = '';
+      el.view.innerHTML = '<div class="empty">جارٍ الفتح…</div>';
+      return;
+    }
+    var d = state.sira;
+    setTopbar({
+      title: 'منهج هذا القسم',
+      sub: 'كيف كُتب، ومن أين، وما ليس فيه',
+      actions: [{ label: 'رجوع', icon: ICON.back, onClick: function () { go('#/sira'); } }]
+    });
+    var html = '<div class="sira-about">';
+    html += '<div class="sa-block sa-conv"><div class="sa-h">اصطلاح الاقتباس</div>' +
+      '<p>' + esc(d.convention) + '</p></div>';
+    html += '<div class="sa-block"><div class="sa-h">المنهج</div><ul>';
+    d.about.forEach(function (t) { html += '<li>' + esc(t) + '</li>'; });
+    html += '</ul></div>';
+    html += '<div class="sa-block"><div class="sa-h">الطبعة</div><p>' + esc(d.edition) + '</p></div>';
     html += '</div>';
     el.view.className = 'reading';
     el.view.innerHTML = html;

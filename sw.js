@@ -2,7 +2,7 @@
    Caches the whole app shell and the Quran text so reading works offline.
    Audio is streamed from everyayah.com and is deliberately not cached. */
 
-var VERSION = 'quran-v32';
+var VERSION = 'quran-v33.1';
 var SHELL = [
   './',
   'privacy.html',
@@ -17,6 +17,7 @@ var SHELL = [
   'data/tafkhim.json',
   'data/adhkar.json',
   'data/hisn.json',
+  'data/sira.json',
   'fonts/quran-scheherazade.woff2',
   'fonts/plex-400-arabic.woff2',
   'fonts/plex-500-arabic.woff2',
