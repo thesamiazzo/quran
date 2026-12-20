@@ -71,7 +71,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v33.1';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v34.2';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -1276,6 +1276,7 @@
     }
     if (parts[0] === 'sira') {
       if (parts[1] === 'about') { renderSiraAbout(); return; }
+      if (parts[1] === 'append') { renderSiraAppendix(); return; }
       if (parts[1]) { var sn = parseInt(parts[1], 10); if (sn >= 1) { renderSiraChapter(sn); return; } }
       renderSira(); return;
     }
@@ -1331,6 +1332,8 @@
       go('#/sira/' + t.dataset.n);
     } else if (act === 'sira-about') {
       go('#/sira/about');
+    } else if (act === 'sira-append') {
+      go('#/sira/append');
     } else if (act === 'repeat') {
       state.repeat = t.dataset.v;
       store.set('repeat', state.repeat);
@@ -2655,6 +2658,14 @@
         '<span class="cc-arrow">' + ICON.back + '</span>' +
         '</button></li>';
     });
+    if (!q && state.sira.appendix) {
+      out += '<li><button class="surah-row hisn-row" type="button" data-act="sira-append">' +
+        '<span class="hs-num ap">۞</span>' +
+        '<span class="hs-main"><span class="hs-title">' + esc(state.sira.appendix.t) + '</span>' +
+        '<span class="hs-meta">أخبار مشهورة ليست في الكتاب · مع موضعها ودرجتها</span></span>' +
+        '<span class="cc-arrow">' + ICON.back + '</span>' +
+        '</button></li>';
+    }
     return out || '<li><div class="empty">لا يوجد حدث بهذا الاسم</div></li>';
   }
 
@@ -2694,6 +2705,42 @@
     });
     html += '<div class="adh-note">النص من «السيرة النبوية» لابن هشام، طبعة مصطفى البابي الحلبي، ' +
       'تحقيق السقا والأبياري والشلبي، ١٣٧٥هـ. والاقتباس بالحرف من المطبوع.</div>';
+    html += '</div>';
+    el.view.className = 'reading';
+    el.view.innerHTML = html;
+    window.scrollTo(0, 0);
+  }
+
+  function renderSiraAppendix() {
+    state.view = 'sira';
+    setTab('adhkar');
+    if (!state.sira) {
+      loadSira(function () { if (state.view === 'sira') renderSiraAppendix(); });
+      el.view.className = '';
+      el.view.innerHTML = '<div class="empty">جارٍ الفتح…</div>';
+      return;
+    }
+    var ap = state.sira.appendix;
+    if (!ap) { renderSira(); return; }
+    setTopbar({
+      title: ap.t,
+      sub: ar(ap.items.length) + ' من الأخبار المشهورة التي ليست في الكتاب',
+      actions: [{ label: 'رجوع', icon: ICON.back, onClick: function () { go('#/sira'); } }]
+    });
+    var html = '<div class="sira-chapter">';
+    html += '<p class="sira-ap-intro">' + esc(ap.i) + '</p>';
+    ap.items.forEach(function (x) {
+      html += '<article class="sira-card">' +
+        '<h3 class="sira-t">' + esc(x.t) + '</h3>' +
+        '<p class="sira-x">' + esc(x.s) + '</p>' +
+        '<div class="sira-app">' +
+          '<div class="sa-row"><span class="sa-k">ليس في ابن هشام</span><span class="sa-v">' + esc(x.n) + '</span></div>' +
+          '<div class="sa-row"><span class="sa-k">أين ورد</span><span class="sa-v">' + esc(x.w) + '</span></div>' +
+          '<div class="sa-row"><span class="sa-k">درجته</span><span class="sa-v">' + esc(x.g) + '</span></div>' +
+        '</div>' +
+      '</article>';
+    });
+    html += '<div class="adh-note">الكتاب: سيرة ابن هشام، طبعة مصطفى البابي الحلبي، تحقيق السقا والأبياري والشلبي، ١٣٧٥هـ.</div>';
     html += '</div>';
     el.view.className = 'reading';
     el.view.innerHTML = html;
