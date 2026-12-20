@@ -268,7 +268,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v34.8';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v34.9';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -3153,6 +3153,16 @@
         (x.d ? '<div class="sira-d">' + esc(x.d) + '</div>' : '') +
         '<p class="sira-x">' + esc(x.x) + '</p>' +
         (x.q ? '<blockquote class="sira-q">«' + esc(x.q) + '»</blockquote>' : '') +
+        (x.note ? '<aside class="sira-note">' +
+          '<div class="sn-kicker">ملاحظة على الروايات · ليست من كلام ابن هشام</div>' +
+          '<div class="sn-head">' + esc(x.note.heading) + '</div>' +
+          (x.note.text || []).map(function (p) { return '<p class="sn-p">' + esc(p) + '</p>'; }).join('') +
+          (x.note.muslim_quote ? '<blockquote class="sn-q">«' + esc(x.note.muslim_quote) + '»</blockquote>' : '') +
+          (x.note.muslim_src ? '<div class="sn-src">' + esc(x.note.muslim_src.c) + ' · ' + esc(x.note.muslim_src.bk) +
+            ' · رقم ' + esc(x.note.muslim_src.no) + ' · ' + esc(x.note.muslim_src.g) + '</div>' : '') +
+          (x.note.weighing_src ? '<div class="sn-src">' + esc(x.note.weighing_src.c) + ' · ' + esc(x.note.weighing_src.bk) +
+            ' · ' + esc(x.note.weighing_src.no) + '</div>' : '') +
+        '</aside>' : '') +
         '<div class="sira-foot">' +
           (x.tag ? '<span class="sira-tag">' + esc(x.tag) + '</span>' : '') +
           '<span class="sira-ref">' + esc(x.c) + '</span>' +
