@@ -268,7 +268,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v34.7';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v34.8';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -3054,7 +3054,7 @@
   function loadSira(then) {
     if (state.sira) { if (then) then(); return; }
     var p = window.__SIRA__ ? Promise.resolve(window.__SIRA__)
-      : fetch('data/sira.json').then(function (r) { return r.json(); });
+      : fetch('sira.json').then(function (r) { return r.json(); });
     p.then(function (d) { state.sira = d; if (then) then(); })
       .catch(function () { state.sira = null; });
   }
@@ -3180,7 +3180,8 @@
     if (!ap) { renderSira(); return; }
     setTopbar({
       title: ap.t,
-      sub: ar(ap.items.length) + ' من الأخبار المشهورة التي ليست في الكتاب',
+      sub: ap.items.length === 1 ? 'خبر واحد مشهور ليس في الكتاب'
+        : ar(ap.items.length) + ' أخبار مشهورة ليست في الكتاب',
       actions: [{ label: 'رجوع', icon: ICON.back, onClick: function () { go('#/sira'); } }]
     });
     var html = '<div class="sira-chapter">';
