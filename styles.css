@@ -1193,3 +1193,69 @@ html[data-theme="dark"] .ayah.hl-ayah { background: rgba(120,220,160,.09); }
 }
 .idx-type svg { width: 30px; height: 30px; display: block; }
 html[data-theme="dark"] .idx-type { color: var(--gold-soft); }
+
+/* ---------- حصن المسلم ---------- */
+.hisn-entry {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  border: 1px solid var(--line); background: var(--card); border-radius: 12px;
+  padding: 12px 14px; margin: 0 0 12px; text-align: right; cursor: pointer; color: var(--ink);
+}
+.hisn-entry .he-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hisn-entry .he-title { font-weight: 600; font-size: 15px; }
+.hisn-entry .he-sub { font-size: 11.5px; color: var(--ink-faint); }
+.hisn-entry .cc-arrow svg { width: 18px; height: 18px; color: var(--gold); }
+
+.hisn-row { display: flex; align-items: center; gap: 10px; }
+.hs-num {
+  flex: 0 0 34px; text-align: center; font-size: 12px; color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.hs-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hs-title { font-size: 14.5px; }
+.hs-meta { font-size: 11px; color: var(--ink-faint); }
+.hs-grade {
+  flex: 0 0 auto; font-size: 10.5px; padding: 2px 7px; border-radius: 999px;
+  border: 1px solid var(--line); color: var(--ink-faint); background: var(--paper-2);
+}
+.hs-grade.is-sahih { color: #1d6b46; border-color: rgba(29,107,70,.35); }
+html[data-theme="dark"] .hs-grade.is-sahih { color: #7fd0a5; border-color: rgba(127,208,165,.35); }
+
+.hisn-chapter { padding: 4px 0 24px; }
+.hisn-head {
+  display: flex; align-items: center; gap: 12px;
+  border: 1px solid var(--line); background: var(--card); border-radius: 12px;
+  padding: 12px 14px; margin-bottom: 12px;
+}
+.hh-num {
+  flex: 0 0 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent); color: var(--paper); font-size: 14px; font-weight: 600;
+}
+html[data-theme="dark"] .hh-num { color: #0b120e; }
+.hh-main { flex: 1; min-width: 0; }
+.hh-title { font-size: 16px; font-weight: 600; }
+.hh-meta { font-size: 11.5px; color: var(--ink-faint); margin-top: 2px; }
+
+.hisn-card {
+  border: 1px solid var(--line); background: var(--card); border-radius: 12px;
+  padding: 14px 16px; margin-bottom: 10px;
+}
+.hisn-text {
+  font-family: 'Scheherazade', 'Amiri Quran', serif;
+  font-size: 20px; line-height: 2; direction: rtl;
+}
+.fn-mark { font-size: 0.62em; color: var(--gold); vertical-align: super; opacity: .75; }
+.hisn-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line);
+}
+.hisn-count { font-size: 12px; color: var(--accent); font-weight: 600; }
+html[data-theme="dark"] .hisn-count { color: #7fd0a5; }
+.hisn-by { font-size: 11px; color: var(--ink-faint); }
+
+.hisn-notes {
+  border: 1px solid var(--line); background: var(--paper-2); border-radius: 12px;
+  padding: 12px 16px; margin-top: 14px;
+}
+.hn-title { font-size: 12.5px; color: var(--gold); margin-bottom: 6px; }
+.hisn-notes ol { margin: 0; padding-inline-start: 22px; list-style-type: arabic-indic; }
+.hisn-notes li { font-size: 12px; line-height: 1.9; color: var(--ink-faint); margin-bottom: 4px; }

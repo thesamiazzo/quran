@@ -71,7 +71,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v28';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v29';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -107,6 +107,8 @@
     tjData: null,
     mushaf: null,
     page: store.get('page', null),
+    hisn: null,
+    hisnQuery: '',
     repeat: (function () { var r = store.get('repeat', 'off'); return ['off', 'one', 'all', 'shuffle'].indexOf(r) >= 0 ? r : 'off'; })(),
     shufBag: [],
     nextUp: null,
@@ -1259,6 +1261,10 @@
     if (parts[0] === 'settings') { renderSettings(); return; }
     if (parts[0] === 'index') { renderIndex(); return; }
     if (parts[0] === 'adhkar') { renderAdhkar(); return; }
+    if (parts[0] === 'hisn') {
+      if (parts[1]) { var hn = parseInt(parts[1], 10); if (hn >= 1) { renderHisnChapter(hn); return; } }
+      renderHisn(); return;
+    }
     if (parts[0] === 'tajweed-key') { renderTajweedKey(); return; }
     if (parts[0] === 'tafsir' && parts[1] && parts[2]) {
       var ts = parseInt(parts[1], 10), ta = parseInt(parts[2], 10);
@@ -1301,6 +1307,10 @@
       state.s = +t.dataset.s;
       go('#/read/' + t.dataset.s);
       playAyah(+t.dataset.s, 1);
+    } else if (act === 'hisn-open-list') {
+      go('#/hisn');
+    } else if (act === 'hisn-open') {
+      go('#/hisn/' + t.dataset.n);
     } else if (act === 'repeat') {
       state.repeat = t.dataset.v;
       store.set('repeat', state.repeat);
@@ -2354,6 +2364,23 @@
       .catch(function () { state.adh = null; });
   }
 
+  // ---- حصن المسلم -------------------------------------------------------
+  function loadHisn(then) {
+    if (state.hisn) { if (then) then(); return; }
+    var p = window.__HISN__ ? Promise.resolve(window.__HISN__)
+      : fetch('data/hisn.json').then(function (r) { return r.json(); });
+    p.then(function (d) { state.hisn = d; if (then) then(); })
+      .catch(function () { state.hisn = null; });
+  }
+
+  function hisnWord(n) { return (n >= 3 && n <= 10) ? 'أذكار' : 'ذكر'; }
+  function repWord(n) { return (n >= 3 && n <= 10) ? 'تكرارات' : 'تكرار'; }
+  // a repeat count in words, so a number in an RTL line cannot be misread
+  function repText(n) {
+    if (n === 1) return 'مرة واحدة';
+    return ar(n) + ' ' + ((n >= 3 && n <= 10) ? 'مرات' : 'مرة');
+  }
+
   function dayKey() {
     var d = new Date();
     return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
@@ -2397,7 +2424,11 @@
       title: 'الأذكار',
       sub: (set === 'm' ? 'أذكار الصباح' : 'أذكار المساء') + ' · ' + ar(list.length) + ' ذكرًا'
     });
-    var html = pageDefs() + '<div class="idx adh">';
+    var html = pageDefs() + '<div class="idx adh">' +
+      '<button class="hisn-entry" type="button" data-act="hisn-open-list">' +
+      '<span class="he-main"><span class="he-title">حصن المسلم</span>' +
+      '<span class="he-sub">١٢٩ بابًا من أذكار الكتاب والسنة · مع التخريج والدرجة</span></span>' +
+      '<span class="cc-arrow">' + ICON.back + '</span></button>';
     html += '<div class="idx-band">' +
       '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
       '<span class="m-rnd">' + ar(list.length) + ' ذكر</span>' +
@@ -2423,6 +2454,101 @@
     });
     html += '<div class="adh-note">الأذكار من «حصن المسلم» للإمام سعيد بن علي بن وهف القحطاني، ' +
       'ونص كل ذكر وتخريجه من الحديث المذكور تحته.</div>';
+    html += '</div>';
+    el.view.className = 'reading';
+    el.view.innerHTML = html;
+    window.scrollTo(0, 0);
+  }
+
+  function renderHisn() {
+    state.view = 'hisn';
+    setTab('adhkar');
+    if (!state.hisn) {
+      loadHisn(function () { if (state.view === 'hisn') renderHisn(); });
+      el.view.className = '';
+      el.view.innerHTML = '<div class="empty">جارٍ فتح حصن المسلم…</div>';
+      return;
+    }
+    var d = state.hisn;
+    setTopbar({
+      title: 'حصن المسلم',
+      sub: ar(d.total_chapters) + ' بابًا · ' + ar(d.total_duas) + ' ذكرًا',
+      lead: true,
+      actions: [{ label: 'رجوع', icon: ICON.back, onClick: function () { go('#/adhkar'); } }]
+    });
+    var html = '<div class="search">' + ICON.search +
+      '<input id="hq" type="search" inputmode="search" placeholder="ابحث في أبواب حصن المسلم" value="' +
+      esc(state.hisnQuery || '') + '" autocomplete="off"></div>' +
+      '<ul class="surah-list hisn-list" id="hisn-list">' + hisnRows(state.hisnQuery) + '</ul>';
+    el.view.className = '';
+    el.view.innerHTML = html;
+    var q = $('#hq');
+    q.addEventListener('input', function () {
+      state.hisnQuery = q.value.trim();
+      $('#hisn-list').innerHTML = hisnRows(state.hisnQuery);
+    });
+  }
+
+  function hisnRows(query) {
+    var q = (query || '').trim();
+    var out = '';
+    state.hisn.chapters.forEach(function (c) {
+      if (q && c.t.indexOf(q) === -1 && String(c.n) !== q && ar(c.n) !== q) return;
+      out += '<li><button class="surah-row hisn-row" type="button" data-act="hisn-open" data-n="' + c.n + '">' +
+        '<span class="hs-num">' + ar(c.n) + '</span>' +
+        '<span class="hs-main"><span class="hs-title">' + esc(c.t) + '</span>' +
+        '<span class="hs-meta">' + ar(c.d.length) + ' ' + hisnWord(c.d.length) + ' · ' +
+        ar(c.sum) + ' ' + repWord(c.sum) + '</span></span>' +
+        '<span class="hs-grade ' + (c.g === 'حسن' ? 'is-hasan' : 'is-sahih') + '">' + esc(c.g) + '</span>' +
+        '</button></li>';
+    });
+    return out || '<li><div class="empty">لا يوجد باب بهذا الاسم</div></li>';
+  }
+
+  function renderHisnChapter(n) {
+    state.view = 'hisn';
+    setTab('adhkar');
+    if (!state.hisn) {
+      loadHisn(function () { if (state.view === 'hisn') renderHisnChapter(n); });
+      el.view.className = '';
+      el.view.innerHTML = '<div class="empty">جارٍ فتح الباب…</div>';
+      return;
+    }
+    var list = state.hisn.chapters;
+    var c = null;
+    for (var i = 0; i < list.length; i++) if (list[i].n === n) { c = list[i]; break; }
+    if (!c) { renderHisn(); return; }
+    var total = 0;
+    c.d.forEach(function (x) { total += x.c; });   // the header total is the sum of the same field the cards show
+    setTopbar({
+      title: c.t,
+      sub: 'الباب ' + ar(c.n) + ' من ' + ar(state.hisn.total_chapters) + ' · ' + ar(total) + ' ' + repWord(total),
+      actions: [{ label: 'رجوع', icon: ICON.back, onClick: function () { go('#/hisn'); } }]
+    });
+    var html = '<div class="hisn-chapter">';
+    html += '<div class="hisn-head">' +
+      '<div class="hh-num">' + ar(c.n) + '</div>' +
+      '<div class="hh-main"><div class="hh-title">' + esc(c.t) + '</div>' +
+      '<div class="hh-meta">' + ar(c.d.length) + ' ' + hisnWord(c.d.length) + ' · ' +
+      'مجموع التكرار ' + ar(total) + '</div></div>' +
+      '<div class="hs-grade ' + (c.g === 'حسن' ? 'is-hasan' : 'is-sahih') + '">' + esc(c.g) + '</div>' +
+      '</div>';
+    c.d.forEach(function (x, k) {
+      var body = esc(x.x).replace(/\*/g, '<span class="fn-mark">*</span>');
+      html += '<div class="hisn-card">' +
+        '<div class="hisn-text">' + body + '</div>' +
+        '<div class="hisn-foot">' +
+          '<span class="hisn-count">' + repText(x.c) + '</span>' +
+          '<span class="hisn-by">' + esc(c.g) + ' · ' + esc(c.a) + '</span>' +
+        '</div>' +
+      '</div>';
+    });
+    if (c.notes && c.notes.length) {
+      html += '<div class="hisn-notes"><div class="hn-title">الحواشي</div><ol>';
+      c.notes.forEach(function (t) { html += '<li>' + esc(t) + '</li>'; });
+      html += '</ol></div>';
+    }
+    html += '<div class="adh-note">النص والتخريج من «حصن المسلم من أذكار الكتاب والسنة» لسعيد بن علي بن وهف القحطاني.</div>';
     html += '</div>';
     el.view.className = 'reading';
     el.view.innerHTML = html;
