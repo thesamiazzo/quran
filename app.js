@@ -71,7 +71,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v34.4';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v34.5';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -1270,6 +1270,18 @@
     if (parts[0] === 'settings') { renderSettings(); return; }
     if (parts[0] === 'index') { renderIndex(); return; }
     if (parts[0] === 'adhkar') { renderAdhkar(); return; }
+    if (parts[0] === 'qisas') {
+      if (parts[1]) { renderQisasStory(parts[1]); return; }
+      renderQisas(); return;
+    }
+    if (parts[0] === 'intro') {
+      if (parts[1]) { renderIntroChapter(parts[1]); return; }
+      renderIntro(); return;
+    }
+    if (parts[0] === 'answers') {
+      if (parts[1]) { renderAnswer(parts[1]); return; }
+      renderAnswers(); return;
+    }
     if (parts[0] === 'hisn') {
       if (parts[1]) { var hn = parseInt(parts[1], 10); if (hn >= 1) { renderHisnChapter(hn); return; } }
       renderHisn(); return;
@@ -2312,7 +2324,7 @@
             '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
             '<span class="m-rnd">' + ar(sb.verses.length) + ' آية</span>' +
             '<span class="m-carte">سُورَةُ ' + esc(sb.name) + '</span>' +
-            '<span class="m-rnd">' + esc(sb.type) + '</span>' +
+            '<span class="m-word">' + esc(sb.type) + '</span>' +
             '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
             '</div>';
         } else {
@@ -2382,7 +2394,7 @@
   function loadAdhkar(then) {
     if (state.adh) { if (then) then(); return; }
     var p = window.__ADHKAR__ ? Promise.resolve(window.__ADHKAR__)
-      : fetch('data/adhkar.json').then(function (r) { return r.json(); });
+      : fetch('adhkar.json').then(function (r) { return r.json(); });
     p.then(function (d) { state.adh = d; if (then) then(); })
       .catch(function () { state.adh = null; });
   }
@@ -2460,20 +2472,24 @@
       title: 'المكتبة',
       sub: (set === 'm' ? 'أذكار الصباح' : 'أذكار المساء') + ' · ' + ar(list.length) + ' ' + (list.length >= 3 && list.length <= 10 ? 'أذكار' : (list.length === 1 ? 'ذكر' : 'ذكرًا'))
     });
+    function libTile(to, title, sub, wide) {
+      return '<button class="lib-tile' + (wide ? ' wide' : '') + '" type="button" data-act="go" data-to="' + to + '">' +
+        '<span class="lt-t">' + title + '</span>' +
+        '<span class="lt-s">' + sub + '</span></button>';
+    }
     var html = pageDefs() + '<div class="idx adh">' +
-      '<button class="hisn-entry" type="button" data-act="hisn-open-list">' +
-      '<span class="he-main"><span class="he-title">حصن المسلم</span>' +
-      '<span class="he-sub">١٢٩ بابًا من أذكار الكتاب والسنة · مع التخريج والدرجة</span></span>' +
-      '<span class="cc-arrow">' + ICON.back + '</span></button>' +
-      '<button class="hisn-entry" type="button" data-act="sira-open-list">' +
-      '<span class="he-main"><span class="he-title">السيرة النبوية</span>' +
-      '<span class="he-sub">من المولد إلى الوفاة · موضع كل خبر من الطبعة</span></span>' +
-      '<span class="cc-arrow">' + ICON.back + '</span></button>';
+      '<div class="lib-grid">' +
+        libTile('#/qisas', 'قصص القرآن', 'بألفاظ المصحف نفسه') +
+        libTile('#/intro', 'التعريف بالإسلام', 'لمن يسأل أول مرة') +
+        libTile('#/answers', 'أسئلة وأجوبة', 'بلا مواربة') +
+        libTile('#/sira', 'السيرة النبوية', 'من المولد إلى الوفاة') +
+        libTile('#/hisn', 'حصن المسلم', 'أذكار الكتاب والسنة، مع التخريج والدرجة', true) +
+      '</div>';
     html += '<div class="idx-band">' +
       '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
       '<span class="m-rnd">' + ar(list.length) + (list.length >= 3 && list.length <= 10 ? ' أذكار' : ' ذكر') + '</span>' +
       '<span class="m-carte">الأذكار</span>' +
-      '<span class="m-rnd">' + (set === 'm' ? 'صباح' : 'مساء') + '</span>' +
+      '<span class="m-word">' + (set === 'm' ? 'صباح' : 'مساء') + '</span>' +
       '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
       '</div>';
     html += '<div class="adh-seg">' +
@@ -2496,6 +2512,196 @@
       'ونص كل ذكر وتخريجه من الحديث المذكور تحته.</div>';
     html += '</div>';
     el.view.className = 'reading';
+    el.view.innerHTML = html;
+    window.scrollTo(0, 0);
+  }
+
+  // ---- المكتبة: قصص القرآن، التعريف بالإسلام، أسئلة وأجوبة ----------------
+  //
+  // The four library files share one shape: a section holds items, an item
+  // holds cards, and every card carries the place it came from in `ref` and
+  // the detail in `src`. Nothing here is rewritten on the way to the screen:
+  // the text is the text, and the source line sits under it.
+
+  function loadLib(key, file, then) {
+    if (state[key]) { if (then) then(); return; }
+    fetch(file + '.json').then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (d) { state[key] = d; if (then) then(); })
+      .catch(function () { state[key] = null; if (then) then(); });
+  }
+
+  function libSrc(src) {
+    if (!src || !src.length) return '';
+    return src.map(function (s) {
+      var parts = [];
+      if (s.c) parts.push(esc(s.c));
+      if (s.bk) parts.push(esc(s.bk));
+      if (s.no) parts.push('رقم ' + esc(s.no));
+      if (s.g) parts.push(esc(s.g));
+      var link = s.u ? ' · <a href="' + esc(s.u) + '" target="_blank" rel="noopener">الصفحة</a>' : '';
+      return '<div class="lib-src-line">' + parts.join(' · ') + link + '</div>';
+    }).join('');
+  }
+
+  function libCard(c) {
+    var h = '<div class="lib-card">';
+    if (c.t) h += '<div class="lib-ct">' + esc(c.t) + '</div>';
+    if (c.x) h += '<div class="lib-x">' + esc(c.x) + '</div>';
+    if (c.h) h += '<div class="lib-h">«' + esc(c.h) + '»</div>';
+    if (c.q) h += '<div class="lib-q">' + esc(c.q) + '</div>';
+    if (c.ref) h += '<div class="lib-ref">' + esc(c.ref) + '</div>';
+    h += libSrc(c.src);
+    h += '</div>';
+    return h;
+  }
+
+  function libAbout(list) {
+    if (!list || !list.length) return '';
+    return '<div class="lib-intro">' + list.map(function (p) {
+      return '<p>' + esc(p) + '</p>';
+    }).join('') + '</div>';
+  }
+
+  function libRows(items, route, titleOf, subOf) {
+    var out = '<div class="lib-list">';
+    items.forEach(function (it) {
+      out += '<button class="lib-row" type="button" data-act="go" data-to="#/' + route + '/' + esc(it.id) + '">' +
+        '<span class="lib-n">' + ar(it.n) + '</span>' +
+        '<span class="lib-row-main"><span class="lib-row-t">' + esc(titleOf(it)) + '</span>' +
+        (subOf(it) ? '<span class="lib-row-s">' + esc(subOf(it)) + '</span>' : '') + '</span>' +
+        '<span class="cc-arrow">' + ICON.back + '</span>' +
+        '</button>';
+    });
+    return out + '</div>';
+  }
+
+  function libTopbar(title, sub, backTo) {
+    setTopbar({
+      title: title, sub: sub, lead: true,
+      actions: [{ label: 'رجوع', icon: ICON.back, onClick: function () { go(backTo || '#/adhkar'); } }]
+    });
+  }
+
+  // ---- قصص القرآن --------------------------------------------------------
+  function renderQisas() {
+    state.view = 'qisas';
+    setTab('adhkar');
+    if (state.qisas === undefined) {
+      loadLib('qisas', 'qisas', function () { if (state.view === 'qisas') renderQisas(); });
+      el.view.className = '';
+      el.view.innerHTML = '<div class="empty">جارٍ فتح القصص…</div>';
+      return;
+    }
+    var d = state.qisas;
+    if (!d) { el.view.className = ''; el.view.innerHTML = '<div class="empty">تعذّر فتح القصص.</div>'; return; }
+    libTopbar('قصص القرآن', ar(d.stories.length) + ' قصة · بألفاظ المصحف');
+    el.view.className = '';
+    el.view.innerHTML = libAbout(d.about) +
+      libRows(d.stories, 'qisas', function (s) { return s.t; }, function (s) { return s.sub; });
+    window.scrollTo(0, 0);
+  }
+
+  function renderQisasStory(id) {
+    state.view = 'qisas-story';
+    setTab('adhkar');
+    if (!state.qisas) {
+      loadLib('qisas', 'qisas', function () { if (state.view === 'qisas-story') renderQisasStory(id); });
+      el.view.className = '';
+      el.view.innerHTML = '<div class="empty">جارٍ فتح القصة…</div>';
+      return;
+    }
+    var s = state.qisas.stories.filter(function (x) { return x.id === id; })[0];
+    if (!s) { go('#/qisas'); return; }
+    libTopbar(s.t, s.sub, '#/qisas');
+    var html = '<div class="story-head"><div class="story-title">' + esc(s.t) + '</div>' +
+      '<div class="story-sub">' + esc(s.sub) + '</div></div>' +
+      (s.i ? '<div class="lib-intro"><p>' + esc(s.i) + '</p></div>' : '');
+    s.cards.forEach(function (c) { html += libCard(c); });
+    el.view.className = '';
+    el.view.innerHTML = html;
+    window.scrollTo(0, 0);
+  }
+
+  // ---- التعريف بالإسلام --------------------------------------------------
+  function renderIntro() {
+    state.view = 'intro';
+    setTab('adhkar');
+    if (state.intro === undefined) {
+      loadLib('intro', 'intro', function () { if (state.view === 'intro') renderIntro(); });
+      el.view.className = '';
+      el.view.innerHTML = '<div class="empty">جارٍ فتح الأبواب…</div>';
+      return;
+    }
+    var d = state.intro;
+    if (!d) { el.view.className = ''; el.view.innerHTML = '<div class="empty">تعذّر فتح الأبواب.</div>'; return; }
+    libTopbar('التعريف بالإسلام', ar(d.chapters.length) + ' بابًا · لمن يسأل أول مرة');
+    el.view.className = '';
+    el.view.innerHTML = libAbout(d.about) +
+      libRows(d.chapters, 'intro', function (c) { return c.t; }, function (c) { return c.i; });
+    window.scrollTo(0, 0);
+  }
+
+  function renderIntroChapter(id) {
+    state.view = 'intro-chapter';
+    setTab('adhkar');
+    if (!state.intro) {
+      loadLib('intro', 'intro', function () { if (state.view === 'intro-chapter') renderIntroChapter(id); });
+      el.view.className = '';
+      el.view.innerHTML = '<div class="empty">جارٍ فتح الباب…</div>';
+      return;
+    }
+    var c = state.intro.chapters.filter(function (x) { return x.id === id; })[0];
+    if (!c) { go('#/intro'); return; }
+    libTopbar(c.t, ar(c.cards.length) + ' بطاقة', '#/intro');
+    var html = (c.i ? '<div class="lib-intro"><p>' + esc(c.i) + '</p></div>' : '');
+    c.cards.forEach(function (k) { html += libCard(k); });
+    el.view.className = '';
+    el.view.innerHTML = html;
+    window.scrollTo(0, 0);
+  }
+
+  // ---- أسئلة وأجوبة ------------------------------------------------------
+  function renderAnswers() {
+    state.view = 'answers';
+    setTab('adhkar');
+    if (state.answers === undefined) {
+      loadLib('answers', 'answers', function () { if (state.view === 'answers') renderAnswers(); });
+      el.view.className = '';
+      el.view.innerHTML = '<div class="empty">جارٍ فتح الأسئلة…</div>';
+      return;
+    }
+    var d = state.answers;
+    if (!d) { el.view.className = ''; el.view.innerHTML = '<div class="empty">تعذّر فتح الأسئلة.</div>'; return; }
+    libTopbar('أسئلة وأجوبة', ar(d.questions.length) + ' سؤالًا · بلا مواربة');
+    el.view.className = '';
+    el.view.innerHTML = libAbout(d.about) +
+      libRows(d.questions, 'answers', function (q) { return q.q; }, function () { return ''; });
+    window.scrollTo(0, 0);
+  }
+
+  function renderAnswer(id) {
+    state.view = 'answer';
+    setTab('adhkar');
+    if (!state.answers) {
+      loadLib('answers', 'answers', function () { if (state.view === 'answer') renderAnswer(id); });
+      el.view.className = '';
+      el.view.innerHTML = '<div class="empty">جارٍ فتح الجواب…</div>';
+      return;
+    }
+    var q = state.answers.questions.filter(function (x) { return x.id === id; })[0];
+    if (!q) { go('#/answers'); return; }
+    libTopbar('سؤال وجواب', '', '#/answers');
+    var html = '<div class="story-head"><div class="story-title">' + esc(q.q) + '</div></div>' +
+      '<div class="lib-card">' +
+        q.a.map(function (p) { return '<div class="lib-x" style="margin-bottom:8px">' + esc(p) + '</div>'; }).join('') +
+        (q.q_ayah ? '<div class="lib-q">' + esc(q.q_ayah) + '</div>' : '') +
+        (q.h ? '<div class="lib-h">«' + esc(q.h) + '»</div>' : '') +
+        (q.ref ? '<div class="lib-ref">' + esc(q.ref) + '</div>' : '') +
+        libSrc(q.src) +
+      '</div>';
+    el.view.className = '';
     el.view.innerHTML = html;
     window.scrollTo(0, 0);
   }
@@ -2803,7 +3009,7 @@
     state.data.surahs.forEach(function (su) {
       var pg = pages[su.n] || '';
       html += '<button class="idx-row" type="button" data-act="go" data-to="#/page/' + pg + '">' +
-        '<span class="idx-num">' + medallion(su.n) + '</span>' +
+        '<span class="idx-num"><span class="idx-ring">' + ar(su.n) + '</span></span>' +
         '<span class="idx-main"><span class="idx-name">سورة ' + esc(su.name) + '</span>' +
         '<span class="idx-meta">' + ar(su.verses.length) + ' ' + ayahWord(su.verses.length) + ' · ' + esc(su.type) + '</span></span>' +
         '<span class="idx-page">' + ar(pg) + '<small>صفحة</small></span>' +

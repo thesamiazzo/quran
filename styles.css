@@ -1563,3 +1563,104 @@ html[data-theme="dark"] .ayah.hl-ayah { background: rgba(201, 169, 97, .14); }
 .idx-list { background: var(--card); border-color: var(--gold-line); }
 .idx-row { padding: 10px 12px; }
 .idx-num .m-end { width: 36px; height: 36px; }
+
+/* ---------- the library sections ---------- */
+
+.lib-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 14px; }
+.lib-tile {
+  display: flex; flex-direction: column; gap: 3px;
+  padding: 11px 12px;
+  border: 1px solid var(--gold-line); border-radius: 10px;
+  background: var(--card); text-align: right; cursor: pointer;
+}
+.lib-tile.wide { grid-column: 1 / -1; }
+.lib-tile .lt-t { font-size: 15px; font-weight: 600; color: var(--ink); }
+.lib-tile .lt-s { font-size: 11.5px; color: var(--ink-faint); line-height: 1.6; }
+
+.lib-intro { margin: 0 2px 14px; }
+.lib-intro p { font-size: 13px; line-height: 1.95; color: var(--ink-soft); margin: 0 0 6px; }
+.lib-intro p:last-child { margin-bottom: 0; }
+
+.lib-list { display: block; }
+.lib-row {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; padding: 12px 4px;
+  border: 0; border-bottom: 1px solid var(--line);
+  background: transparent; text-align: right; cursor: pointer;
+}
+.lib-row:last-child { border-bottom: 0; }
+.lib-row:active { background: var(--paper-2); }
+.lib-n {
+  flex: 0 0 auto; width: 30px; height: 30px;
+  display: grid; place-items: center;
+  border: 1px solid var(--gold-line); border-radius: 50%;
+  color: var(--gold); font-size: 12px;
+}
+.lib-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.lib-row-t { font-family: var(--quran); font-size: 19px; line-height: 1.5; color: var(--ink); }
+.lib-row-s { font-size: 12px; color: var(--ink-faint); line-height: 1.6; }
+.lib-row .cc-arrow { color: var(--gold); opacity: .6; }
+
+.story-head { margin: 0 0 12px; }
+.story-title { font-family: var(--quran); font-size: 24px; line-height: 1.5; color: var(--ink); }
+.story-sub { font-size: 12.5px; color: var(--ink-faint); margin-top: 4px; line-height: 1.7; }
+
+.lib-card {
+  border: 1px solid var(--gold-line); border-radius: 10px;
+  background: var(--card); padding: 13px 14px; margin: 0 0 10px;
+}
+.lib-ct { font-size: 15px; font-weight: 600; color: var(--accent); margin-bottom: 6px; }
+.lib-x { font-size: 14.5px; line-height: 2.0; color: var(--ink); }
+.lib-h {
+  font-family: var(--quran); font-size: 19px; line-height: 2.0; color: var(--ink);
+  margin-top: 9px; padding-inline-start: 11px;
+  border-inline-start: 2px solid var(--gold-soft);
+}
+.lib-q { font-family: var(--quran); font-size: 20px; line-height: 2.15; color: var(--ink); margin-top: 9px; }
+.lib-ref {
+  margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line);
+  font-size: 11.5px; color: var(--gold); line-height: 1.7;
+}
+.lib-src-line { font-size: 10.5px; line-height: 1.75; color: var(--ink-faint); margin-top: 3px; }
+.lib-src-line a { color: var(--gold); text-decoration: none; border-bottom: 1px solid var(--gold-soft); }
+
+/* the tajweed key: a thin row of swatches, not a card of its own */
+.legend-strip {
+  border: 1px solid var(--gold-line);
+  border-radius: 8px;
+  background: transparent;
+  padding: 7px 9px;
+  gap: 5px 11px;
+}
+.strip-item { font-size: 11px; color: var(--ink-soft); }
+.strip-item .chip { width: 9px; height: 9px; border-radius: 2px; }
+
+/* the index number: a plain gold ring, not a rosette */
+.idx-ring {
+  width: 32px; height: 32px;
+  display: grid; place-items: center;
+  border: 1px solid var(--gold-line); border-radius: 50%;
+  color: var(--gold); font-size: 12.5px;
+}
+
+/* a word does not fit a circle: the band labels are small ovals */
+.m-rnd.pill {
+  width: auto; min-width: calc(var(--pgw) * .062);
+  padding: 0 .6em;
+  border-radius: 999px;
+  font-size: calc(var(--pgw) * .019);
+  white-space: nowrap;
+  overflow: visible;
+}
+
+/* a word in the band: a small oval that grows with its text */
+.m-word {
+  flex: 0 0 auto;
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 1px 9px;
+  border: 1px solid var(--gold-soft); border-radius: 999px;
+  color: var(--cream);
+  font-size: 10px;
+  line-height: 1.6;
+  white-space: nowrap;
+}
