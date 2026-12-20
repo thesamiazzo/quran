@@ -1239,9 +1239,12 @@ html[data-theme="dark"] .hh-num { color: #0b120e; }
   border: 1px solid var(--line); background: var(--card); border-radius: 12px;
   padding: 14px 16px; margin-bottom: 10px;
 }
+/* one face for every du'a: the mushaf face belongs to the Qur'an in this app,
+   and a hadith supplication is not set in it. The book varies only the harakat,
+   and those are in the strings as the source prints them. */
 .hisn-text {
-  font-family: 'Scheherazade', 'Amiri Quran', serif;
-  font-size: 20px; line-height: 2; direction: rtl;
+  font-family: var(--ui);
+  font-size: 17px; line-height: 2.2; direction: rtl;
 }
 .fn-mark { font-size: 0.62em; color: var(--gold); vertical-align: super; opacity: .75; }
 .hisn-foot {

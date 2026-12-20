@@ -71,7 +71,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v29';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v31';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -2536,7 +2536,7 @@
     c.d.forEach(function (x, k) {
       var body = esc(x.x).replace(/\*/g, '<span class="fn-mark">*</span>');
       html += '<div class="hisn-card">' +
-        '<div class="hisn-text">' + body + '</div>' +
+        '<div class="hisn-text' + (x.v ? ' is-vocalised' : '') + '">' + body + '</div>' +
         '<div class="hisn-foot">' +
           '<span class="hisn-count">' + repText(x.c) + '</span>' +
           '<span class="hisn-by">' + esc(c.g) + ' · ' + esc(c.a) + '</span>' +
