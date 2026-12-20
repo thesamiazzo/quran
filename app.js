@@ -71,7 +71,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v31';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v32';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -2373,12 +2373,25 @@
       .catch(function () { state.hisn = null; });
   }
 
-  function hisnWord(n) { return (n >= 3 && n <= 10) ? 'أذكار' : 'ذكر'; }
-  function repWord(n) { return (n >= 3 && n <= 10) ? 'تكرارات' : 'تكرار'; }
-  // a repeat count in words, so a number in an RTL line cannot be misread
+  // Arabic count agreement: the dual has its own form, 3-10 take the plural,
+  // 11 and up the singular with tanwin.
+  function hisnCount(n) {
+    if (n === 1) return 'ذكر واحد';
+    if (n === 2) return 'ذكران';
+    if (n >= 3 && n <= 10) return ar(n) + ' أذكار';
+    return ar(n) + ' ذكرًا';
+  }
+  function repCount(n) {
+    if (n === 1) return 'تكرار واحد';
+    if (n === 2) return 'تكراران';
+    if (n >= 3 && n <= 10) return ar(n) + ' تكرارات';
+    return ar(n) + ' تكرارًا';
+  }
   function repText(n) {
     if (n === 1) return 'مرة واحدة';
-    return ar(n) + ' ' + ((n >= 3 && n <= 10) ? 'مرات' : 'مرة');
+    if (n === 2) return 'مرتان';
+    if (n >= 3 && n <= 10) return ar(n) + ' مرات';
+    return ar(n) + ' مرة';
   }
 
   function dayKey() {
@@ -2497,8 +2510,7 @@
       out += '<li><button class="surah-row hisn-row" type="button" data-act="hisn-open" data-n="' + c.n + '">' +
         '<span class="hs-num">' + ar(c.n) + '</span>' +
         '<span class="hs-main"><span class="hs-title">' + esc(c.t) + '</span>' +
-        '<span class="hs-meta">' + ar(c.d.length) + ' ' + hisnWord(c.d.length) + ' · ' +
-        ar(c.sum) + ' ' + repWord(c.sum) + '</span></span>' +
+        '<span class="hs-meta">' + hisnCount(c.d.length) + ' · ' + repCount(c.sum) + '</span></span>' +
         '<span class="hs-grade ' + (c.g === 'حسن' ? 'is-hasan' : 'is-sahih') + '">' + esc(c.g) + '</span>' +
         '</button></li>';
     });
@@ -2522,15 +2534,14 @@
     c.d.forEach(function (x) { total += x.c; });   // the header total is the sum of the same field the cards show
     setTopbar({
       title: c.t,
-      sub: 'الباب ' + ar(c.n) + ' من ' + ar(state.hisn.total_chapters) + ' · ' + ar(total) + ' ' + repWord(total),
+      sub: 'الباب ' + ar(c.n) + ' من ' + ar(state.hisn.total_chapters) + ' · ' + repCount(total),
       actions: [{ label: 'رجوع', icon: ICON.back, onClick: function () { go('#/hisn'); } }]
     });
     var html = '<div class="hisn-chapter">';
     html += '<div class="hisn-head">' +
       '<div class="hh-num">' + ar(c.n) + '</div>' +
       '<div class="hh-main"><div class="hh-title">' + esc(c.t) + '</div>' +
-      '<div class="hh-meta">' + ar(c.d.length) + ' ' + hisnWord(c.d.length) + ' · ' +
-      'مجموع التكرار ' + ar(total) + '</div></div>' +
+      '<div class="hh-meta">' + hisnCount(c.d.length) + ' · مجموع التكرارات ' + ar(total) + '</div></div>' +
       '<div class="hs-grade ' + (c.g === 'حسن' ? 'is-hasan' : 'is-sahih') + '">' + esc(c.g) + '</div>' +
       '</div>';
     c.d.forEach(function (x, k) {
@@ -2544,7 +2555,7 @@
       '</div>';
     });
     if (c.notes && c.notes.length) {
-      html += '<div class="hisn-notes"><div class="hn-title">الحواشي</div><ol>';
+      html += '<div class="hisn-notes"><div class="hn-title">التخريج والحواشي</div><ol>';
       c.notes.forEach(function (t) { html += '<li>' + esc(t) + '</li>'; });
       html += '</ol></div>';
     }
