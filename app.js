@@ -71,7 +71,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v26';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v28';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -433,7 +433,8 @@
       html += '<button type="button" data-act="repeat" data-v="' + o[0] + '" aria-pressed="' +
         (state.repeat === o[0]) + '">' + o[1] + '</button>';
     });
-    html += '</div><div class="section-label">القارئ</div><ul class="reciter-list">';
+    html += '</div><p class="hint" id="repeat-hint">التكرار: أعِد السورة نفسها، أو شغّل المصحف كله بالترتيب، أو استمع عشوائيًا.</p>' +
+      '<div class="section-label">القارئ</div><ul class="reciter-list">';
     RECITERS.forEach(function (r) {
       html += '<li><button class="reciter-row" type="button" role="radio" aria-checked="' +
         (r.id === state.reciter) + '" data-act="reciter" data-id="' + r.id + '">' +
@@ -442,7 +443,8 @@
     html += '</ul><div class="section-label">ابدأ الاستماع من سورة</div>' +
       '<p class="hint">يبدأ التشغيل من أول آية في السورة، ثم يكمل وحده حتى نهايتها. ' +
       'للتشغيل من آية معيّنة، افتح السورة واضغط على الآية. ' +
-      'أثناء التلاوة يُضاء موضع الكلمة المقروءة، ويُضاء الآية كاملة حين لا يكون التوقيت دقيقًا.</p><div class="chips">';
+      'أثناء التلاوة يُضاء موضع الكلمة المقروءة، ويُضاء الآية كاملة حين لا يكون التوقيت دقيقًا.</p>' +
+      '<div class="chips">';
     state.data.surahs.forEach(function (s) {
       html += '<button class="chip" type="button" data-act="playsurah" data-s="' + s.n + '">' +
         '<span class="n">' + ar(s.n) + '</span><span>' + esc(s.name) + '</span></button>';
@@ -898,7 +900,7 @@
       return state.shufBag.shift();
     }
     if (r === 'all') return p.s % 114 + 1;
-    return p.s < 114 ? p.s + 1 : null;
+    return null;   // off: the surah ends and the player stops
   }
 
   // the next surah is chosen once, when a surah starts, so the audio can be
