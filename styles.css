@@ -1664,3 +1664,13 @@ html[data-theme="dark"] .ayah.hl-ayah { background: rgba(201, 169, 97, .14); }
   line-height: 1.6;
   white-space: nowrap;
 }
+
+/* privacy policy link inside the About card */
+.policy-link {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
