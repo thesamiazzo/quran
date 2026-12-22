@@ -2,7 +2,7 @@
    Caches the whole app shell and the Quran text so reading works offline.
    Recitations are streamed from mp3quran.net and are deliberately not cached. */
 
-var VERSION = 'quran-v37.3';
+var VERSION = 'quran-v37.4';
 var SHELL = [
   './',
   'index.html',
@@ -51,7 +51,9 @@ self.addEventListener('install', function (event) {
 self.addEventListener('activate', function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
-      return Promise.all(keys.filter(function (k) { return k !== VERSION; })
+      // keep the text cache: it is not a build cache, and deleting it would throw
+      // away translation and tafsir the user already has on the device
+      return Promise.all(keys.filter(function (k) { return k !== VERSION && k.indexOf('quran-text') !== 0; })
         .map(function (k) { return caches.delete(k); }));
     }).then(function () { return self.clients.claim(); })
   );
