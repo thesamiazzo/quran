@@ -268,7 +268,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v35.2';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v35.3';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -320,16 +320,22 @@
 
   // Small on-device cache for tafsir / translation lookups.
   var netCache = {};
+  // Tanzil's terms cap how long their translation text may be kept on a device:
+  // one week. After that it is fetched again instead of served from storage.
+  var CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
   function cachedJSON(url, key) {
     if (netCache[key]) return Promise.resolve(netCache[key]);
     var ls = store.get('c_' + key, null);
-    if (ls) { netCache[key] = ls; return Promise.resolve(ls); }
+    if (ls && ls.t && (Date.now() - ls.t) < CACHE_TTL_MS) {
+      netCache[key] = ls.v;
+      return Promise.resolve(ls.v);
+    }
     return fetch(url).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     }).then(function (d) {
       netCache[key] = d;
-      store.set('c_' + key, d);
+      store.set('c_' + key, { v: d, t: Date.now() });
       return d;
     });
   }
@@ -806,6 +812,9 @@
             'Word timings: quran-word-align by Voltaro Studio (CC-BY 4.0), ' +
             'on recordings and ayah timings from mp3quran.net.</span></li>' +
           '<li>التفسير: واجهة Quran.com (api.quran.com)</li>' +
+          '<li>الترجمة: AlQuran Cloud، ونص الترجمات من مشروع تنزيل ' +
+            '<a href="https://tanzil.net/trans/" target="_blank" rel="noopener">tanzil.net/trans</a>، ' +
+            'وهو مصدرها الأصلي وشروط استخدامه تخصّ الاستخدام غير التجاري</li>' +
           '<li>الترجمات: AlQuran Cloud (alquran.cloud)</li>' +
           '<li>الخطوط: Scheherazade New و IBM Plex Sans Arabic (رخصة SIL Open Font)</li>' +
         '</ul>' +
