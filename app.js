@@ -1,4 +1,3 @@
-
 /* ============================================================
    المصحف — app
    Quran text: Tanzil Project (tanzil.net), Uthmani script.
@@ -268,7 +267,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v35.8';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v36.0';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -306,6 +305,7 @@
     page: store.get('page', null),
     hisn: null,
     hisnQuery: '',
+    searchQuery: '',
     repeat: (function () { var r = store.get('repeat', 'off'); return ['off', 'one', 'all', 'shuffle'].indexOf(r) >= 0 ? r : 'off'; })(),
     shufBag: [],
     nextUp: null,
@@ -1505,6 +1505,178 @@
       });
   }
 
+
+  /* ---------------- Quran text search ----------------
+     Matching is done on a normalised copy of the text: the marks, the tatweel
+     and the different alif forms are dropped so «الرحمن» is found by typing
+     «الرحمن» or «الرحمان» or «رحمن». The verse shown on screen is the uthmani
+     text exactly as stored; nothing here rewrites what the reader reads. */
+
+  function normSearch(t) {
+    return String(t)
+      // the uthmani text writes a dagger alef where a reader types a plain alef
+      .replace(/\u0670/g, '\u0627')
+      .replace(/[\u0610-\u061A\u064B-\u065F\u06D6-\u06ED\u0640\u08F0-\u08F3]/g, '')
+      .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+      .replace(/\u0649/g, '\u064A')
+      .replace(/\u0629/g, '\u0647')
+      .replace(/\u0621/g, '')
+      .replace(/\u0624/g, '\u0648')
+      .replace(/\u0626/g, '\u064A')
+      .replace(/[^\w\u0600-\u06FF ]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  var searchIndex = null;
+
+  function buildSearchIndex() {
+    if (searchIndex) return searchIndex;
+    var idx = [];
+    state.data.surahs.forEach(function (su) {
+      su.verses.forEach(function (v, i) {
+        var n = normSearch(v);
+        idx.push({ s: su.n, a: i + 1, w: n ? n.split(' ') : [], raw: v });
+      });
+    });
+    searchIndex = idx;
+    return idx;
+  }
+
+  /* Words arrive with particles glued on (\u00ab\u0628\u0627\u0644\u0635\u0628\u0631\u00bb for \u00ab\u0627\u0644\u0635\u0628\u0631\u00bb), so each word is compared in a few
+     forms: as written, without a leading particle, and without the article.
+     Two forms match when they are equal, when one is a prefix of the other of
+     at least three letters, or when they are equal once the weak letters are
+     folded together. */
+  function wordForms(w) {
+    var out = [w], t = w;
+    if (t.length > 3 && '\u0648\u0641\u0628\u0643\u0644'.indexOf(t.charAt(0)) >= 0) {
+      t = t.slice(1);
+      out.push(t);
+    }
+    if (t.length > 4 && t.slice(0, 2) === '\u0627\u0644') out.push(t.slice(2));
+    return out;
+  }
+
+  /* The skeleton of a word: the letters that survive when the long vowels and
+     the hamza seat are dropped. «الرحمن» and «الرحمان» share one, and so do
+     «الصلاة» and the uthmani «الصلوة». */
+  function weakKey(w) {
+    return w.replace(/[\u0627\u0648\u064A\u0621]/g, '');
+  }
+
+  function formHit(a, b) {
+    if (a === b) return true;
+    if (a.length >= 3 && b.slice(0, a.length) === a) return true;
+    var a2 = weakKey(a), b2 = weakKey(b);
+    if (a2 && b2) {
+      if (a2 === b2) return true;
+      if (a2.length >= 3 && b2.slice(0, a2.length) === a2) return true;
+    }
+    return false;
+  }
+
+  function wordHit(qw, vw) {
+    if (!qw || !vw) return false;
+    var qf = wordForms(qw), vf = wordForms(vw), i, j;
+    for (i = 0; i < qf.length; i++) {
+      for (j = 0; j < vf.length; j++) {
+        if (formHit(qf[i], vf[j])) return true;
+      }
+    }
+    return false;
+  }
+
+  function searchQuran(query, limit) {
+    var q = normSearch(query);
+    if (q.length < 2) return [];
+    var qw = q.split(' ');
+    var idx = buildSearchIndex();
+    var out = [];
+    for (var i = 0; i < idx.length; i++) {
+      var w = idx[i].w, j, k;
+      if (!w.length) continue;
+      var ok = false;
+      if (qw.length === 1) {
+        for (j = 0; j < w.length; j++) { if (wordHit(qw[0], w[j])) { ok = true; break; } }
+      } else {
+        for (j = 0; j + qw.length <= w.length && !ok; j++) {
+          ok = true;
+          for (k = 0; k < qw.length; k++) { if (!wordHit(qw[k], w[j + k])) { ok = false; break; } }
+        }
+        if (!ok) {
+          ok = true;
+          for (k = 0; k < qw.length; k++) {
+            var found = false;
+            for (j = 0; j < w.length; j++) { if (wordHit(qw[k], w[j])) { found = true; break; } }
+            if (!found) { ok = false; break; }
+          }
+        }
+      }
+      if (!ok) continue;
+      out.push(idx[i]);
+      if (out.length >= limit) break;
+    }
+    return out;
+  }
+
+  function highlightVerse(raw, qw) {
+    var words = String(raw).split(' ');
+    var out = [];
+    for (var i = 0; i < words.length; i++) {
+      var nw = normSearch(words[i]), hit = false;
+      for (var k = 0; k < qw.length; k++) { if (wordHit(qw[k], nw)) { hit = true; break; } }
+      out.push(hit ? '<mark>' + esc(words[i]) + '</mark>' : esc(words[i]));
+    }
+    return out.join(' ');
+  }
+
+  function searchOut(q) {
+    if (normSearch(q).length < 2) {
+      return '<div class="empty">اكتب حرفين على الأقل. البحث يتجاهل التشكيل وصور الألف، ' +
+        'فتجد «الرحمن» بكتابة «الرحمن» أو «الرحمان» أو «رحمن».</div>';
+    }
+    var res = searchQuran(q, 80);
+    if (!res.length) return '<div class="empty">لا آية بهذه الكلمة. جرّب جذرًا أقصر منها.</div>';
+    var qw = normSearch(q).split(' ');
+    var html = '<div class="sres-count">' + ar(res.length) +
+      (res.length >= 80 ? ' آية، وأول ٨٠ منها هنا' : ' آية') + '</div><ul class="sres">';
+    res.forEach(function (r) {
+      var su = surah(r.s);
+      html += '<li><button class="sres-row" type="button" data-act="go" data-to="#/read/' + r.s + '/a' + r.a + '">' +
+        '<span class="sres-head"><span class="sres-name">سورة ' + esc(su.name) + '</span>' +
+        '<span class="sres-ayah">الآية ' + ar(r.a) + '</span></span>' +
+        '<span class="sres-text">' + highlightVerse(r.raw, qw) + '</span></button></li>';
+    });
+    return html + '</ul>';
+  }
+
+  function renderSearch() {
+    state.view = 'search';
+    setTab('surahs');
+    setTopbar({
+      title: 'البحث في القرآن',
+      sub: 'بلا تشكيل ولا همزات · اضغط النتيجة لتفتح الآية',
+      lead: true,
+      actions: [{ label: 'رجوع', icon: ICON.back, onClick: function () { history.back(); } }]
+    });
+    el.view.className = '';
+    el.view.innerHTML = '<div class="search">' + ICON.search +
+      '<input id="sq" type="search" inputmode="search" placeholder="ابحث في نص القرآن" value="' +
+      esc(state.searchQuery || '') + '" autocomplete="off"></div>' +
+      '<div id="sq-out">' + searchOut(state.searchQuery || '') + '</div>';
+    var q = $('#sq'), timer = null;
+    q.addEventListener('input', function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        state.searchQuery = q.value.trim();
+        $('#sq-out').innerHTML = searchOut(state.searchQuery);
+      }, 120);
+    });
+    if (!state.searchQuery) q.focus();
+    window.scrollTo(0, 0);
+  }
+
   /* ---------------- routing ---------------- */
 
   function go(hash) {
@@ -1546,6 +1718,7 @@
     if (parts[0] === 'qibla') { renderQibla(); return; }
     if (parts[0] === 'settings') { renderSettings(); return; }
     if (parts[0] === 'index') { renderIndex(); return; }
+    if (parts[0] === 'search') { renderSearch(); return; }
     if (parts[0] === 'adhkar') { renderAdhkar(); return; }
     if (parts[0] === 'qisas') {
       if (parts[1]) { renderQisasStory(parts[1]); return; }
@@ -3338,7 +3511,10 @@
       title: 'فهرس السور',
       sub: 'مائة وأربع عشرة سورة · اضغط سورةً لتفتح صفحتها',
       lead: true,
-      actions: [{ label: 'رجوع', icon: ICON.back, onClick: function () { history.back(); } }]
+      actions: [
+        { label: 'رجوع', icon: ICON.back, onClick: function () { history.back(); } },
+        { label: 'بحث في القرآن', icon: ICON.search, onClick: function () { go('#/search'); } }
+      ]
     });
     var html = pageDefs() + '<div class="idx">';
     html += '<div class="idx-band">' +
@@ -3604,4 +3780,3 @@
   }
 
 })();
-
