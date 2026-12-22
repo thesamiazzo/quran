@@ -268,7 +268,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v36.8';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v36.9';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -1508,6 +1508,8 @@
   //    all. Every Shia edition the API lists is therefore withheld, in every language
   //    it offers (Ayati is also present in Tajik), together with one translator who
   //    rejects the hadith corpus outright and so contradicts the app's own premise.
+  //    His ruling of 22 Dec (second) also removes Ahmed Raza Khan in both languages,
+  //    ur.kanzuliman and en.ahmedraza.
   //    If any of these is ever restored, it goes back in this list only, with the
   //    translator's tradition shown beside the name.
   var EDITION_BLOCK = [
@@ -1516,7 +1518,8 @@
     'fa.ghomshei', 'fa.khorramdel', 'fa.khorramshahi', 'fa.makarem', 'fa.moezzi',
     'fa.mojtabavi', 'fa.sadeqi', 'fa.safavi', 'tg.ayati',
     'ur.jawadi', 'ur.najafi', 'en.qarai',
-    'tr.yuksel'
+    'tr.yuksel',
+    'ur.kanzuliman', 'en.ahmedraza'
   ];
 
   function getEditions() {
