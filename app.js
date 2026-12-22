@@ -268,7 +268,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v34.9';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v35.0';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -313,6 +313,7 @@
     method: store.get('method', 'diyanet'),
     location: store.get('location', null),
     adhanSound: store.get('adhanSound', 'chime'),
+    adhanMuezzin: store.get('adhanMuezzin', 'mecca'),
     adhan: store.get('adhan', { fajr: { on: false, sound: 'chime' }, dhuhr: { on: false, sound: 'chime' },
       asr: { on: false, sound: 'chime' }, maghrib: { on: false, sound: 'chime' }, isha: { on: false, sound: 'chime' } })
   };
@@ -828,6 +829,10 @@
         'تصوير ورفع Seyfula Islam.</p>' +
         '<p style="font-size:12.5px"><a href="https://commons.wikimedia.org/wiki/File:Adhan,_Great_Mosque_of_Mecca_-_Jan_21,_2013.webm" target="_blank" rel="noopener">ملف المصدر على ويكيميديا كومنز</a> — ' +
         'أُعيد ترميزه إلى ملف صوتي أحادي القناة ٤٨ كيلوبت لتقليل حجمه، والمدة ٣:١٧.</p>' +
+        '<p>وتسجيل أذان ثانٍ للمؤلف Andrewler من ويكيميديا كومنز، برخصة ' +
+        '<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>، ' +
+        'أُعيد ترميزه إلى ٦٤ كيلوبت أحادي القناة.</p>' +
+        '<p style="font-size:12.5px"><a href="https://commons.wikimedia.org/wiki/File:Azan.ogg" target="_blank" rel="noopener">ملف المصدر الثاني على كومنز</a></p>' +
       '</div>' +
 
       '<div class="about-card">' +
@@ -1753,30 +1758,30 @@
   ];
 
   var CITIES = [
-    { name: 'إسطنبول', lat: 41.0082, lng: 28.9784 },
-    { name: 'أنقرة', lat: 39.9334, lng: 32.8597 },
-    { name: 'إزمير', lat: 38.4237, lng: 27.1428 },
-    { name: 'بورصة', lat: 40.1885, lng: 29.0610 },
-    { name: 'لولبورغاز', lat: 41.4036, lng: 27.3544 },
-    { name: 'القاهرة', lat: 30.0444, lng: 31.2357 },
-    { name: 'الإسكندرية', lat: 31.2001, lng: 29.9187 },
-    { name: 'الرياض', lat: 24.7136, lng: 46.6753 },
-    { name: 'جدة', lat: 21.4858, lng: 39.1925 },
-    { name: 'دبي', lat: 25.2048, lng: 55.2708 },
-    { name: 'الدوحة', lat: 25.2854, lng: 51.5310 },
-    { name: 'الكويت', lat: 29.3759, lng: 47.9774 },
-    { name: 'عمّان', lat: 31.9454, lng: 35.9284 },
-    { name: 'بيروت', lat: 33.8938, lng: 35.5018 },
-    { name: 'بغداد', lat: 33.3152, lng: 44.3661 },
-    { name: 'الخرطوم', lat: 15.5007, lng: 32.5599 },
-    { name: 'الدار البيضاء', lat: 33.5731, lng: -7.5898 },
-    { name: 'تونس', lat: 36.8065, lng: 10.1815 },
-    { name: 'الجزائر', lat: 36.7538, lng: 3.0588 },
-    { name: 'لندن', lat: 51.5074, lng: -0.1278 },
-    { name: 'برلين', lat: 52.5200, lng: 13.4050 },
-    { name: 'موسكو', lat: 55.7558, lng: 37.6173 },
-    { name: 'باريس', lat: 48.8566, lng: 2.3522 },
-    { name: 'نيويورك', lat: 40.7128, lng: -74.0060 }
+    { name: 'إسطنبول', lat: 41.0082, lng: 28.9784, tz: 'Europe/Istanbul' },
+    { name: 'أنقرة', lat: 39.9334, lng: 32.8597, tz: 'Europe/Istanbul' },
+    { name: 'إزمير', lat: 38.4237, lng: 27.1428, tz: 'Europe/Istanbul' },
+    { name: 'بورصة', lat: 40.1885, lng: 29.0610, tz: 'Europe/Istanbul' },
+    { name: 'لولبورغاز', lat: 41.4036, lng: 27.3544, tz: 'Europe/Istanbul' },
+    { name: 'القاهرة', lat: 30.0444, lng: 31.2357, tz: 'Africa/Cairo' },
+    { name: 'الإسكندرية', lat: 31.2001, lng: 29.9187, tz: 'Africa/Cairo' },
+    { name: 'الرياض', lat: 24.7136, lng: 46.6753, tz: 'Asia/Riyadh' },
+    { name: 'جدة', lat: 21.4858, lng: 39.1925, tz: 'Asia/Riyadh' },
+    { name: 'دبي', lat: 25.2048, lng: 55.2708, tz: 'Asia/Dubai' },
+    { name: 'الدوحة', lat: 25.2854, lng: 51.5310, tz: 'Asia/Qatar' },
+    { name: 'الكويت', lat: 29.3759, lng: 47.9774, tz: 'Asia/Kuwait' },
+    { name: 'عمّان', lat: 31.9454, lng: 35.9284, tz: 'Asia/Amman' },
+    { name: 'بيروت', lat: 33.8938, lng: 35.5018, tz: 'Asia/Beirut' },
+    { name: 'بغداد', lat: 33.3152, lng: 44.3661, tz: 'Asia/Baghdad' },
+    { name: 'الخرطوم', lat: 15.5007, lng: 32.5599, tz: 'Africa/Khartoum' },
+    { name: 'الدار البيضاء', lat: 33.5731, lng: -7.5898, tz: 'Africa/Casablanca' },
+    { name: 'تونس', lat: 36.8065, lng: 10.1815, tz: 'Africa/Tunis' },
+    { name: 'الجزائر', lat: 36.7538, lng: 3.0588, tz: 'Africa/Algiers' },
+    { name: 'لندن', lat: 51.5074, lng: -0.1278, tz: 'Europe/London' },
+    { name: 'برلين', lat: 52.5200, lng: 13.4050, tz: 'Europe/Berlin' },
+    { name: 'موسكو', lat: 55.7558, lng: 37.6173, tz: 'Europe/Moscow' },
+    { name: 'باريس', lat: 48.8566, lng: 2.3522, tz: 'Europe/Paris' },
+    { name: 'نيويورك', lat: 40.7128, lng: -74.0060, tz: 'America/New_York' }
   ];
 
   var PRAYER_NAMES = [
@@ -1828,9 +1833,26 @@
 
   // Returns minutes from local midnight for each prayer, or null where the sun
   // never reaches the angle (high latitudes).
-  function prayerMinutes(date, lat, lng, methodId) {
+  // The clock a city actually lives by, not the phone's. Intl carries the zone
+  // rules, so DST and travel are handled without a hardcoded offset.
+  function zoneOffset(date, zone) {
+    if (!zone) return -date.getTimezoneOffset() / 60;
+    try {
+      var p = {};
+      new Intl.DateTimeFormat('en-US', {
+        timeZone: zone, hour12: false, year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      }).formatToParts(date).forEach(function (x) { p[x.type] = x.value; });
+      var asUTC = Date.UTC(+p.year, +p.month - 1, +p.day, (+p.hour) % 24, +p.minute, +p.second);
+      return Math.round((asUTC - date.getTime()) / 60000) / 60;
+    } catch (e) {
+      return -date.getTimezoneOffset() / 60;
+    }
+  }
+
+  function prayerMinutes(date, lat, lng, methodId, zone) {
     var method = METHODS.filter(function (m) { return m.id === methodId; })[0] || METHODS[0];
-    var tz = -date.getTimezoneOffset() / 60;
+    var tz = zoneOffset(date, zone);
     var jd = julian(date.getFullYear(), date.getMonth() + 1, date.getDate()) - lng / (15 * 24);
     var noon = fixHour(12 - sunPosition(jd + 0.5).eqt);
     var decl = sunPosition(jd + 0.5).decl;
@@ -1895,7 +1917,7 @@
   }
 
   function setCity(city) {
-    state.location = { lat: city.lat, lng: city.lng, label: city.name, source: 'city' };
+    state.location = { lat: city.lat, lng: city.lng, label: city.name, source: 'city', tz: city.tz };
     store.set('location', state.location);
   }
 
@@ -1910,8 +1932,16 @@
     return ar(h12) + ':' + (m < 10 ? '٠' : '') + ar(m) + ' ' + ampm;
   }
 
-  function nowMinutes() {
+  function nowMinutes(zone) {
     var d = new Date();
+    if (zone) {
+      try {
+        var p = {};
+        new Intl.DateTimeFormat('en-US', { timeZone: zone, hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' })
+          .formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+        return (+p.hour % 24) * 60 + (+p.minute) + (+p.second) / 60;
+      } catch (e) {}
+    }
     return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
   }
 
@@ -1949,10 +1979,10 @@
     });
     el.view.className = '';
 
-    var times = prayerMinutes(new Date(), loc.lat, loc.lng, state.method);
-    var np = nextPrayer(times, nowMinutes());
+    var times = prayerMinutes(new Date(), loc.lat, loc.lng, state.method, loc.tz);
+    var np = nextPrayer(times, nowMinutes(loc.tz));
     var tomorrow = np.tomorrow
-      ? prayerMinutes(new Date(Date.now() + 864e5), loc.lat, loc.lng, state.method)
+      ? prayerMinutes(new Date(Date.now() + 864e5), loc.lat, loc.lng, state.method, loc.tz)
       : null;
     var target = np.tomorrow ? tomorrow.fajr : np.at;
     var npName = PRAYER_NAMES.filter(function (p) { return p.id === np.id; })[0].name;
@@ -1974,16 +2004,30 @@
     });
     html += '</ul></div>';
 
+    html += '<div class="card"><div class="card-head">الأذان لكل صلاة' +
+      '<span class="card-meta">اضغط الصلاة لتشغيل تنبيهها أو إسكاته</span></div>' +
+      '<div class="adh-toggles">' +
+      PRAYER_NAMES.filter(function (p) { return p.id !== 'sunrise'; }).map(function (p) {
+        var on = adhanEnabled(p.id);
+        return '<button class="adh-toggle' + (on ? ' on' : '') + '" type="button" data-act="' +
+          (on ? 'adhan-off' : 'adhan-on') + '" data-p="' + p.id + '" aria-pressed="' + on + '">' +
+          p.name + '</button>';
+      }).join('') + '</div>' +
+      '<div class="row"><span>المؤذن</span><span class="seg">' +
+        MUEZZINS.map(function (m) {
+          return '<button type="button" data-act="muezzin" data-v="' + m.id + '" aria-pressed="' +
+            (state.adhanMuezzin === m.id) + '">' + esc(m.name) + '</button>';
+        }).join('') + '</span></div>' +
+      '<button class="link-btn" type="button" data-act="test-adhan">تجربة صوت الأذان</button>' +
+      '<p class="hint">التنبيه يعمل والتطبيق مفتوح أو مثبَّت ويعمل في الخلفية. إغلاق التطبيق يوقف الصوت في المتصفح، ' +
+      'لأن المتصفحات تمنع الصوت في الخلفية؛ الأذان الذي يرنّ والجهاز مغلق يحتاج نسخة التطبيق من المتجر.</p>' +
+      '<button class="link-btn" type="button" data-act="go" data-to="#/settings">إعدادات الموقع والحساب والتنبيهات</button></div>';
+
     html += '<div class="card"><div class="card-head">جدول الشهر</div>' +
       '<div class="month-wrap"><table class="month"><thead><tr><th>اليوم</th>' +
       PRAYER_NAMES.filter(function (p) { return p.id !== 'sunrise'; })
         .map(function (p) { return '<th>' + p.name + '</th>'; }).join('') +
       '</tr></thead><tbody>' + monthRows(loc) + '</tbody></table></div></div>';
-
-    html += '<div class="card"><div class="card-head">الأذان</div>' +
-      '<p class="hint">التنبيه يعمل والتطبيق مفتوح أو مثبَّت ويعمل في الخلفية. إغلاق التطبيق يوقف التنبيه في المتصفح؛ ' +
-      'الأذان في كل الأحوال يحتاج نسخة التطبيق المنزّلة من المتجر.</p>' +
-      '<button class="link-btn" type="button" data-act="go" data-to="#/settings">إعدادات الأذان والموقع والحساب</button></div>';
 
     el.view.innerHTML = html;
 
@@ -1993,9 +2037,9 @@
       if (!node) { clearInterval(prayerTick); prayerTick = null; return; }
       var now = new Date();
       var nowM = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
-      var t = prayerMinutes(now, loc.lat, loc.lng, state.method);
+      var t = prayerMinutes(now, loc.lat, loc.lng, state.method, loc.tz);
       var n = nextPrayer(t, nowM);
-      var at = n.tomorrow ? prayerMinutes(new Date(Date.now() + 864e5), loc.lat, loc.lng, state.method).fajr : n.at;
+      var at = n.tomorrow ? prayerMinutes(new Date(Date.now() + 864e5), loc.lat, loc.lng, state.method, loc.tz).fajr : n.at;
       if (at === null) { node.textContent = ''; return; }
       var secs = (n.tomorrow ? (1440 - nowM + at) : (at - nowM)) * 60;
       node.textContent = 'بعد ' + countdown(secs);
@@ -2009,7 +2053,7 @@
     var base = new Date();
     for (var i = 0; i < 30; i++) {
       var d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
-      var t = prayerMinutes(d, loc.lat, loc.lng, state.method);
+      var t = prayerMinutes(d, loc.lat, loc.lng, state.method, loc.tz);
       var label = ar(d.getDate()) + '/' + ar(d.getMonth() + 1);
       rows += '<tr' + (i === 0 ? ' class="today"' : '') + '><td>' + label + '</td>' +
         ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].map(function (k) {
@@ -2143,11 +2187,21 @@
     } catch (e) {}
   }
 
+  // Two recordings, both free, both credited in About.
+  var MUEZZINS = [
+    { id: 'mecca', name: 'أذان الحرم المكي', file: 'audio/adhan.mp3' },
+    { id: 'open', name: 'أذان مسجَّل', file: 'adhan-2.mp3' }
+  ];
+  function muezzinFile() {
+    var m = MUEZZINS.filter(function (x) { return x.id === state.adhanMuezzin; })[0] || MUEZZINS[0];
+    return window.__ADHAN__ || m.file;
+  }
+
   var adhanAudio = null;
   function playAdhanSound(kind) {
     if (kind === 'adhan') {
       try {
-        var src = window.__ADHAN__ || 'audio/adhan.mp3';
+        var src = muezzinFile();
         if (!adhanAudio) { adhanAudio = new Audio(src); adhanAudio.preload = 'auto'; }
         adhanAudio.currentTime = 0;
         var pr = adhanAudio.play();
@@ -2167,8 +2221,8 @@
     adhanTimer = setInterval(function () {
       var loc = currentLocation();
       var now = new Date();
-      var nowM = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
-      var t = prayerMinutes(now, loc.lat, loc.lng, state.method);
+      var nowM = nowMinutes(loc.tz);
+      var t = prayerMinutes(now, loc.lat, loc.lng, state.method, loc.tz);
       var key = now.toDateString();
       ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(function (p) {
         if (t[p] === null) return;
@@ -2234,6 +2288,11 @@
         '<button type="button" data-act="sound" data-v="vibrate" aria-pressed="' + (state.adhanSound === 'vibrate') + '">اهتزاز</button>' +
         '<button type="button" data-act="sound" data-v="adhan" aria-pressed="' + (state.adhanSound === 'adhan') + '">أذان</button>' +
       '</span></div>' +
+      '<div class="row"><span>المؤذن</span><span class="seg">' +
+        MUEZZINS.map(function (m) {
+          return '<button type="button" data-act="muezzin" data-v="' + m.id + '" aria-pressed="' +
+            (state.adhanMuezzin === m.id) + '">' + esc(m.name) + '</button>';
+        }).join('') + '</span></div>' +
       '<button class="link-btn" type="button" data-act="notify">السماح بالتنبيهات</button>' +
       '<p class="hint" style="margin-top:8px">' +
       (('Notification' in window) && Notification.permission === 'granted'
@@ -3466,7 +3525,7 @@
       var p = t.dataset.p;
       state.adhan[p] = { on: act === 'adhan-on', sound: state.adhanSound };
       store.set('adhan', state.adhan);
-      renderSettings();
+      if (state.view === 'prayer') renderPrayer(); else renderSettings();
       return true;
     }
     if (act === 'sound') {
@@ -3475,6 +3534,17 @@
       Object.keys(state.adhan).forEach(function (k) { state.adhan[k].sound = state.adhanSound; });
       store.set('adhan', state.adhan);
       renderSettings();
+      return true;
+    }
+    if (act === 'muezzin') {
+      state.adhanMuezzin = t.dataset.v;
+      store.set('adhanMuezzin', state.adhanMuezzin);
+      adhanAudio = null;                 // the next play loads the chosen recording
+      if (state.view === 'prayer') renderPrayer(); else renderSettings();
+      return true;
+    }
+    if (act === 'test-adhan') {
+      playAdhanSound('adhan');
       return true;
     }
     if (act === 'notify') {

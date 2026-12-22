@@ -1722,3 +1722,24 @@ html[data-theme="dark"] .ayah.hl-ayah { background: rgba(201, 169, 97, .14); }
   color: var(--ink);
 }
 .sn-src { font-size: 11.5px; color: var(--ink-faint); line-height: 1.7; }
+
+/* per-prayer adhan switches on the prayer screen */
+.adh-toggles { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+.adh-toggle {
+  flex: 1 1 auto;
+  min-width: 84px;
+  padding: 10px 8px;
+  border: 1px solid var(--gold-line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.adh-toggle.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fffdf7;
+  font-weight: 600;
+}

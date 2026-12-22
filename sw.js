@@ -2,7 +2,7 @@
    Caches the whole app shell and the Quran text so reading works offline.
    Recitations are streamed from mp3quran.net and are deliberately not cached. */
 
-var VERSION = 'quran-v34.9';
+var VERSION = 'quran-v35.0';
 var SHELL = [
   './',
   'index.html',
@@ -34,7 +34,8 @@ var SHELL = [
   'icons/favicon-32.png',
   'icons/favicon-16.png',
   'icons/icon-maskable-512.png',
-  'audio/adhan.mp3'
+  'audio/adhan.mp3',
+  'adhan-2.mp3'
 ];
 
 self.addEventListener('install', function (event) {
