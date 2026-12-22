@@ -268,7 +268,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v35.4';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v35.5';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -761,7 +761,8 @@
         'والتفسير من Quran.com، والترجمة وقائمة اللغات من AlQuran Cloud، وتوقيتات الكلمات من huggingface.co. ' +
         'ونص القرآن كامل محفوظ داخل التطبيق ويعمل دون إنترنت، وكذلك كل تفسير أو ترجمة فتحتها من قبل، ' +
         'وملف الأذان مضمَّن في التطبيق.</p>' +
-        '<p><a class="policy-link" href="privacy.html" target="_blank" rel="noopener">سياسة الخصوصية كاملة</a></p>' +
+        '<p><a class="policy-link" href="privacy.html" target="_blank" rel="noopener">سياسة الخصوصية كاملة</a>' +
+        ' · <a class="policy-link" href="terms.html" target="_blank" rel="noopener">شروط الاستخدام</a></p>' +
       '</div>' +
 
       '<div class="about-card">' +
