@@ -268,7 +268,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v36.1';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v36.2';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -307,6 +307,7 @@
     hisn: null,
     hisnQuery: '',
     searchQuery: '',
+    khatma: null,       // {days, start, page, lastDone} or null
     repeat: (function () { var r = store.get('repeat', 'off'); return ['off', 'one', 'all', 'shuffle'].indexOf(r) >= 0 ? r : 'off'; })(),
     shufBag: [],
     nextUp: null,
@@ -1507,6 +1508,109 @@
   }
 
 
+
+  /* ---------------- khatma: a daily portion through the whole mushaf -------
+     Stored on the device only, like every other setting here. The portion is
+     counted in pages of the Madinah mushaf the app already renders (604), so
+     «افتح وردي» lands on a page he can read straight through. */
+
+  var PAGES_TOTAL = 604;
+
+  var AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+  function fmtDate(iso) {
+    if (!iso) return '';
+    var p = String(iso).split('-');
+    if (p.length !== 3) return iso;
+    return ar(+p[2]) + ' ' + AR_MONTHS[+p[1] - 1] + ' ' + ar(+p[0]);
+  }
+
+  function todayISO() {
+    var d = new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+
+  function daysBetween(a, b) {
+    var pa = a.split('-'), pb = b.split('-');
+    var da = new Date(+pa[0], +pa[1] - 1, +pa[2]);
+    var db = new Date(+pb[0], +pb[1] - 1, +pb[2]);
+    return Math.round((db - da) / 86400000);
+  }
+
+  function khatmaState() {
+    if (state.khatma === null) state.khatma = store.get('khatma', null) || false;
+    return state.khatma || null;
+  }
+
+  function khatmaSave(k) {
+    state.khatma = k || false;
+    store.set('khatma', k || null);
+  }
+
+  function khatmaPerDay(k) { return PAGES_TOTAL / k.days; }
+
+  function khatmaDayNo(k) { return daysBetween(k.start, todayISO()) + 1; }
+
+  function renderKhatma() {
+    state.view = 'khatma';
+    setTab('settings');
+    setTopbar({
+      title: 'الختمة',
+      sub: 'ورد يومي محفوظ على جهازك',
+      lead: true,
+      actions: [{ label: 'رجوع', icon: ICON.back, onClick: function () { history.back(); } }]
+    });
+    var k = khatmaState();
+    var html = '';
+    if (!k) {
+      html += '<div class="card"><div class="card-head">اختر مدة الختمة</div>' +
+        '<p class="hint">يقسّم التطبيق المصحف كله (٦٠٤ صفحات) على المدة التي تختارها، ويعطيك كل يوم صفحة البداية التي تقف عندها. ' +
+        'لا حساب ولا مزامنة: الورد محفوظ على جهازك وحده.</p>' +
+        [30, 60, 90, 180].map(function (d) {
+          return '<button class="radio-row" type="button" data-act="kh-start" data-days="' + d + '">' +
+            '<span class="tick">' + ICON.bookmark + '</span>' +
+            '<span>ختمة في ' + ar(d) + ' يومًا · ' + ar(Math.ceil(PAGES_TOTAL / d)) + ' صفحة كل يوم</span></button>';
+        }).join('') + '</div>';
+    } else {
+      var per = khatmaPerDay(k);
+      var dayNo = Math.max(1, khatmaDayNo(k));
+      var from = Math.max(1, Math.min(PAGES_TOTAL, k.page));
+      // where the plan says he should be by the end of today
+      var onPlan = Math.min(PAGES_TOTAL, Math.floor(dayNo * per));
+      var behindBy = onPlan - from + 1;
+      var to = from > onPlan ? Math.min(PAGES_TOTAL, Math.floor(from + per - 1)) : onPlan;
+      var pct = Math.round(((from - 1) / PAGES_TOTAL) * 100);
+      var finished = k.page > PAGES_TOTAL;
+      var today = todayISO();
+      var already = k.lastDone === today;
+      var catchingUp = !finished && behindBy > Math.ceil(per) + 1;
+      var done = finished;
+      html += '<div class="card"><div class="card-head">ورد اليوم</div>' +
+        '<div class="row"><span>يوم ' + ar(Math.max(1, dayNo)) + ' من ' + ar(k.days) + '</span>' +
+        '<span class="row-sub">' + pct + '٪ من المصحف</span></div>' +
+        (done
+          ? '<p class="hint">أتممت المصحف. تقبّل الله. يمكنك بدء ختمة جديدة من الأسفل.</p>'
+          : '<div class="row"><span>الصفحات</span><span class="row-sub">' + ar(from) + ' – ' + ar(to) +
+              (catchingUp ? ' · تشمل ما فات' : '') + '</span></div>' +
+            (catchingUp
+              ? '<p class="hint">فاتك ' + ar(Math.max(0, behindBy - 1)) + ' صفحة عن الجدول، فالورد اليوم أطول ليصل بك إلى موضع اليوم.</p>'
+              : '') +
+            '<button class="link-btn" type="button" data-act="kh-open">افتح ورد اليوم</button>' +
+            (already
+              ? '<p class="hint" style="margin-top:6px">سجّلت ورد اليوم. يعود الورد غدًا إن شاء الله.</p>'
+              : '<button class="link-btn" type="button" data-act="kh-done">أتممت ورد اليوم</button>')) +
+        '</div>';
+      html += '<div class="card"><div class="card-head">الختمة</div>' +
+        '<div class="row"><span>بدأت في</span><span class="row-sub">' + fmtDate(k.start) + '</span></div>' +
+        '<div class="row"><span>آخر ورد أُتمّ</span><span class="row-sub">' + (k.lastDone ? fmtDate(k.lastDone) : 'لم يُسجّل بعد') + '</span></div>' +
+        '<div class="row"><span>صفحة الوصول</span><span class="row-sub">' + ar(Math.min(PAGES_TOTAL, k.page)) + ' من ' + ar(PAGES_TOTAL) + '</span></div>' +
+        '<button class="link-btn" type="button" data-act="kh-reset">إعادة ضبط الختمة</button></div>';
+    }
+    el.view.className = '';
+    el.view.innerHTML = html;
+    window.scrollTo(0, 0);
+  }
+
   /* ---------------- Quran text search ----------------
      Matching is done on a normalised copy of the text: the marks, the tatweel
      and the different alif forms are dropped so «الرحمن» is found by typing
@@ -1732,6 +1836,7 @@
     if (parts[0] === 'settings') { renderSettings(); return; }
     if (parts[0] === 'index') { renderIndex(); return; }
     if (parts[0] === 'search') { renderSearch(); return; }
+    if (parts[0] === 'khatma') { renderKhatma(); return; }
     if (parts[0] === 'adhkar') { renderAdhkar(); return; }
     if (parts[0] === 'qisas') {
       if (parts[1]) { renderQisasStory(parts[1]); return; }
@@ -1840,6 +1945,29 @@
       }
     } else if (act === 'pick-edition') {
       openEditionSheet();
+    } else if (act === 'kh-start') {
+      khatmaSave({ days: +t.dataset.days, start: todayISO(), page: 1, lastDone: null });
+      renderKhatma();
+    } else if (act === 'kh-open') {
+      var kk = khatmaState();
+      if (kk) go('#/page/' + Math.max(1, Math.min(PAGES_TOTAL, kk.page)));
+    } else if (act === 'kh-done') {
+      var k2 = khatmaState();
+      // one portion a day: a second tap the same day must not eat tomorrow's
+      if (k2 && k2.lastDone !== todayISO()) {
+        var per2 = khatmaPerDay(k2);
+        var from2 = Math.max(1, Math.min(PAGES_TOTAL, k2.page));
+        var day2 = Math.max(1, khatmaDayNo(k2));
+        var onPlan2 = Math.min(PAGES_TOTAL, Math.floor(day2 * per2));
+        var to2 = from2 > onPlan2 ? Math.min(PAGES_TOTAL, Math.floor(from2 + per2 - 1)) : onPlan2;
+        k2.page = Math.min(PAGES_TOTAL + 1, to2 + 1);
+        k2.lastDone = todayISO();
+        khatmaSave(k2);
+        renderKhatma();
+      }
+    } else if (act === 'kh-reset') {
+      khatmaSave(null);
+      renderKhatma();
     } else if (act === 'font') {
       state.fontSize = +t.dataset.i;
       store.set('fontSize', state.fontSize);
@@ -2468,6 +2596,15 @@
     var loc = currentLocation();
 
     var html = '';
+
+    var kh = khatmaState();
+    html += '<div class="card"><div class="card-head">الختمة</div>' +
+      (kh
+        ? '<div class="row"><span>يوم ' + ar(Math.max(1, khatmaDayNo(kh))) + ' من ' + ar(kh.days) + '</span>' +
+          '<span class="row-sub">صفحة ' + ar(Math.min(PAGES_TOTAL, kh.page)) + ' من ' + ar(PAGES_TOTAL) + '</span></div>'
+        : '<p class="hint">ورد يومي يقسّم المصحف على مدة تختارها، ويُحفظ على جهازك وحده.</p>') +
+      '<button class="link-btn" type="button" data-act="go" data-to="#/khatma">' +
+      (kh ? 'فتح الختمة' : 'ابدأ ختمة') + '</button></div>';
 
     html += '<div class="card"><div class="card-head">الموقع</div>' +
       '<div class="row"><span>' + esc(loc.label) + '</span>' +
