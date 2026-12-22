@@ -1574,6 +1574,7 @@ html[data-theme="dark"] .ayah.hl-ayah { background: rgba(201, 169, 97, .14); }
   background: var(--card); text-align: right; cursor: pointer;
 }
 .lib-tile.wide { grid-column: 1 / -1; }
+a.lib-tile { text-decoration: none; color: inherit; }
 .lib-tile .lt-t { font-size: 15px; font-weight: 600; color: var(--ink); }
 .lib-tile .lt-s { font-size: 11.5px; color: var(--ink-faint); line-height: 1.6; }
 
