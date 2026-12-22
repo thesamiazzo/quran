@@ -268,7 +268,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v36.2';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v36.3';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -2086,7 +2086,9 @@
   var KAABA = { lat: 21.4225, lng: 39.8262 };
 
   var METHODS = [
-    { id: 'diyanet', name: 'ديانة تركيا (Diyanet)', fajr: 18, isha: 17, note: 'حساب فلكي؛ تقويم ديانة المطبوع يضيف احتياطات بضع دقائق، فقد تختلف الدقائق قليلاً عن المسجد.' },
+    { id: 'diyanet', name: 'ديانة تركيا (Diyanet)', fajr: 18, isha: 17,
+      tamkin: { fajr: 0, sunrise: -7, dhuhr: 3, asr: 4, maghrib: 7, isha: 0 },
+      note: 'مطابق لتقويم ديانة المنشور، باحتياطاته في الشروق والظهر والعصر والمغرب؛ وقد تختلف دقيقة أو دقيقتين عن مسجدك.' },
     { id: 'mwl', name: 'رابطة العالم الإسلامي', fajr: 18, isha: 17 },
     { id: 'egypt', name: 'الهيئة المصرية العامة للمساحة', fajr: 19.5, isha: 17.5 },
     { id: 'makkah', name: 'أم القرى — مكة المكرمة', fajr: 18.5, isha: 90 },
@@ -2214,6 +2216,14 @@
     Object.keys(out).forEach(function (k) {
       if (out[k] !== null) out[k] = Math.round(fixHour(out[k]) * 60);
     });
+    // a published calendar carries its own precaution minutes (temkin); apply
+    // them here so the app shows the calendar's time, not the raw astronomy
+    var tk = method.tamkin;
+    if (tk) {
+      Object.keys(out).forEach(function (k) {
+        if (out[k] !== null && tk[k]) out[k] = Math.round(fixHour((out[k] + tk[k]) / 60) * 60);
+      });
+    }
     return out;
   }
 
