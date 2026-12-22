@@ -268,7 +268,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v37.4';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v37.5';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -346,22 +346,40 @@
     }).catch(function () {});
   }
 
+  function textCacheGet(key) {
+    return textCacheOpen().then(function (c) {
+      if (!c) return null;
+      return c.match(new Request('./__text/' + encodeURIComponent(key))).then(function (res) {
+        if (!res) return null;
+        return res.json().then(function (o) {
+          if (!o || !o.t || (Date.now() - o.t) >= CACHE_TTL_MS) return null;
+          return o.v;
+        });
+      });
+    }).catch(function () { return null; });
+  }
+
+  // Order: memory, then Cache Storage, then the old localStorage path (so text
+  // stored by an earlier build is still served), then the network.
   function cachedJSON(url, key) {
     if (netCache[key]) return Promise.resolve(netCache[key]);
-    var ls = store.get('c_' + key, null);
-    if (ls && ls.t && (Date.now() - ls.t) < CACHE_TTL_MS) {
-      netCache[key] = ls.v;
-      textCachePut(key, ls.v);
-      return Promise.resolve(ls.v);
-    }
-    return fetch(url).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    }).then(function (d) {
-      netCache[key] = d;
-      store.set('c_' + key, { v: d, t: Date.now() });
-      textCachePut(key, d);
-      return d;
+    return textCacheGet(key).then(function (hit) {
+      if (hit) { netCache[key] = hit; return hit; }
+      var ls = store.get('c_' + key, null);
+      if (ls && ls.t && (Date.now() - ls.t) < CACHE_TTL_MS) {
+        netCache[key] = ls.v;
+        textCachePut(key, ls.v);
+        return ls.v;
+      }
+      return fetch(url).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function (d) {
+        netCache[key] = d;
+        store.set('c_' + key, { v: d, t: Date.now() });
+        textCachePut(key, d);
+        return d;
+      });
     });
   }
 
