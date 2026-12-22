@@ -268,7 +268,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v37.0';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v37.1';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -3177,7 +3177,13 @@
         libTile('#/answers', 'أسئلة وأجوبة', 'بلا مواربة') +
         libTile('#/sira', 'السيرة النبوية', 'من المولد إلى الوفاة') +
         libTile('#/hisn', 'حصن المسلم', 'أذكار الكتاب والسنة، مع التخريج والدرجة', true) +
-      '</div>';
+        '<a class="lib-tile wide" href="https://www.youtube.com/channel/UCijSEIUA72pyzSNOf_lx5ng"' +
+          ' target="_blank" rel="noopener noreferrer">' +
+          '<span class="lt-t">خواطر الشعراوي</span>' +
+          '<span class="lt-s">الحلقات من القناة الرسمية على يوتيوب</span></a>' +
+      '</div>' +
+      '<p class="adh-note">الحلقات تُشاهد من القناة الرسمية لفضيلة الشيخ محمد متولي الشعراوي على يوتيوب. ' +
+      'التسجيلات ملكٌ لورثة الشيخ ولجهة الإنتاج، وليست ملكًا لنا، فلا ننسخها ولا نستضيفها.</p>';
     html += '<div class="idx-band">' +
       '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
       '<span class="m-rnd">' + ar(list.length) + (list.length >= 3 && list.length <= 10 ? ' أذكار' : ' ذكر') + '</span>' +
