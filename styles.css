@@ -1755,3 +1755,16 @@ html[data-theme="dark"] .ayah.hl-ayah { background: rgba(201, 169, 97, .14); }
   color: var(--accent);
   vertical-align: middle;
 }
+
+/* states a fact, not a warning: the text is Hafs, the recitation is a riwayah */
+.riwayah-note {
+  margin: 4px 2px 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--gold-line);
+  border-radius: 12px;
+  background: rgba(166, 124, 46, 0.06);
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  line-height: 1.8;
+}
+.riwayah-note b { color: var(--ink); font-weight: 600; }

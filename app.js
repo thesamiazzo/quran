@@ -268,7 +268,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v35.3';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v35.4';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -654,6 +654,12 @@
     });
     html += '</div><p class="hint" id="repeat-hint">التكرار: أعِد السورة نفسها، أو شغّل المصحف كله بالترتيب، أو استمع عشوائيًا.</p>' +
       '<div class="section-label">القارئ</div>' +
+      (reciterMeta(state.reciter).g === 'o'
+        ? '<div class="riwayah-note">' +
+            '<b>النص على الشاشة برواية حفص، والتلاوة ' + esc(reciterMeta(state.reciter).riwayah) + '.</b> ' +
+            'الروايات تختلف في بعض الأصول، فقد لا تنطبق الكلمات المعروضة على كل ما تسمعه.' +
+          '</div>'
+        : '') +
       '<p class="hint" id="rc-hl">' +
         (reciterMeta(state.reciter).slug
           ? 'هذا القارئ له توقيتات كلمات: أثناء التلاوة تُضاء الكلمة المقروءة.'
@@ -877,11 +883,14 @@
     }
     el.player.classList.add('on');
     el.plTitle.textContent = 'سورة ' + surah(p.s).name + ' · الآية ' + ar(p.a);
+    var rm = reciterMeta(state.reciter);
     el.plSub.textContent = state.audioFailed
       ? (navigator.onLine === false
         ? 'التلاوة تحتاج اتصالًا — القراءة تعمل'
         : 'تعذّر تحميل التلاوة — تحقّق من الاتصال')
-      : ar(p.a) + ' من ' + ar(surah(p.s).verses.length);
+      : (rm && rm.g === 'o'
+        ? esc(rm.name) + ' · التلاوة ' + rm.riwayah + ' والنص حفص'
+        : ar(p.a) + ' من ' + ar(surah(p.s).verses.length));
     el.plReciter.textContent = reciterName(state.reciter);
     setPlayingIcon(!el.audio.paused);
     document.title = 'سورة ' + surah(p.s).name + ' · ' + ar(p.a);
