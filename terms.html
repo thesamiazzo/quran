@@ -17,6 +17,11 @@
   hr { border:0; border-top:1px solid var(--line); margin:34px 0; }
   .en { direction:ltr; text-align:left; }
   a { color:#14533f; }
+  /* force the marker to lead the line on the right, even if something upstream
+     sets direction:ltr on the document (in-app browsers do) */
+  ul, ol { direction: rtl; text-align: right; padding-inline-start: 1.4em; padding-inline-end: 0; margin: 0 0 10px; }
+  li { text-align: right; }
+  .en ul, .en ol, .en li { direction: ltr; text-align: left; }
 </style>
 </head>
 <body>
