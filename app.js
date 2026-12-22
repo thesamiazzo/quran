@@ -1,3 +1,4 @@
+
 /* ============================================================
    المصحف — app
    Quran text: Tanzil Project (tanzil.net), Uthmani script.
@@ -267,7 +268,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v36.0';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v36.1';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -1565,6 +1566,14 @@
     return w.replace(/[\u0627\u0648\u064A\u0621]/g, '');
   }
 
+  /* The key two queries share when they would return the same results, so a
+     change that only adds marks or swaps an alif form does not redraw the list. */
+  function searchKey(q) {
+    var n = normSearch(q);
+    if (!n) return '';
+    return n.split(' ').map(weakKey).join(' ');
+  }
+
   function formHit(a, b) {
     if (a === b) return true;
     if (a.length >= 3 && b.slice(0, a.length) === a) return true;
@@ -1665,10 +1674,14 @@
       '<input id="sq" type="search" inputmode="search" placeholder="ابحث في نص القرآن" value="' +
       esc(state.searchQuery || '') + '" autocomplete="off"></div>' +
       '<div id="sq-out">' + searchOut(state.searchQuery || '') + '</div>';
-    var q = $('#sq'), timer = null;
+    var q = $('#sq'), timer = null, shown = searchKey(state.searchQuery || '');
     q.addEventListener('input', function () {
       clearTimeout(timer);
       timer = setTimeout(function () {
+        var next = searchKey(q.value);
+        // nothing to redraw when the marks or the alif forms are the only change
+        if (next === shown) { state.searchQuery = q.value.trim(); return; }
+        shown = next;
         state.searchQuery = q.value.trim();
         $('#sq-out').innerHTML = searchOut(state.searchQuery);
       }, 120);
