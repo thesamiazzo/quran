@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المصادر والتحقق — المصحف</title>
+<style>
+  :root { --paper:#f8f5ed; --ink:#1b2a22; --soft:#5d6b61; --gold:#a3812f; --line:#e5deca; }
+  body { margin:0; background:var(--paper); color:var(--ink);
+         font-family:"Segoe UI","Noto Naskh Arabic",system-ui,sans-serif; line-height:1.9; }
+  main { max-width:720px; margin:0 auto; padding:28px 20px 60px; }
+  h1 { font-size:24px; margin:0 0 6px; }
+  h2 { font-size:17px; margin:26px 0 8px; color:var(--gold); }
+  p, li { font-size:15px; color:var(--ink); }
+  .sub { color:var(--soft); font-size:13px; margin-bottom:18px; }
+  .box { border:1px solid var(--line); border-radius:14px; padding:14px 16px; background:#fffdf7; }
+  hr { border:0; border-top:1px solid var(--line); margin:34px 0; }
+  .en { direction:ltr; text-align:left; }
+  a { color:#14533f; }
+  ul, ol { direction: rtl; text-align: right; padding-inline-start: 1.4em; padding-inline-end: 0; margin: 0 0 10px; }
+  li { text-align: right; }
+  .en ul, .en ol, .en li { direction: ltr; text-align: left; }
+  table { width:100%; border-collapse:collapse; margin:8px 0 4px; }
+  th, td { text-align:right; font-size:14.5px; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--soft); font-weight:600; font-size:13px; }
+  .num { font-variant-numeric:tabular-nums; }
+  code, .hash { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; direction:ltr; unicode-bidi:embed;
+                display:inline-block; font-size:12.5px; word-break:break-all; background:#fffdf7;
+                border:1px solid var(--line); border-radius:6px; padding:3px 6px; }
+  .verify { margin-top:10px; }
+  .verify button { font:inherit; font-size:14px; padding:8px 14px; border-radius:10px; cursor:pointer;
+                   background:#14533f; color:#f8f5ed; border:1px solid #14533f; }
+  #vfyout { display:block; margin-top:8px; font-size:13.5px; color:var(--soft); }
+  .ok { color:#14533f; }
+  .bad { color:#8a2b1e; }
+</style>
+</head>
+<body>
+<main>
+
+  <h1>المصادر والتحقق — تطبيق «المصحف»</h1>
+  <div class="sub">آخر تحديث: ٢٢ ديسمبر ٢٠٢٦</div>
+
+  <div class="box">
+    <b>الخلاصة:</b> كل ما في التطبيق مأخوذ من مصدر مسمّى، ومذكور تحت كل حديث وكل نقل.
+    نص القرآن من مشروع تنزيل بالرسم العثماني، وقُوبل آية بآية مع نسخة مستقلة في ٢٢ ديسمبر ٢٠٢٦:
+    تطابقت ٦٢٣١ آية من ٦٢٣٦ بعد إسقاط علامات الضبط، والفروق الخمسة الباقية في رسم الكلمة لا في لفظها،
+    وهي مذكورة أدناه كلها. ويمكنك أن تتحقق من النص بنفسك من هذه الصفحة دون أن تثق بنا.
+  </div>
+
+  <h2>نص القرآن</h2>
+  <table>
+    <tr><th>المصدر</th><td>مشروع تنزيل (Tanzil Project)، النص العثماني، <a href="https://tanzil.net/" target="_blank" rel="noopener">tanzil.net</a></td></tr>
+    <tr><th>الرواية</th><td>حفص عن عاصم</td></tr>
+    <tr><th>عدد السور</th><td class="num">١١٤</td></tr>
+    <tr><th>عدد الآيات</th><td class="num">٦٢٣٦</td></tr>
+    <tr><th>عدد الكلمات</th><td class="num">٧٧٤٣٣ (بفصل المسافات كما وردت في الملف)</td></tr>
+    <tr><th>ملف النص</th><td><span dir="ltr">data/quran.json</span> — يُحمَّل من داخل التطبيق ويعمل دون إنترنت</td></tr>
+    <tr><th>بصمة الملف (SHA-256)</th><td><span class="hash">51e4fa39070cf053d3e87dd63f52a0cd8c3c223a89379410bb37d62402eefbf3</span></td></tr>
+  </table>
+
+  <div class="verify">
+    <button type="button" id="vfy">تحقّق من النص على جهازك الآن</button>
+    <span id="vfyout">يحسب بصمة الملف المحمَّل عندك ويقارنها بالبصمة أعلاه. لا يُرسل شيئًا إلى أي جهة.</span>
+  </div>
+
+  <p style="margin-top:12px">شروط مشروع تنزيل: يُستخدم النص في أي موقع أو تطبيق بشرط ذكر المصدر والربط بموقع
+  <a href="https://tanzil.net/" target="_blank" rel="noopener">tanzil.net</a>، وألّا يُغيَّر النص، وأن تبقى ملاحظة
+  حقوق النشر معه. وشروط صفحة الترجمات في المشروع: الاستخدام غير التجاري، وما عدا ذلك يحتاج إذنًا من المترجم أو
+  الناشر (<a href="https://tanzil.net/trans/" target="_blank" rel="noopener">tanzil.net/trans</a>).</p>
+
+  <h2>الترجمة والتفسير</h2>
+  <ul>
+    <li>التفسير: واجهة Quran.com (<span dir="ltr">api.quran.com</span>)، وشروط المطوّرين منشورة في
+      <a href="https://api-docs.quran.foundation/legal/developer-terms/" target="_blank" rel="noopener">api-docs.quran.foundation</a>.</li>
+    <li>الترجمة وقائمة اللغات: AlQuran Cloud (<span dir="ltr">api.alquran.cloud</span>)، ونصوص الترجمات من مشروع تنزيل.</li>
+    <li>لا نحفظ نص تفسير أو ترجمة أكثر من سبعة أيام: بعدها يُطلب من المصدر من جديد. هذا ما تشترطه شروط
+      Quran.com على التخزين، وقد صار مطبَّقًا في التطبيق.</li>
+    <li>نعرض الترجمة والتفسير كما وردا من المصدر، ولا نصحّحهما ولا نعيد صياغتهما.</li>
+  </ul>
+
+  <h2>التلاوات وتوقيتات الكلمات</h2>
+  <ul>
+    <li>التلاوات: تسجيلات <a href="https://www.mp3quran.net" target="_blank" rel="noopener">mp3quran.net</a>،
+      تُبثّ من خوادمها ولا تُحفظ داخل التطبيق.</li>
+    <li>توقيتات الكلمات: مشروع <span dir="ltr">quran-word-align</span> من Voltaro Studio، رخصة CC-BY 4.0،
+      على تسجيلات mp3quran.net. التوقيتات مساعدة للقراءة المتزامنة، وقد يخطئ موضع الكلمة فيها.</li>
+    <li>ملفا الأذان: من ويكيميديا كومنز برخصة CC BY 3.0 وCC BY-SA 4.0، والإسناد مذكور في «عن التطبيق».</li>
+  </ul>
+
+  <h2>المكتبة: السيرة والأذكار والقصص</h2>
+  <ul>
+    <li>السيرة: من «السيرة النبوية» لابن هشام، طبعة مصطفى البابي الحلبي، تحقيق مصطفى السقا وإبراهيم الأبياري
+      وعبد الحفيظ الشلبي، ١٣٧٥هـ / ١٩٥٥م. الاقتباسات قصيرة ومنسوبة إلى صفحتها، ولم نُبدّل حرفًا.</li>
+    <li>الأذكار: «حصن المسلم من أذكار الكتاب والسنة» لسعيد بن علي بن وهف القحطاني، والتخريج كما ذكره:
+      الكتاب والباب والرقم وحكم المحدّث.</li>
+    <li>القصص والمدخل والأجوبة: تحت كل نقل موضعه من السورة أو من الكتاب المذكور، مع رقم الحديث وحكمه.</li>
+  </ul>
+
+  <h2>كيف تحققنا من النص</h2>
+  <p>في ٢٢ ديسمبر ٢٠٢٦ نُزّلت نسخة مستقلة من النص العثماني من AlQuran Cloud (إصدار
+  <span dir="ltr">quran-uthmani</span>)، وقُوبلت آية بآية مع ملف التطبيق: أُسقطت علامات الضبط والزخارف،
+  ووُحّدت صور الألف والياء والتاء المربوطة، ثم قُورن النصان. النتيجة:</p>
+  <ul>
+    <li>٦٢٣١ آية من ٦٢٣٦ متطابقة تمامًا بعد هذا الإسقاط.</li>
+    <li>خمس آيات تختلف في رسم الكلمة لا في لفظها، وهي:</li>
+  </ul>
+  <table>
+    <tr><th>الآية</th><th>في التطبيق</th><th>في النسخة المقابلة</th><th>نوع الفرق</th></tr>
+    <tr><td class="num">٢:١٨١</td><td>بَعْدَ مَا</td><td>بَعْدَمَا</td><td>فصل الكلمتين</td></tr>
+    <tr><td class="num">٨:٦</td><td>بَعْدَ مَا</td><td>بَعْدَمَا</td><td>فصل الكلمتين</td></tr>
+    <tr><td class="num">١٣:٣٧</td><td>بَعْدَ مَا</td><td>بَعْدَمَا</td><td>فصل الكلمتين</td></tr>
+    <tr><td class="num">١٢:٣٩</td><td>يصحبي</td><td>يصيحبي</td><td>حرف زائد في الرسم</td></tr>
+    <tr><td class="num">١٢:٤١</td><td>يصحبي</td><td>يصيحبي</td><td>حرف زائد في الرسم</td></tr>
+  </table>
+  <p>ولم يظهر في المقابلة اختلاف في كلمة أو في ترتيب آية. وهذا فحص لمرة واحدة، لا فحص آلي متكرر:
+  التطبيق لا يقارن النص بنسخة خارجية عند كل تشغيل، وإنما يفحصه زر التحقق أعلاه بمقارنة بصمة الملف.</p>
+
+  <h2>الأحاديث والأسانيد</h2>
+  <p>كل حديث في التطبيق تحته موضعه: الكتاب والباب والرقم، وحكم المحدّث حيث ورد. وقد قوبل عدد من هذه
+  المواضع على <a href="https://sunnah.com" target="_blank" rel="noopener">sunnah.com</a>، وظهر في المقابلة
+  خطأ واحد: اسم باب حديث مسلم ٢٧٢٣ كان مكتوبًا بغير لفظه، فصُحّح في نسخة التطبيق الحالية. ونقولها صريحة:
+  لم نُقابل كل حديث في التطبيق بعد، والمقابلة جارية.</p>
+
+  <h2>ما لم نتحقق منه</h2>
+  <ul>
+    <li>استمرار الصوت عند قفل الشاشة: لم يُتحقق منه في بيئة الاختبار، ولا ندّعي أنه يعمل.</li>
+    <li>توقيتات الكلمات من مصدر خارجي، وقد يخطئ موضع الكلمة في بعض الآيات.</li>
+    <li>الترجمة والتفسير كما وردا من مصدرهما، ولا نضمن خلوّهما من خطأ؛ ونقل الخطأ إلينا لا يعني إقراره.</li>
+    <li>الأذونات والصلاحيات على أجهزة مختلفة تختلف؛ ما وصفناه جُرّب على متصفح واحد.</li>
+  </ul>
+
+  <h2>الإبلاغ عن خطأ</h2>
+  <p>إن وجدت خطأً في نص أو إسناد أو ترجمة، فاكتبه في
+  <a href="https://github.com/thesamiazzo/quran/issues" target="_blank" rel="noopener">صفحة المشكلات في المستودع</a>،
+  واذكر السورة والآية أو موضع الحديث. الخطأ في النص أو في الإسناد أولى ما نُصلحه.</p>
+
+  <hr>
+
+  <div class="en">
+    <h1>Sources and verification — “Al-Mushaf”</h1>
+    <p class="sub">Last updated: 22 December 2026</p>
+    <p><b>In short:</b> every item in this app names its source, and every hadith and quotation carries
+    its reference beneath it. The Quran text is the Uthmani text of the Tanzil Project, compared ayah by
+    ayah against an independent copy on 22 December 2026: 6231 of 6236 ayat are identical once vowel marks
+    and ornaments are set aside, and the five remaining differences are in how a word is written, not in
+    which words they are. All five are listed above.</p>
+    <p>The text file is <span dir="ltr">data/quran.json</span> (114 surahs, 6236 ayat, 77433
+    space-separated words). Its SHA-256 is shown above, and the button on this page recomputes it on your
+    own device and compares the two, so you do not have to take our word for it.</p>
+    <p>Translations and tafsir come from AlQuran Cloud and the Quran.com API; translations originate in the
+    Tanzil translations, whose terms allow non-commercial use only. Cached translation and tafsir text is
+    held no longer than seven days, as the Quran.com developer terms require. Recitations stream from
+    mp3quran.net and are not stored in the app. Word timings come from Voltaro Studio’s quran-word-align
+    dataset (CC BY 4.0).</p>
+    <p>The app does not compare its text against an outside copy on every launch: the comparison described
+    here was done once, on the date above, and the button is the check you can repeat yourself.</p>
+    <p>To report an error in the text, a reference or a translation, open an issue at
+    <a href="https://github.com/thesamiazzo/quran/issues" target="_blank" rel="noopener">github.com/thesamiazzo/quran/issues</a>.</p>
+  </div>
+
+  <script>
+  (function () {
+    var EXPECTED = '51e4fa39070cf053d3e87dd63f52a0cd8c3c223a89379410bb37d62402eefbf3';
+    var btn = document.getElementById('vfy');
+    var out = document.getElementById('vfyout');
+    btn.addEventListener('click', function () {
+      out.className = '';
+      out.textContent = 'جارٍ الحساب…';
+      btn.disabled = true;
+      fetch('data/quran.json', { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.arrayBuffer();
+      }).then(function (buf) {
+        return crypto.subtle.digest('SHA-256', buf);
+      }).then(function (h) {
+        var hex = Array.prototype.map.call(new Uint8Array(h), function (b) {
+          return ('0' + b.toString(16)).slice(-2);
+        }).join('');
+        if (hex === EXPECTED) {
+          out.className = 'ok';
+          out.textContent = 'مطابقة: بصمة الملف على جهازك هي نفسها المنشورة أعلاه.';
+        } else {
+          out.className = 'bad';
+          out.textContent = 'غير مطابقة. البصمة على جهازك: ' + hex;
+        }
+      }).catch(function (e) {
+        out.className = 'bad';
+        out.textContent = 'تعذّر الحساب على هذا المتصفح: ' + e.message;
+      }).then(function () { btn.disabled = false; });
+    });
+  })();
+  </script>
+
+</main>
+</body>
+</html>

@@ -268,7 +268,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v35.6';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v35.7';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -762,7 +762,8 @@
         'ونص القرآن كامل محفوظ داخل التطبيق ويعمل دون إنترنت، وكذلك كل تفسير أو ترجمة فتحتها من قبل، ' +
         'وملف الأذان مضمَّن في التطبيق.</p>' +
         '<p><a class="policy-link" href="privacy.html" target="_blank" rel="noopener">سياسة الخصوصية كاملة</a>' +
-        ' · <a class="policy-link" href="terms.html" target="_blank" rel="noopener">شروط الاستخدام</a></p>' +
+        ' · <a class="policy-link" href="terms.html" target="_blank" rel="noopener">شروط الاستخدام</a>' +
+        ' · <a class="policy-link" href="sources.html" target="_blank" rel="noopener">المصادر والتحقق</a></p>' +
       '</div>' +
 
       '<div class="about-card">' +
@@ -822,7 +823,6 @@
           '<li>الترجمة: AlQuran Cloud، ونص الترجمات من مشروع تنزيل ' +
             '<a href="https://tanzil.net/trans/" target="_blank" rel="noopener">tanzil.net/trans</a>، ' +
             'وهو مصدرها الأصلي وشروط استخدامه تخصّ الاستخدام غير التجاري</li>' +
-          '<li>الترجمات: AlQuran Cloud (alquran.cloud)</li>' +
           '<li>الخطوط: Scheherazade New و IBM Plex Sans Arabic (رخصة SIL Open Font)</li>' +
         '</ul>' +
         '<p style="margin-top:10px;font-size:12.5px">' +
