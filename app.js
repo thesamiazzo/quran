@@ -268,7 +268,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v37.1';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v37.2';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -3177,7 +3177,8 @@
         libTile('#/answers', 'أسئلة وأجوبة', 'بلا مواربة') +
         libTile('#/sira', 'السيرة النبوية', 'من المولد إلى الوفاة') +
         libTile('#/hisn', 'حصن المسلم', 'أذكار الكتاب والسنة، مع التخريج والدرجة', true) +
-        '<a class="lib-tile wide" href="https://www.youtube.com/channel/UCijSEIUA72pyzSNOf_lx5ng"' +
+        '<a class="lib-tile wide" style="text-decoration:none;color:inherit"' +
+          ' href="https://www.youtube.com/channel/UCijSEIUA72pyzSNOf_lx5ng"' +
           ' target="_blank" rel="noopener noreferrer">' +
           '<span class="lt-t">خواطر الشعراوي</span>' +
           '<span class="lt-s">الحلقات من القناة الرسمية على يوتيوب</span></a>' +
