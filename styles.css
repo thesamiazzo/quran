@@ -1743,3 +1743,15 @@ html[data-theme="dark"] .ayah.hl-ayah { background: rgba(201, 169, 97, .14); }
   color: #fffdf7;
   font-weight: 600;
 }
+
+/* word-timings badge on the reciter rows */
+.rc-badge {
+  display: inline-block;
+  margin-inline-start: 6px;
+  padding: 1px 6px;
+  border: 1px solid var(--gold-line);
+  border-radius: 8px;
+  font-size: 10.5px;
+  color: var(--accent);
+  vertical-align: middle;
+}

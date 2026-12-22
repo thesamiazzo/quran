@@ -268,7 +268,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v35.0';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v35.1';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -648,6 +648,11 @@
     });
     html += '</div><p class="hint" id="repeat-hint">التكرار: أعِد السورة نفسها، أو شغّل المصحف كله بالترتيب، أو استمع عشوائيًا.</p>' +
       '<div class="section-label">القارئ</div>' +
+      '<p class="hint" id="rc-hl">' +
+        (reciterMeta(state.reciter).slug
+          ? 'هذا القارئ له توقيتات كلمات: أثناء التلاوة تُضاء الكلمة المقروءة.'
+          : 'لا تتوفر توقيتات كلمات لهذا القارئ، فلا يمكن إضاءة الكلمة ولا الآية أثناء تلاوته.') +
+      '</p>' +
       '<div class="rc-search"><input id="rc-search" type="search" autocomplete="off" ' +
         'placeholder="ابحث باسم القارئ" aria-label="ابحث باسم القارئ"></div>' +
       '<div id="rc-groups">';
@@ -660,7 +665,8 @@
         html += '<li><button class="reciter-row" type="button" role="radio" aria-checked="' +
           (r.id === state.reciter) + '" data-act="reciter" data-id="' + r.id + '" data-name="' + esc(normAr(r.name)) + '">' +
           '<span class="tick">' + ICON.tick + '</span><span class="rc-txt">' +
-          '<span class="rc-name">' + esc(r.name) + '</span>' +
+          '<span class="rc-name">' + esc(r.name) +
+            (r.slug ? '<span class="rc-badge">تلوين الكلمات</span>' : '') + '</span>' +
           (grp[0] === 'o' ? '<span class="rc-sub">النص المعروض برواية حفص · التلاوة: ' + esc(r.riwayah) + '</span>' : '') +
           '</span></button></li>';
       });
@@ -990,18 +996,16 @@
     var words = t[cur];
     var text = surah(p.s).verses[cur - 1] || '';
     var count = text.split(/\s+/).filter(Boolean).length;
-    var safe = words.length === count;
-    if (safe) {
-      for (var j = 0; j < words.length; j++) {
-        if (words[j][3] < HL_MIN_CONF) { safe = false; break; }
-      }
-    }
+    // Word indices only line up with the text when the counts agree.
     var wi = null;
-    if (safe) {
+    if (words.length === count) {
+      // Light the last word the aligner heard clearly and that has already begun.
+      // Between words, and on a word it did not hear clearly, the previous word
+      // stays lit instead of the highlight dropping or jumping to a guess.
       for (var k = 0; k < words.length; k++) {
-        if (words[k][1] <= ms && ms < words[k][2]) { wi = k; break; }
+        if (words[k][1] > ms) break;
+        if (words[k][3] >= HL_MIN_CONF) wi = k;
       }
-      if (wi === null) safe = false;
     }
     if (p.a !== cur) { p.a = cur; store.set('last', { s: p.s, a: cur }); markPlaying(cur); updatePlayer(); }
     if (state.mode === 'mushaf' && state.view === 'read' && !el.audio.paused) {
@@ -1013,11 +1017,11 @@
         if (location.hash !== '#/page/' + want) { try { history.replaceState(null, '', '#/page/' + want); } catch (e) {} }
         lastPaint = { a: -1, w: -2 };
         renderRead();
-        paintAyah(cur, safe ? wi : null);   // light the ayah on the page we just turned to
+        paintAyah(cur, wi);   // light the ayah on the page we just turned to
         return;
       }
     }
-    paintAyah(cur, safe ? wi : null);
+    paintAyah(cur, wi);
   }
 
   function playAyah(s, a) {
