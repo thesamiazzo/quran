@@ -268,7 +268,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v36.7';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v36.8';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -1499,11 +1499,25 @@
 
   var lastTarget = [1, 1];
 
-  // Editions the API lists that are not a translation of the meanings, or that it
-  // files under the wrong language, are not offered: a reader must get what the
-  // label promises. jalalayn is a tafsir, kuliev-alsaadi repeats ru.kuliev with
-  // commentary appended, and mehanovic is a Bosnian text filed under the Bashkir code.
-  var EDITION_BLOCK = ['id.jalalayn', 'ru.kuliev-alsaadi', 'ba.mehanovic'];
+  // Editions the API lists that are not offered, for two separate reasons.
+  // 1. A reader must get what the label promises. jalalayn is a tafsir, kuliev-alsaadi
+  //    repeats ru.kuliev with commentary appended, and mehanovic is a Bosnian text
+  //    filed under the Bashkir code.
+  // 2. The owner's ruling of 22 Dec 2026: this app is built on Qur'an and Sunnah from
+  //    the mainstream schools only, and nothing from the Shia school appears in it at
+  //    all. Every Shia edition the API lists is therefore withheld, in every language
+  //    it offers (Ayati is also present in Tajik), together with one translator who
+  //    rejects the hadith corpus outright and so contradicts the app's own premise.
+  //    If any of these is ever restored, it goes back in this list only, with the
+  //    translator's tradition shown beside the name.
+  var EDITION_BLOCK = [
+    'id.jalalayn', 'ru.kuliev-alsaadi', 'ba.mehanovic',
+    'fa.ansarian', 'fa.ayati', 'fa.bahrampour', 'fa.fooladvand', 'fa.gharaati',
+    'fa.ghomshei', 'fa.khorramdel', 'fa.khorramshahi', 'fa.makarem', 'fa.moezzi',
+    'fa.mojtabavi', 'fa.sadeqi', 'fa.safavi', 'tg.ayati',
+    'ur.jawadi', 'ur.najafi', 'en.qarai',
+    'tr.yuksel'
+  ];
 
   function getEditions() {
     if (state.editions) return Promise.resolve(state.editions);
