@@ -268,7 +268,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v37.2';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v37.3';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -3692,6 +3692,17 @@
     window.scrollTo(0, 0);
   }
 
+  /* Thirty ajza'. Each row: [juz number, start surah, start ayah, Madani page].
+     The verse boundaries come from Quran.com's /api/v4/juzs verse_mapping; the page
+     numbers are read from our own data/pages.json, so a juz opens the same page the
+     mushaf prints. Nothing here is typed from memory. */
+  var JUZ_STARTS = [[1,1,1,1],[2,2,142,22],[3,2,253,42],[4,3,93,62],[5,4,24,82],
+    [6,4,148,102],[7,5,82,121],[8,6,111,142],[9,7,88,162],[10,8,41,182],
+    [11,9,93,201],[12,11,6,222],[13,12,53,242],[14,15,1,262],[15,17,1,282],
+    [16,18,75,302],[17,21,1,322],[18,23,1,342],[19,25,21,362],[20,27,56,382],
+    [21,29,46,402],[22,33,31,422],[23,36,28,442],[24,39,32,462],[25,41,47,482],
+    [26,46,1,502],[27,51,31,522],[28,58,1,542],[29,67,1,562],[30,78,1,582]];
+
   function renderIndex() {
     state.view = 'index';
     setTab('surahs');
@@ -3702,9 +3713,11 @@
       return;
     }
     var pages = surahStartPages();
+    var tab = state.idxTab === 'juz' ? 'juz' : 'surahs';
     setTopbar({
-      title: 'فهرس السور',
-      sub: 'مائة وأربع عشرة سورة · اضغط سورةً لتفتح صفحتها',
+      title: tab === 'juz' ? 'فهرس الأجزاء' : 'فهرس السور',
+      sub: tab === 'juz' ? 'ثلاثون جزءاً · اضغط جزءاً لتفتح أول صفحة فيه'
+        : 'مائة وأربع عشرة سورة · اضغط سورةً لتفتح صفحتها',
       lead: true,
       actions: [
         { label: 'رجوع', icon: ICON.back, onClick: function () { history.back(); } },
@@ -3714,12 +3727,29 @@
     var html = pageDefs() + '<div class="idx">';
     html += '<div class="idx-band">' +
       '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
-      '<span class="m-rnd">١١٤ سورة</span>' +
-      '<span class="m-carte">فهرس السور</span>' +
+      '<span class="m-rnd">' + (tab === 'juz' ? '٣٠ جزءاً' : '١١٤ سورة') + '</span>' +
+      '<span class="m-carte">' + (tab === 'juz' ? 'فهرس الأجزاء' : 'فهرس السور') + '</span>' +
       '<span class="m-rnd">٦٠٤ صفحة</span>' +
       '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
       '</div>';
+    html += '<div class="seg" role="group" aria-label="فهرس" style="margin:0 0 12px">' +
+      '<button type="button" data-act="idxtab" data-v="surahs" aria-pressed="' +
+        (tab === 'surahs') + '" style="flex:1">السور</button>' +
+      '<button type="button" data-act="idxtab" data-v="juz" aria-pressed="' +
+        (tab === 'juz') + '" style="flex:1">الأجزاء</button>' +
+      '</div>';
     html += '<div class="idx-list">';
+    if (tab === 'juz') {
+      JUZ_STARTS.forEach(function (j) {
+        var ju = state.data.surahs[j[1] - 1] || { name: '' };
+        html += '<button class="idx-row" type="button" data-act="go" data-to="#/page/' + j[3] + '">' +
+          '<span class="idx-num"><span class="idx-ring">' + ar(j[0]) + '</span></span>' +
+          '<span class="idx-main"><span class="idx-name">الجزء ' + ar(j[0]) + '</span>' +
+          '<span class="idx-meta">من سورة ' + esc(ju.name) + ' · الآية ' + ar(j[2]) + '</span></span>' +
+          '<span class="idx-page">' + ar(j[3]) + '<small>صفحة</small></span>' +
+          '</button>';
+      });
+    } else {
     state.data.surahs.forEach(function (su) {
       var pg = pages[su.n] || '';
       html += '<button class="idx-row" type="button" data-act="go" data-to="#/page/' + pg + '">' +
@@ -3729,6 +3759,7 @@
         '<span class="idx-page">' + ar(pg) + '<small>صفحة</small></span>' +
         '</button>';
     });
+    }
     html += '</div></div>';
     el.view.className = 'reading';
     el.view.innerHTML = html;
@@ -3875,6 +3906,7 @@
 
   function handleNewAction(act, t) {
     if (act === 'go') { go(t.dataset.to); return true; }
+    if (act === 'idxtab') { state.idxTab = t.dataset.v; renderIndex(); return true; }
     if (act === 'adh-set') {
       state.adhSet = t.dataset.v;
       renderAdhkar();
