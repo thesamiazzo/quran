@@ -268,7 +268,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v37.3';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v37.4';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -325,11 +325,33 @@
   // Tanzil's terms cap how long their translation text may be kept on a device:
   // one week. After that it is fetched again instead of served from storage.
   var CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+  // Text cache in Cache Storage, built beside the localStorage path on purpose:
+  // this build only WRITES to it, so nothing that reads today can regress.
+  // localStorage tops out around 5 MB and a text bundle needs 5.4, so this is
+  // where the text has to end up. Reads switch over in a later build, after this
+  // one is proven on the live site.
+  var TEXT_CACHE = 'quran-text-v1';
+  function textCacheOpen() {
+    try {
+      return (typeof caches !== 'undefined') ? caches.open(TEXT_CACHE) : Promise.resolve(null);
+    } catch (e) { return Promise.resolve(null); }
+  }
+  function textCachePut(key, data) {
+    textCacheOpen().then(function (c) {
+      if (!c) return null;
+      var body = JSON.stringify({ v: data, t: Date.now() });
+      return c.put(new Request('./__text/' + encodeURIComponent(key)),
+        new Response(body, { headers: { 'content-type': 'application/json' } }));
+    }).catch(function () {});
+  }
+
   function cachedJSON(url, key) {
     if (netCache[key]) return Promise.resolve(netCache[key]);
     var ls = store.get('c_' + key, null);
     if (ls && ls.t && (Date.now() - ls.t) < CACHE_TTL_MS) {
       netCache[key] = ls.v;
+      textCachePut(key, ls.v);
       return Promise.resolve(ls.v);
     }
     return fetch(url).then(function (r) {
@@ -338,6 +360,7 @@
     }).then(function (d) {
       netCache[key] = d;
       store.set('c_' + key, { v: d, t: Date.now() });
+      textCachePut(key, d);
       return d;
     });
   }
