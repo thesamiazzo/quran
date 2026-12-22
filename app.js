@@ -268,7 +268,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v36.3';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v36.4';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
