@@ -268,7 +268,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v36.9';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v37.0';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -1509,7 +1509,8 @@
   //    it offers (Ayati is also present in Tajik), together with one translator who
   //    rejects the hadith corpus outright and so contradicts the app's own premise.
   //    His ruling of 22 Dec (second) also removes Ahmed Raza Khan in both languages,
-  //    ur.kanzuliman and en.ahmedraza.
+  //    ur.kanzuliman and en.ahmedraza, and Tahir ul Qadri (ur.qadri) on his answer
+  //    a few minutes later.
   //    If any of these is ever restored, it goes back in this list only, with the
   //    translator's tradition shown beside the name.
   var EDITION_BLOCK = [
@@ -1519,7 +1520,8 @@
     'fa.mojtabavi', 'fa.sadeqi', 'fa.safavi', 'tg.ayati',
     'ur.jawadi', 'ur.najafi', 'en.qarai',
     'tr.yuksel',
-    'ur.kanzuliman', 'en.ahmedraza'
+    'ur.kanzuliman', 'en.ahmedraza',
+    'ur.qadri'
   ];
 
   function getEditions() {
