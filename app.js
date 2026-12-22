@@ -268,7 +268,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v36.4';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v36.5';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -1461,6 +1461,7 @@
     back.innerHTML = '<div class="sheet sheet-tall" role="dialog" aria-modal="true">' +
       '<div class="sheet-handle"></div>' +
       '<div class="sheet-title">اختر الترجمة</div>' +
+      '<p class="hint ed-note">كل ترجمة باسم صاحبها؛ وبعضها من مدارس مختلفة، فانظر اسم المترجم قبل الاختيار.</p>' +
       '<div class="edition-scroll" id="edition-scroll"><div class="loading">جارٍ تحميل اللغات…</div></div>' +
       '</div>';
     document.body.appendChild(back);
@@ -1498,11 +1499,19 @@
 
   var lastTarget = [1, 1];
 
+  // Editions the API lists that are not a translation of the meanings, or that it
+  // files under the wrong language, are not offered: a reader must get what the
+  // label promises. jalalayn is a tafsir, kuliev-alsaadi repeats ru.kuliev with
+  // commentary appended, and mehanovic is a Bosnian text filed under the Bashkir code.
+  var EDITION_BLOCK = ['id.jalalayn', 'ru.kuliev-alsaadi', 'ba.mehanovic'];
+
   function getEditions() {
     if (state.editions) return Promise.resolve(state.editions);
     return cachedJSON('https://api.alquran.cloud/v1/edition?format=text&type=translation', 'editions')
       .then(function (d) {
-        state.editions = (d.data || []).filter(function (e) { return e.language !== 'ar'; });
+        state.editions = (d.data || []).filter(function (e) {
+          return e.language !== 'ar' && EDITION_BLOCK.indexOf(e.identifier) < 0;
+        });
         return state.editions;
       });
   }
