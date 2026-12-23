@@ -1,3 +1,4 @@
+
 /* ============================================================
    المصحف — app
    Quran text: Tanzil Project (tanzil.net), Uthmani script.
@@ -267,7 +268,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v38.1';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v38.2';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -3429,13 +3430,35 @@
     }).join('');
   }
 
+  // A card can carry two different kinds of quotation: verses and a hadith.
+  // They are never set as one run of text. Each gets its own block, its own
+  // label, and the place it comes from printed under it, so a hadith can never
+  // be read as Qur'an. `q_ref` and `h_ref` are those places; a card without
+  // them keeps the older single-block shape.
+  function libQuotes(c, srcLabel) {
+    if (!(c.q_ref || c.h_ref)) {
+      return (c.h ? '<div class="lib-h">«' + esc(c.h) + '»</div>' : '') +
+             (c.q ? '<div class="lib-q">' + esc(c.q) + '</div>' : '') +
+             (c.ref ? '<div class="lib-ref">' + esc(c.ref) + '</div>' : '');
+    }
+    var out = '';
+    if (c.q) out += '<div class="lib-qb">' +
+      '<div class="lib-tag">آيات</div>' +
+      '<div class="lib-q">' + esc(c.q) + '</div>' +
+      (c.q_ref ? '<div class="lib-qref">' + esc(c.q_ref) + '</div>' : '') + '</div>';
+    if (c.h) out += '<div class="lib-hb">' +
+      '<div class="lib-tag">حديث</div>' +
+      '<div class="lib-h">«' + esc(c.h) + '»</div>' +
+      (c.h_ref ? '<div class="lib-qref">' + esc(c.h_ref) + '</div>' : '') + '</div>';
+    if (c.ref) out += '<div class="lib-refcap">' + esc(srcLabel) + '</div>' +
+      '<div class="lib-ref">' + esc(c.ref) + '</div>';
+    return out;
+  }
   function libCard(c) {
     var h = '<div class="lib-card">';
     if (c.t) h += '<div class="lib-ct">' + esc(c.t) + '</div>';
     if (c.x) h += '<div class="lib-x">' + esc(c.x) + '</div>';
-    if (c.h) h += '<div class="lib-h">«' + esc(c.h) + '»</div>';
-    if (c.q) h += '<div class="lib-q">' + esc(c.q) + '</div>';
-    if (c.ref) h += '<div class="lib-ref">' + esc(c.ref) + '</div>';
+    h += libQuotes(c, 'مصادر هذه البطاقة:');
     h += libSrc(c.src);
     h += '</div>';
     return h;
@@ -3580,9 +3603,7 @@
     var html = '<div class="story-head"><div class="story-title">' + esc(q.q) + '</div></div>' +
       '<div class="lib-card">' +
         q.a.map(function (p) { return '<div class="lib-x" style="margin-bottom:8px">' + esc(p) + '</div>'; }).join('') +
-        (q.q_ayah ? '<div class="lib-q">' + esc(q.q_ayah) + '</div>' : '') +
-        (q.h ? '<div class="lib-h">«' + esc(q.h) + '»</div>' : '') +
-        (q.ref ? '<div class="lib-ref">' + esc(q.ref) + '</div>' : '') +
+        libQuotes({ q: q.q_ayah, h: q.h, ref: q.ref, q_ref: q.q_ref, h_ref: q.h_ref }, 'مصادر هذا الجواب:') +
         libSrc(q.src) +
       '</div>';
     el.view.className = '';
