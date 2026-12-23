@@ -1625,6 +1625,20 @@ a.lib-tile { text-decoration: none; color: inherit; }
 .lib-src-line { font-size: 10.5px; line-height: 1.75; color: var(--ink-faint); margin-top: 3px; }
 .lib-src-line a { color: var(--gold); text-decoration: none; border-bottom: 1px solid var(--gold-soft); }
 
+/* Verses and a hadith are set as two separate blocks, each labelled and each
+   carrying the place it comes from, so the two can never read as one text. */
+.lib-qb, .lib-hb {
+  margin-top: 11px; border: 1px solid var(--gold-line); border-radius: 9px;
+  padding: 9px 11px 10px;
+}
+.lib-hb { background: var(--paper-2); }
+.lib-tag { font-size: 10.5px; color: var(--gold); letter-spacing: .03em; margin-bottom: 3px; }
+.lib-qb .lib-q, .lib-hb .lib-h { margin-top: 0; }
+.lib-hb .lib-h { padding-inline-start: 0; border-inline-start: 0; }
+.lib-qref { font-size: 11.5px; color: var(--gold); line-height: 1.75; margin-top: 7px; }
+.lib-refcap { margin-top: 13px; font-size: 11px; color: var(--ink-faint); }
+.lib-refcap + .lib-ref { margin-top: 1px; padding-top: 0; border-top: 0; }
+
 /* the tajweed key: a thin row of swatches, not a card of its own */
 .legend-strip {
   border: 1px solid var(--gold-line);
