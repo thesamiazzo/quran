@@ -268,7 +268,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v37.8';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v37.9';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -2733,6 +2733,63 @@
 
   /* ---------- settings view ---------- */
 
+  function fmtSize(b) {
+    if (!b) return '٠';
+    if (b < 1024 * 1024) return ar(Math.max(1, Math.round(b / 1024))) + ' ك.ب';
+    return ar((b / (1024 * 1024)).toFixed(1)) + ' م.ب';
+  }
+  function fillDevicePanel() {
+    var box = document.getElementById('device-panel');
+    if (!box) return;
+    if (typeof caches === 'undefined') { box.innerHTML = '<p class="hint">هذا المتصفح لا يخزّن نصاً على الجهاز.</p>'; return; }
+    caches.open(TEXT_CACHE).then(function (c) {
+      return c.keys().then(function (reqs) {
+        var groups = {};
+        var total = 0;
+        return reqs.reduce(function (p, req) {
+          return p.then(function () {
+            var key = decodeURIComponent(req.url.split('/__text/')[1] || '');
+            var parts = key.split('-');
+            var kind = parts[0] === 'surah' ? parts[1] : parts[0];
+            var id = parts[0] === 'surah' ? parts[2] : parts[1];
+            var gk = kind + '-' + id;
+            if (!groups[gk]) groups[gk] = { kind: kind, id: id, n: 0, bytes: 0 };
+            return c.match(req).then(function (res) { return res ? res.clone().blob() : null; })
+              .then(function (b) {
+                var sz = b ? b.size : 0;
+                groups[gk].n++;
+                groups[gk].bytes += sz;
+                total += sz;
+              }).catch(function () {});
+          });
+        }, Promise.resolve()).then(function () {
+          var keys = Object.keys(groups);
+          if (!keys.length) {
+            box.innerHTML = '<p class="hint">لا شيء محفوظ بعد. الترجمة والتفسير يُخزَّنان تلقائياً عند أول قراءة، وتبقى أسبوعاً ثم تُحذف.</p>';
+            return;
+          }
+          var out = '';
+          keys.sort().forEach(function (k) {
+            var g = groups[k];
+            var label = g.kind === 'tafsir' ? 'تفسير' : 'ترجمة';
+            out += '<div class="row"><span>' + label + ' · ' + esc(g.id) + '</span>' +
+              '<span class="row-sub">' + ar(g.n) + ' سورة · ' + fmtSize(g.bytes) + '</span></div>';
+          });
+          out += '<div class="row"><span>المجموع</span><span class="row-sub">' + fmtSize(total) + '</span></div>';
+          box.innerHTML = out;
+        });
+      });
+    }).catch(function () {
+      box.innerHTML = '<p class="hint">تعذّر حساب المخزَّن على هذا الجهاز.</p>';
+    });
+  }
+
+  function clearDeviceText() {
+    if (typeof caches === 'undefined') return;
+    surahMem = {};
+    caches.delete(TEXT_CACHE).then(function () { renderSettings(); }).catch(function () { renderSettings(); });
+  }
+
   function renderSettings() {
     state.view = 'settings';
     setTab('settings');
@@ -2750,6 +2807,10 @@
         : '<p class="hint">ورد يومي يقسّم المصحف على مدة تختارها، ويُحفظ على جهازك وحده.</p>') +
       '<button class="link-btn" type="button" data-act="go" data-to="#/khatma">' +
       (kh ? 'فتح الختمة' : 'ابدأ ختمة') + '</button></div>';
+
+    html += '<div class="card"><div class="card-head">ما على جهازك</div>' +
+      '<div id="device-panel"><p class="hint">جارٍ حساب ما خُزّن من ترجمة وتفسير…</p></div>' +
+      '<button class="link-btn" type="button" data-act="dev-clear">حذف النص المخزَّن من الجهاز</button></div>';
 
     html += '<div class="card"><div class="card-head">الموقع</div>' +
       '<div class="row"><span>' + esc(loc.label) + '</span>' +
@@ -2828,6 +2889,7 @@
       '<button class="link-btn" type="button" data-act="go" data-to="#/about">عن التطبيق والمصادر</button></div>';
 
     el.view.innerHTML = html;
+    fillDevicePanel();
 
     var input = document.getElementById('import-file');
     if (input) input.addEventListener('change', doImport);
@@ -4022,6 +4084,7 @@
   function handleNewAction(act, t) {
     if (act === 'go') { go(t.dataset.to); return true; }
     if (act === 'idxtab') { state.idxTab = t.dataset.v; renderIndex(); return true; }
+    if (act === 'dev-clear') { clearDeviceText(); return true; }
     if (act === 'adh-set') {
       state.adhSet = t.dataset.v;
       renderAdhkar();
