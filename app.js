@@ -268,7 +268,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v38.3';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v38.5';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -3385,7 +3385,12 @@
       var left = adhLeft(counts, set, it);
       var txt = (set === 'e' && it.evening) ? it.evening : it.text;
       html += '<div class="adh-card' + (left <= 0 ? ' is-done' : '') + '">' +
-        '<div class="adh-text">' + esc(txt) + '</div>' +
+        (it.parts && it.parts.length
+          ? it.parts.map(function (pt) {
+              return '<div class="adh-part"><div class="adh-part-n">' + esc(pt.n) + '</div>' +
+                '<div class="adh-text">' + esc(pt.t) + '</div></div>';
+            }).join('')
+          : '<div class="adh-text">' + esc(txt) + '</div>') +
         '<div class="adh-foot">' +
           '<button class="adh-count" type="button" data-act="adh-count" data-id="' + it.id + '"' +
             ' aria-label="عدّ التكرار">' + (left > 0 ? ar(left) : '✓') + '</button>' +
