@@ -268,7 +268,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v37.5';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v37.6';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -349,10 +349,15 @@
   function textCacheGet(key) {
     return textCacheOpen().then(function (c) {
       if (!c) return null;
-      return c.match(new Request('./__text/' + encodeURIComponent(key))).then(function (res) {
+      var req = new Request('./__text/' + encodeURIComponent(key));
+      return c.match(req).then(function (res) {
         if (!res) return null;
         return res.json().then(function (o) {
-          if (!o || !o.t || (Date.now() - o.t) >= CACHE_TTL_MS) return null;
+          if (o && o.t && (Date.now() - o.t) >= CACHE_TTL_MS) {
+            c.delete(req).catch(function () {});
+            return null;
+          }
+          if (!o || !o.t) return null;
           return o.v;
         });
       });
@@ -361,6 +366,70 @@
 
   // Order: memory, then Cache Storage, then the old localStorage path (so text
   // stored by an earlier build is still served), then the network.
+  var surahMem = {};
+  function fetchSurahText(kind, id, s) {
+    var key = 'surah-' + kind + '-' + id + '-' + s;
+    if (surahMem[key]) return Promise.resolve(surahMem[key]);
+    return textCacheGet(key).then(function (hit) {
+      if (hit) { surahMem[key] = hit; return hit; }
+      var url = kind === 'tafsir'
+        ? 'https://api.quran.com/api/v4/tafsirs/' + id + '/by_chapter/' + s + '?per_page=300'
+        : 'https://api.alquran.cloud/v1/surah/' + s + '/' + id;
+      return fetch(url).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function (d) {
+        var map = null;
+        if (kind === 'tafsir' && d && d.tafsirs) {
+          map = {};
+          d.tafsirs.forEach(function (t) {
+            var k = String(t.verse_key || '').split(':');
+            if (k.length === 2) map[+k[1]] = t.text || '';
+          });
+        } else if (kind === 'trans' && d && d.data && d.data.ayahs) {
+          map = {};
+          d.data.ayahs.forEach(function (ay) { map[+ay.numberInSurah] = String(ay.text || ''); });
+          map.__credit = (d.data.edition && d.data.edition.name) || '';
+          map.__lang = (d.data.edition && d.data.edition.language) || 'en';
+        }
+        if (!map) throw new Error('shape');
+        surahMem[key] = map;
+        textCachePut(key, map);
+        return map;
+      });
+    });
+  }
+
+  function tafsirText(id, s, a) {
+    return fetchSurahText('tafsir', id, s).then(function (map) {
+      var t = map[a] ? htmlToText(map[a]) : '';
+      if (!t) throw new Error('empty');
+      return t;
+    }).catch(function () {
+      return cachedJSON('https://api.quran.com/api/v4/tafsirs/' + id + '/by_ayah/' + s + ':' + a,
+        'tafsir-' + id + '-' + s + '-' + a).then(function (d) {
+          var t = d && d.tafsir && d.tafsir.text ? htmlToText(d.tafsir.text) : '';
+          if (!t) throw new Error('empty');
+          return t;
+        });
+    });
+  }
+
+  function transData(id, s, a) {
+    return fetchSurahText('trans', id, s).then(function (map) {
+      var t = map[a] ? String(map[a]).trim() : '';
+      if (!t) throw new Error('empty');
+      return { text: t, edition: { name: map.__credit || '', language: map.__lang || 'en' } };
+    }).catch(function () {
+      return cachedJSON('https://api.alquran.cloud/v1/ayah/' + s + ':' + a + '/' + id,
+        'trans-' + id + '-' + s + '-' + a).then(function (d) {
+          var t = d && d.data && d.data.text ? String(d.data.text).trim() : '';
+          if (!t) throw new Error('empty');
+          return { text: t, edition: (d.data && d.data.edition) || {} };
+        });
+    });
+  }
+
   function cachedJSON(url, key) {
     if (netCache[key]) return Promise.resolve(netCache[key]);
     return textCacheGet(key).then(function (hit) {
@@ -1432,12 +1501,9 @@
     var doc = document.getElementById('doc');
     if (!doc) return;
     var id = state.tafsir;
-    var key = 'tafsir-' + id + '-' + s + '-' + a;
     doc.innerHTML = '<div class="loading">جارٍ تحميل التفسير…</div>';
-    cachedJSON('https://api.quran.com/api/v4/tafsirs/' + id + '/by_ayah/' + s + ':' + a, key)
-      .then(function (d) {
-        var t = d && d.tafsir && d.tafsir.text ? htmlToText(d.tafsir.text) : '';
-        if (!t) throw new Error('empty');
+    tafsirText(id, s, a)
+      .then(function (t) {
         doc.innerHTML = '<div class="doc-body">' + esc(t).replace(/\n/g, '<br>') + '</div>';
       })
       .catch(function () {
@@ -1483,13 +1549,13 @@
     if (!doc) return;
     var id = state.trans;
     doc.innerHTML = '<div class="loading">جارٍ تحميل الترجمة…</div>';
-    cachedJSON('https://api.alquran.cloud/v1/ayah/' + s + ':' + a + '/' + id, 'trans-' + id + '-' + s + '-' + a)
+    transData(id, s, a)
       .then(function (d) {
-        var t = d && d.data && d.data.text ? String(d.data.text).trim() : '';
-        if (!t) throw new Error('empty');
-        var lang = d.data.edition && d.data.edition.language ? d.data.edition.language : 'en';
+        var t = d.text;
+        var ed = d.edition || {};
+        var lang = ed.language || 'en';
         doc.innerHTML = '<div class="doc-body trans" dir="auto" lang="' + esc(lang) + '">' + esc(t) + '</div>' +
-          '<div class="doc-credit">' + esc(d.data.edition.name) + ' · ' + esc(LANG_AR[lang] || lang) + '</div>';
+          '<div class="doc-credit">' + esc(ed.name || '') + ' · ' + esc(LANG_AR[lang] || lang) + '</div>';
       })
       .catch(function () {
         doc.innerHTML = '<div class="loading">تعذّرت الترجمة. تأكد من الاتصال ثم أعد المحاولة.</div>';
