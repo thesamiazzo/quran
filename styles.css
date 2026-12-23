@@ -1639,6 +1639,11 @@ a.lib-tile { text-decoration: none; color: inherit; }
 .lib-refcap { margin-top: 13px; font-size: 11px; color: var(--ink-faint); }
 .lib-refcap + .lib-ref { margin-top: 1px; padding-top: 0; border-top: 0; }
 
+/* a card that holds more than one surah: each gets its own name above it */
+.adh-part { margin-top: 12px; }
+.adh-part:first-child { margin-top: 0; }
+.adh-part-n { font-size: 11.5px; color: var(--gold); margin-bottom: 1px; }
+
 /* the tajweed key: a thin row of swatches, not a card of its own */
 .legend-strip {
   border: 1px solid var(--gold-line);
