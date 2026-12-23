@@ -268,7 +268,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v37.7';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v37.8';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -3210,6 +3210,14 @@
 
   // Arabic count agreement: the dual has its own form, 3-10 take the plural,
   // 11 and up the singular with tanwin.
+  // A grade the book does not settle (e.g. «غير محقق») must not wear the green
+  // of صحيح. Three states: صحيح, حسن, and neither, which stays neutral paper.
+  function gradeCls(g) { return g === 'حسن' ? 'is-hasan' : 'is-sahih'; }
+  function gradeStyle(g) {
+    return (g === 'صحيح' || g === 'حسن') ? ''
+      : ' style="background:var(--paper-2);color:var(--ink-faint);border-color:var(--line)"';
+  }
+
   function hisnCount(n) {
     if (n === 1) return 'ذكر واحد';
     if (n === 2) return 'ذكران';
@@ -3551,7 +3559,7 @@
         '<span class="hs-num">' + ar(c.n) + '</span>' +
         '<span class="hs-main"><span class="hs-title">' + esc(c.t) + '</span>' +
         '<span class="hs-meta">' + hisnCount(c.d.length) + ' · ' + repCount(c.sum) + '</span></span>' +
-        '<span class="hs-grade ' + (c.g === 'حسن' ? 'is-hasan' : 'is-sahih') + '">' + esc(c.g) + '</span>' +
+        '<span class="hs-grade ' + gradeCls(c.g) + '"' + gradeStyle(c.g) + '>' + esc(c.g) + '</span>' +
         '</button></li>';
     });
     return out || '<li><div class="empty">لا يوجد باب بهذا الاسم</div></li>';
@@ -3582,7 +3590,7 @@
       '<div class="hh-num">' + ar(c.n) + '</div>' +
       '<div class="hh-main"><div class="hh-title">' + esc(c.t) + '</div>' +
       '<div class="hh-meta">' + hisnCount(c.d.length) + ' · مجموع التكرارات ' + ar(total) + '</div></div>' +
-      '<div class="hs-grade ' + (c.g === 'حسن' ? 'is-hasan' : 'is-sahih') + '">' + esc(c.g) + '</div>' +
+      '<div class="hs-grade ' + gradeCls(c.g) + '"' + gradeStyle(c.g) + '>' + esc(c.g) + '</div>' +
       '</div>';
     c.d.forEach(function (x, k) {
       var body = esc(x.x).replace(/\*/g, '<span class="fn-mark">*</span>');
