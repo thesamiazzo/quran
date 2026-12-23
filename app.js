@@ -268,7 +268,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v37.9';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v38.0';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -2772,7 +2772,15 @@
           keys.sort().forEach(function (k) {
             var g = groups[k];
             var label = g.kind === 'tafsir' ? 'تفسير' : 'ترجمة';
-            out += '<div class="row"><span>' + label + ' · ' + esc(g.id) + '</span>' +
+            var name = g.id;
+            if (g.kind === 'tafsir') {
+              var tf = TAFSIRS.filter(function (x) { return String(x.id) === String(g.id); })[0];
+              if (tf) name = tf.name;
+            } else {
+              var ed = (state.editions || []).filter(function (x) { return x.identifier === g.id; })[0];
+              if (ed) name = (LANG_AR[ed.language] || ed.language) + ' — ' + ed.name;
+            }
+            out += '<div class="row"><span>' + label + ' · ' + esc(name) + '</span>' +
               '<span class="row-sub">' + ar(g.n) + ' سورة · ' + fmtSize(g.bytes) + '</span></div>';
           });
           out += '<div class="row"><span>المجموع</span><span class="row-sub">' + fmtSize(total) + '</span></div>';
