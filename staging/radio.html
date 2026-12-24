@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الراديو — تجربة</title>
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../design.css">
+<style>
+  body { background: var(--paper, #f6f1e6); color: var(--ink, #1b2a22); font-family: var(--ui, system-ui), sans-serif; margin: 0; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 18px 14px 60px; }
+  .h { font-size: 15px; color: #6b6250; margin: 0 4px 12px; }
+  .rcard {
+    background: var(--card, #fff); border: 1px solid var(--line, #e3dccb);
+    border-radius: 16px; padding: 16px 16px 14px; box-shadow: 0 1px 2px rgba(27,42,34,.06);
+  }
+  .rc-top { display: flex; align-items: center; gap: 12px; }
+  .rc-play {
+    width: 52px; height: 52px; border-radius: 50%; border: 0; flex: 0 0 auto;
+    background: var(--gold, #c9a961); color: #fff; display: grid; place-items: center;
+    cursor: pointer;
+  }
+  .rc-play svg { width: 24px; height: 24px; }
+  .rc-play.is-on { background: #1b2a22; }
+  .rc-name { font-size: 19px; font-weight: 600; line-height: 1.35; margin: 0; }
+  .rc-sub { font-size: 13.5px; color: #6b6250; margin: 3px 0 0; }
+  .rc-src { font-size: 12.5px; color: #7d745f; margin: 12px 0 0; line-height: 1.6; }
+  .rc-src a { color: #7d745f; }
+  .rc-note { font-size: 13.5px; margin: 10px 0 0; line-height: 1.7; color: #8a3b2e; }
+  .rc-note a { color: #8a3b2e; font-weight: 600; }
+  .rc-state { font-size: 12px; color: #9a917c; margin: 10px 0 0; direction: ltr; text-align: left; font-family: ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="h">تجربة بطاقة الراديو — staging</p>
+
+  <div class="rcard" id="rcard">
+    <div class="rc-top">
+      <button class="rc-play" id="rcPlay" type="button" aria-label="تشغيل البث">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>
+      </button>
+      <div>
+        <p class="rc-name">إذاعة القرآن الكريم من القاهرة</p>
+        <p class="rc-sub" id="rcSub">بث مباشر</p>
+      </div>
+    </div>
+    <p class="rc-src">البث الرسمي لإذاعة القرآن الكريم — <a href="https://misrquran.gov.eg/home" target="_blank" rel="noopener">misrquran.gov.eg</a></p>
+    <p class="rc-note" id="rcNote" hidden></p>
+    <p class="rc-state" id="rcState"></p>
+  </div>
+</div>
+
+<audio id="rcAudio" preload="none" playsinline></audio>
+<script src="./hls.light.min.js"></script>
+<script>
+(function () {
+  var STREAM = 'https://service.webvideocore.net/CL1olYogIrDWvwqiIKK7eCxOS4PStqG9DuEjAr2ZjZQtvS3d4y9r0cvRhvS17SGN/a_7a4vuubc6mo8.m3u8';
+  var OFFICIAL = 'https://misrquran.gov.eg/home';
+  var audio = document.getElementById('rcAudio');
+  var btn = document.getElementById('rcPlay');
+  var sub = document.getElementById('rcSub');
+  var note = document.getElementById('rcNote');
+  var stateEl = document.getElementById('rcState');
+  var hls = null, starting = false, timer = null;
+
+  function setState(t) { stateEl.textContent = t; }
+  function icon(playing) {
+    btn.innerHTML = playing
+      ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>';
+    btn.setAttribute('aria-label', playing ? 'إيقاف البث' : 'تشغيل البث');
+    btn.classList.toggle('is-on', !!playing);
+  }
+  function fail(why) {
+    starting = false; clearTimeout(timer);
+    if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
+    try { audio.pause(); } catch (e) {}
+    icon(false);
+    sub.textContent = 'البث لا يعمل الآن';
+    note.hidden = false;
+    note.innerHTML = 'تعذّر تشغيل البث المباشر في هذا المتصفح. '
+      + 'يمكنك سماعه من <a href="' + OFFICIAL + '" target="_blank" rel="noopener">الموقع الرسمي للإذاعة</a>.';
+    setState('fail: ' + (why || ''));
+  }
+  function start() {
+    starting = true;
+    note.hidden = true;
+    sub.textContent = 'جارٍ التشغيل…';
+    setState('start');
+    if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
+    if (window.Hls && window.Hls.isSupported()) {
+      hls = new window.Hls({ enableWorker: true, lowLatencyMode: false, backBufferLength: 30 });
+      hls.on(window.Hls.Events.MANIFEST_PARSED, function () {
+        setState('manifest parsed');
+        audio.play().catch(function (e) { setState('play rejected: ' + e.name); });
+      });
+      hls.on(window.Hls.Events.ERROR, function (evt, data) {
+        setState('hls error: ' + (data && data.details));
+        if (data && data.fatal) fail(data.details);
+      });
+      hls.loadSource(STREAM);
+      hls.attachMedia(audio);
+    } else if (audio.canPlayType('application/vnd.apple.mpegurl')) {
+      audio.src = STREAM;
+      audio.play().catch(function (e) { fail('native ' + e.name); });
+    } else {
+      fail('no hls support'); return;
+    }
+    timer = setTimeout(function () {
+      if (starting && audio.currentTime < 0.2) fail('timeout');
+    }, 9000);
+  }
+  audio.addEventListener('playing', function () {
+    starting = false; clearTimeout(timer);
+    sub.textContent = 'يُبثّ الآن';
+    note.hidden = true;
+    icon(true);
+    setState('playing t=' + audio.currentTime.toFixed(1) + ' rs=' + audio.readyState);
+  });
+  audio.addEventListener('timeupdate', function () {
+    if (!audio.paused) setState('playing t=' + audio.currentTime.toFixed(1) + ' rs=' + audio.readyState);
+  });
+  audio.addEventListener('pause', function () { icon(false); sub.textContent = 'بث مباشر'; });
+  btn.addEventListener('click', function () {
+    if (!audio.paused) { audio.pause(); setState('paused'); return; }
+    start();
+  });
+})();
+</script>
+</body>
+</html>
