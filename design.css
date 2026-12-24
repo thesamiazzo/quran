@@ -657,10 +657,11 @@ html[data-theme="dark"] .m-page.m-print .pr-plaque { color: #e8dfc8; }
    وأصله ٣٠ نقطة في الوجه و١٣٧٫٧ في الظهر. النص يُقاس داخل هذا الحقل. */
 .m-page:not(.m-print) .m-lines {
   position: absolute;
-  left: 7.84%;
+  /* الحقل كما في المطبوع: ٢١٣ من ٣٢٥ نقطة داخل الإطار = ٦٥٫٥٪، من حافة الإطار */
+  left: 0;
   top: 22.666%;
-  width: 55.661%;
+  width: 65.5%;
   height: 54.836%;
   padding: 0;
 }
-.m-page.m-verso:not(.m-print) .m-lines { left: 35.983%; }
+.m-page.m-verso:not(.m-print) .m-lines { left: 33.1%; }
