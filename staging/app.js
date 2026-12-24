@@ -4137,7 +4137,7 @@
     // band. The lines already divide the page height equally, so a page held
     // down to the cap still fills the page, with nothing overflowing.
     var pgw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pgw')) || 340;
-    var cap = pgw * 0.0410;
+    var cap = pgw * 0.0427;
     if (cur > cap) { cur = cap; box.style.fontSize = cur + 'px'; }
     return cur;
   }
