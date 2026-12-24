@@ -650,8 +650,8 @@ html[data-theme="dark"] .m-page.m-print .pr-plaque { color: #e8dfc8; }
 .m-page.m-print .pr-block .m-ln,
 .m-page.m-print .pr-block .ayah,
 .m-page.m-print .pr-block .w { font-size: 1em !important; line-height: inherit !important; }
-.m-page.m-print .pr-block .m-end { width: 1.4em; height: 1.4em; }
-.m-page.m-print .pr-block .m-end b { font-size: .58em !important; }
+.m-page.m-print .pr-block .m-end { width: 1.15em; height: 1.15em; margin: 0 .18em; }
+.m-page.m-print .pr-block .m-end b { font-size: .62em !important; }
 
 /* حقل المطبوع للصفحات ٣–٦٠٤: ٢١٣×٣٠٠ نقطة = ٥٥٫٦٦١٪ × ٥٤٫٨٣٦٪ من الصفحة،
    وأصله ٣٠ نقطة في الوجه و١٣٧٫٧ في الظهر. النص يُقاس داخل هذا الحقل. */

@@ -4215,9 +4215,9 @@
     watchPrint();
     var box = document.querySelector('.m-lines');
     if (!box) return;
-    // الصفحتان ١ و٢ على مقاس واحد ثابت من الورقة (٢٫١٨٪ من عرض الصفحة)،
-    // فلا يتغيّر حجم النص بينهما ولا يتغيّر مع كل رسم
-    if (document.querySelector('.m-print')) return;
+    // الصفحتان ١ و٢ على مقاس واحد ثابت من الورقة، ثم تصغير طفيف إن لمس سطرٌ
+    // حلقة الميدالية، فلا يتغيّر الحجم بين الصفحتين ولا يمسّ الحبر الحلقة
+    if (document.querySelector('.m-print')) { fitPrintEdge(); return; }
     fitLines(box);
   }
 
@@ -4288,6 +4288,32 @@
       }
       if (mx <= wide + 0.5) break;
       fs *= 0.98; box.style.fontSize = fs + 'px';
+    }
+  }
+
+  // حماية الحلقة: تصغير لا يزيد على ١٢٪ حتى يدخل كل سطر داخل القرص بفرجة ٢px
+  function fitPrintEdge() {
+    var box = document.querySelector('.m-print .pr-block');
+    if (!box) return;
+    var page = box.closest('.m-page'); if (!page) return;
+    var pr = page.getBoundingClientRect(); if (!pr.width) return;
+    var disc = 86 * (pr.width / 382.677) - 2;
+    var cx = pr.left + pr.width * (page.className.indexOf('p2') >= 0 ? 0.63836 : 0.36114);
+    var cy = pr.top + pr.height * 0.50321;
+    box.style.fontSize = '';
+    var base = parseFloat(getComputedStyle(box).fontSize) || 12;
+    var fs = base;
+    for (var k = 0; k < 12; k++) {
+      var ok = true, lns = box.children;
+      for (var i = 0; i < lns.length; i++) {
+        var lr = document.createRange(); lr.selectNodeContents(lns[i]);
+        var r = lr.getBoundingClientRect();
+        var dy = Math.abs((r.top + r.bottom) / 2 - cy);
+        var half = Math.sqrt(Math.max(disc * disc - dy * dy, 0));
+        if (r.width / 2 > half) { ok = false; break; }
+      }
+      if (ok) break;
+      fs *= 0.97; box.style.fontSize = fs + 'px';
     }
   }
 
