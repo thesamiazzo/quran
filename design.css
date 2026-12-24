@@ -585,3 +585,69 @@ html[data-theme="dark"] .keybtn { background: #201f18; border-color: #3a3626; }
   color: var(--ink);
   font-size: .92em;
 }
+
+/* ---------- صفحة الفاتحة: لوحة ٣٩٠×٨٤٤ وورقة التركيب (نسخة ٠٦ الزهرة) ----------
+   الزخرفة صورة واحدة خلف النص، وإطارنا وشريطنا المرسومان لا يظهران على هذه الصفحة.
+   المقاسات من ورقة التركيب: البيضاوي ٣١٤×٤٩٣ مركزه (١٩٥، ٤٤٥٫٥)، وكتلة النص
+   ٣٥٫٢٣ / ٣٠٩٫١٨ / ٣١٩٫٥٣ / ٢٧٢٫٦٥، الحرف ٢٠٫٥px، السطر ١٫٩. */
+.m-page.m-fatiha {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 390 / 844;
+  padding: 0;
+  border: 0;
+  background: #f5efdf;
+  overflow: hidden;
+}
+.m-page.m-fatiha .fat-orn {
+  position: absolute; left: 0; top: 0;
+  width: 100%; height: 100%;
+  display: block; z-index: 0; pointer-events: none;
+}
+.m-page.m-fatiha .m-frame,
+.m-page.m-fatiha .m-bord,
+.m-page.m-fatiha .m-inner,
+.m-page.m-fatiha .m-band,
+.m-page.m-fatiha .m-num { display: none !important; }
+
+.m-page.m-fatiha .fat-band { position: absolute; inset: 0; z-index: 2; color: var(--gold); pointer-events: none; }
+.m-page.m-fatiha .fat-ttl {
+  position: absolute; left: 50%; top: 19.905%;
+  transform: translate(-50%, -50%);
+  font-size: calc(var(--pgw) * .042);
+  white-space: nowrap;
+}
+.m-page.m-fatiha .fat-mk,
+.m-page.m-fatiha .fat-cnt {
+  position: absolute; top: 19.905%;
+  font-size: calc(var(--pgw) * .01846);
+  white-space: nowrap;
+}
+.m-page.m-fatiha .fat-mk { left: 23.077%; transform: translate(-50%, -50%); }
+.m-page.m-fatiha .fat-cnt { left: 76.923%; transform: translate(-50%, -50%); }
+
+.m-page.m-fatiha .fat-lines {
+  position: absolute; z-index: 1;
+  left: 9.033%; top: 36.633%;
+  width: 81.931%; height: 32.304%;
+  display: flex; flex-direction: column;
+  justify-content: center;
+  font-size: calc(var(--pgw) * .05256);
+  padding: 0;
+}
+.m-page.m-fatiha .fat-lines .m-ln {
+  justify-content: center;
+  height: auto; flex: 0 0 auto;
+  line-height: 1.9;
+  padding: 0;
+}
+.m-page.m-fatiha .fat-lines .w { margin: 0 .06em; }
+.m-page.m-fatiha .fat-lines .m-end {
+  width: 1.6em; height: 1.6em;
+  margin: 0 .03em;
+  background: url(fatiha-medallion.svg) center / 100% 100% no-repeat;
+  display: inline-flex; align-items: center; justify-content: center;
+  vertical-align: middle;
+}
+.m-page.m-fatiha .fat-lines .m-end svg { display: none; }
+.m-page.m-fatiha .fat-lines .m-end b { font-size: .52em; color: var(--ink); }
