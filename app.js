@@ -4285,15 +4285,29 @@
   function fitPrint() {
     var box = document.querySelector('.m-print .pr-block');
     if (!box) return;
-    var wide = box.clientWidth;
-    if (!wide) return;
+    // الحدّ ليس عرض الكتلة بل قرص الميدالية: كل سطر يجب أن يبقى داخل الدائرة
+    // عند ارتفاعه هو، وإلا لمس الحبر الحلقة عند أعلى الصفحة وأسفلها
+    var page = box.closest ? box.closest('.m-page') : null;
+    if (!page) return;
+    var pr = page.getBoundingClientRect();
+    if (!pr.width) return;
+    var disc = 86 * (pr.width / 382.677) - 4;   // نصف قطر القرص ناقص فرجة ظاهرة
+    var cx = pr.left + pr.width * (page.className.indexOf('p2') >= 0 ? 0.63836 : 0.36114);
+    var cy = pr.top + pr.height * 0.50321;
     box.style.fontSize = '';
     var fs = parseFloat(getComputedStyle(box).fontSize) || 12;
-    for (var k = 0; k < 40; k++) {
-      var mx = 0, lns = box.children;
-      for (var i = 0; i < lns.length; i++) mx = Math.max(mx, lns[i].scrollWidth);
-      if (mx <= wide + 0.5) break;
-      fs *= 0.98; box.style.fontSize = fs + 'px';
+    for (var k = 0; k < 60; k++) {
+      var lns = box.children, ok = true;
+      for (var i = 0; i < lns.length; i++) {
+        var r = lns[i].getBoundingClientRect();
+        var dy = Math.abs((r.top + r.bottom) / 2 - cy);
+        var half = Math.sqrt(Math.max(disc * disc - dy * dy, 0));
+        var lr = document.createRange(); lr.selectNodeContents(lns[i]);
+        var w2 = lr.getBoundingClientRect().width / 2;
+        if (w2 > half - 1) { ok = false; break; }
+      }
+      if (ok) break;
+      fs *= 0.97; box.style.fontSize = fs + 'px';
     }
   }
 
