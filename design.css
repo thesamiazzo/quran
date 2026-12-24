@@ -619,7 +619,7 @@ html[data-theme="dark"] .m-page.m-print .pg-art { filter: invert(.88) hue-rotate
   display: flex; justify-content: center; align-items: baseline;
   padding: 0; margin: 0;
 }
-.m-page.m-print .pr-block .w { margin: 0 .05em; }
+.m-page.m-print .pr-block .w { margin: 0 .02em; }
 .m-page.m-print .pr-block .m-bas { margin-bottom: .1em; }
 
 .m-page.m-print .pr-plaque {

@@ -4223,15 +4223,27 @@
   function openingHTML(pn) {
     var page = (state.mushaf || {})[pn]; if (!page) return '<div class="empty">لا توجد هذه الصفحة.</div>';
     var sb = surah(pn === 1 ? 1 : 2);
+    // سطر واحد في المطبوع قد يأتي سطرين في ملف الأسطر: صفحة ٢ من المطبوع
+    // تجمع ٢:٥ كلها في سطر واحد، فالبيت الأخير يُضم إلى ما قبله
+    var rows = page.l.map(function (l) { return l.slice(); });
+    var n = rows.length;
+    if (n >= 2) {
+      var a1 = rows[n - 2], a2 = rows[n - 1];
+      if (Array.isArray(a2[0]) && Array.isArray(a1[0]) &&
+          a2[0][0] === a1[a1.length - 1][0] && a2[0][1] === a1[a1.length - 1][1] &&
+          a2[0][2] === a1[a1.length - 1][3] + 1) {
+        rows.splice(n - 2, 2, a1.concat(a2));
+      }
+    }
     var body = '';
-    page.l.forEach(function (line, idx) {
+    rows.forEach(function (line, idx) {
       if (typeof line[0] === 'string') {
         if (line[0] === 'b') body += '<div class="m-ln m-bas">' + (surah(line[1]).basmalaText || BASMALA) + '</div>';
         return; // شريط السورة مرسوم في إطار المطبوع
       }
       var parts = [];
       if (line[0] && line[0][0] === 'n') { parts.push(medallion(line[0][1])); line = line.slice(1); }
-      var nxt = page.l[idx + 1], lead = (nxt && nxt[0] && nxt[0][0] === 'n') ? nxt[0][1] : 0;
+      var nxt = rows[idx + 1], lead = (nxt && nxt[0] && nxt[0][0] === 'n') ? nxt[0][1] : 0;
       line.forEach(function (run) {
         var vs = run[0], va = run[1], w0 = run[2], w1 = run[3];
         var ex = state.mushaf._x && state.mushaf._x[vs + ':' + va];
