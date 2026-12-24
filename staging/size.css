@@ -1,0 +1,23 @@
+/* المصحف — larger controls on a phone.
+   Size only. The page, the type and the layout of the mushaf are untouched.
+   Measured before: toolbar icon 22px in a 40px button, bottom label 11px with a
+   21px icon, tajweed legend 11px. After: 27px in 46px, 13px with a 26px icon,
+   legend 13px with a 20px chip. */
+
+/* top toolbar: play, Tt, qibla, book, menu */
+.icon-btn { width: 46px; height: 46px; border-radius: 13px; }
+.icon-btn svg { width: 27px; height: 27px; }
+
+/* bottom bar: icon and label */
+.tab { font-size: 13px; padding: 9px 4px 7px; gap: 4px; }
+.tab svg { width: 26px; height: 26px; }
+
+/* tajweed legend strip */
+.legend-strip .strip-item { font-size: 13px; padding: 3px 2px; }
+.legend-strip .strip-item .chip { width: 20px; height: 20px; }
+
+/* the full legend, when it is shown */
+.legend-row { font-size: 17px; padding: 13px 0 6px; }
+.legend-row .chip { width: 20px; height: 20px; }
+.legend-count { font-size: 14px; padding: 3px 11px; }
+.legend-note { font-size: 14px; line-height: 1.9; }
