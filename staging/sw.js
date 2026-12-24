@@ -7,7 +7,7 @@
    this page is fetched past the browser's own HTTP cache so a new build shows
    on the next open. Nothing else about caching changes. */
 
-var VERSION = 'quran-staging-v3';
+var VERSION = 'quran-staging-v4';
 var AUDIO_CACHE = 'quran-audio-v1';          // kept across builds, like the text cache
 var SCOPE = '/quran/staging/';
 var SHELL = ['./', 'index.html', 'download.js'];
@@ -45,12 +45,15 @@ self.addEventListener('activate', function (event) {
     }).then(function () { return self.clients.claim(); }).then(function () {
       /* A page that was open under the previous worker is still showing the old
          build, and an older build may even have written the live address into
-         the bar. So every page this worker controls is sent back to the staging
-         address once, when this worker takes over. It happens once per worker
-         version, so it cannot loop. */
+         the bar. So a page this worker controls whose address has left the
+         staging path is sent back to it once, when this worker takes over. A
+         page already on the staging path is left alone, so this cannot loop. */
       return self.clients.matchAll({ type: 'window' }).then(function (list) {
         var here = new URL(SCOPE, self.location.origin).href;
         return Promise.all(list.map(function (c) {
+          try {
+            if (new URL(c.url).pathname.indexOf(SCOPE) === 0) return null;
+          } catch (e) { return null; }
           return c.navigate(here).catch(function () {});
         }));
       });
