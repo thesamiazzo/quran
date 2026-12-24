@@ -4243,7 +4243,7 @@
       body += '<div class="m-ln">' + parts.join('') + '</div>';
     });
     return '<div class="m-page m-print p' + pn + '">' +
-      '<img class="pg-art" src="page' + pn + '-frame.svg" alt="" aria-hidden="true">' +
+      '<img class="pg-art" src="page' + pn + '-frame.svg?v=2" alt="" aria-hidden="true">' +
       '<div class="pr-plaque">' +
         (pn === 1 ? '<span class="pr-mk">' + esc(sb.type) + '</span>' : '') +
         '<span class="pr-ttl">سُورَةُ ' + esc(sb.name) + '</span>' +
