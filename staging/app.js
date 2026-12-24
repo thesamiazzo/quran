@@ -600,6 +600,17 @@
       n.parentNode.removeChild(n);
     });
     el.tbTitle.textContent = opts.title;
+    if (opts.titleAction) {
+      el.tbTitle.classList.add('tb-title-btn');
+      el.tbTitle.setAttribute('role', 'button');
+      el.tbTitle.setAttribute('tabindex', '0');
+      el.tbTitle.onclick = opts.titleAction;
+    } else {
+      el.tbTitle.classList.remove('tb-title-btn');
+      el.tbTitle.removeAttribute('role');
+      el.tbTitle.removeAttribute('tabindex');
+      el.tbTitle.onclick = null;
+    }
     el.tbSub.textContent = opts.sub || '';
     el.tbActions.innerHTML = '';
     (opts.actions || []).forEach(function (a) {
@@ -696,6 +707,149 @@
     ['one', 'shuffle', 'all'].forEach(function (k) {
       var b = bar.querySelector('[data-rb="' + k + '"]');
       if (b) b.setAttribute('aria-pressed', state.repeat === k ? 'true' : 'false');
+    });
+  }
+
+  /* ---------- one sheet to get anywhere ----------
+     The title in the reading view is a button. It opens a sheet with three
+     tabs: the 114 surahs, the 30 juz, and a page number to type. The page tab
+     is the jump that did not exist before. */
+  function juzStartPage(n) {
+    var m = state.mushaf || {};
+    for (var p = 1; p <= 604; p++) { if (m[p] && m[p].j === n) return p; }
+    return null;
+  }
+
+  function openNavSheet() {
+    var back = document.createElement('div');
+    back.className = 'sheet-backdrop';
+    back.innerHTML =
+      '<div class="sheet sheet-tall" role="dialog" aria-modal="true">' +
+        '<div class="sheet-handle"></div>' +
+        '<div class="sheet-title">انتقل إلى</div>' +
+        '<div class="seg nav-seg" role="group" aria-label="نوع الانتقال">' +
+          '<button type="button" data-nav="surah" aria-pressed="true">السور</button>' +
+          '<button type="button" data-nav="juz" aria-pressed="false">الأجزاء</button>' +
+          '<button type="button" data-nav="page" aria-pressed="false">الصفحة</button>' +
+        '</div>' +
+        '<div class="sheet-scroll" id="nav-body"></div>' +
+      '</div>';
+    document.body.appendChild(back);
+
+    var body = back.querySelector('#nav-body');
+    function paint(kind) {
+      if (kind === 'page') {
+        var cur = state.page || 1;
+        body.innerHTML =
+          '<div class="nav-page">' +
+            '<label for="nav-pg">رقم الصفحة، من ١ إلى ٦٠٤</label>' +
+            '<input id="nav-pg" type="number" inputmode="numeric" min="1" max="604" value="' + cur + '">' +
+            '<button type="button" class="link-btn" id="nav-go">انتقل إلى الصفحة</button>' +
+          '</div>';
+        var inp = body.querySelector('#nav-pg');
+        var jump = function () {
+          var n = parseInt(inp.value, 10);
+          if (!n || n < 1) n = 1;
+          if (n > PAGES_TOTAL) n = PAGES_TOTAL;
+          back.remove();
+          go('#/page/' + n);
+        };
+        body.querySelector('#nav-go').addEventListener('click', jump);
+        inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') jump(); });
+        return;
+      }
+      var out = '', i, pg;
+      if (kind === 'surah') {
+        var sp = surahStartPages();
+        for (i = 1; i <= 114; i++) {
+          pg = sp[i];
+          out += '<button class="radio-row nav-row" type="button" data-to="' + (pg || 1) + '">' +
+            '<span class="nav-n">' + ar(i) + '</span>' +
+            '<span class="nav-t">سورة ' + esc(surah(i).name) + '</span>' +
+            '<span class="nav-p">' + (pg ? ar(pg) : '') + '</span></button>';
+        }
+      } else {
+        for (i = 1; i <= 30; i++) {
+          pg = juzStartPage(i);
+          out += '<button class="radio-row nav-row" type="button" data-to="' + (pg || 1) + '">' +
+            '<span class="nav-n">' + ar(i) + '</span>' +
+            '<span class="nav-t">الجزء ' + (JUZ_AR[i] || ar(i)) + '</span>' +
+            '<span class="nav-p">' + (pg ? ar(pg) : '') + '</span></button>';
+        }
+      }
+      body.innerHTML = out;
+    }
+    paint('surah');
+
+    back.addEventListener('click', function (e) {
+      if (e.target === back) { back.remove(); return; }
+      var tab = e.target.closest('[data-nav]');
+      if (tab) {
+        Array.prototype.forEach.call(back.querySelectorAll('[data-nav]'), function (b) {
+          b.setAttribute('aria-pressed', b === tab ? 'true' : 'false');
+        });
+        paint(tab.getAttribute('data-nav'));
+        return;
+      }
+      var row = e.target.closest('[data-to]');
+      if (row) { back.remove(); go('#/page/' + row.getAttribute('data-to')); }
+    });
+  }
+
+  /* ---------- the display sheet: the three things that change how it reads ---------- */
+  function openDisplaySheet() {
+    var back = document.createElement('div');
+    back.className = 'sheet-backdrop';
+    var fonts = '';
+    ['صغير', 'وسط', 'كبير', 'أكبر'].forEach(function (nm, i) {
+      fonts += '<button type="button" data-dsp="font" data-i="' + i + '" aria-pressed="' +
+        (state.fontSize === i) + '">' + nm + '</button>';
+    });
+    back.innerHTML =
+      '<div class="sheet" role="dialog" aria-modal="true">' +
+        '<div class="sheet-handle"></div>' +
+        '<div class="sheet-title">العرض</div>' +
+        '<div class="section-label">حجم الخط</div>' +
+        '<div class="seg" role="group" aria-label="حجم الخط" id="dsp-font">' + fonts + '</div>' +
+        '<div class="section-label">وضع القراءة</div>' +
+        '<div class="seg" role="group" aria-label="وضع القراءة" id="dsp-mode">' +
+          '<button type="button" data-dsp="mode" data-v="mushaf" aria-pressed="' + (state.mode === 'mushaf') + '">صفحة مصحف</button>' +
+          '<button type="button" data-dsp="mode" data-v="verses" aria-pressed="' + (state.mode === 'verses') + '">آية آية</button>' +
+        '</div>' +
+        '<div class="section-label">تلوين التجويد</div>' +
+        '<div class="seg" role="group" aria-label="تلوين التجويد" id="dsp-tj">' +
+          '<button type="button" data-dsp="tj" data-v="1" aria-pressed="' + (state.tajweed) + '">مُلوّن</button>' +
+          '<button type="button" data-dsp="tj" data-v="0" aria-pressed="' + (!state.tajweed) + '">عادي</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(back);
+    back.addEventListener('click', function (e) {
+      if (e.target === back) { back.remove(); return; }
+      var b = e.target.closest('[data-dsp]');
+      if (!b) return;
+      var kind = b.getAttribute('data-dsp');
+      if (kind === 'font') {
+        state.fontSize = +b.getAttribute('data-i');
+        store.set('fontSize', state.fontSize);
+        applyFontSize();
+        Array.prototype.forEach.call(back.querySelectorAll('#dsp-font button'), function (x) {
+          x.setAttribute('aria-pressed', +x.getAttribute('data-i') === state.fontSize);
+        });
+        if (state.view === 'read') renderRead();
+      } else if (kind === 'mode') {
+        state.mode = b.getAttribute('data-v');
+        store.set('mode', state.mode);
+        back.remove();
+        if (state.view === 'read') renderRead();
+      } else if (kind === 'tj') {
+        state.tajweed = b.getAttribute('data-v') === '1';
+        store.set('tajweed', state.tajweed);
+        if (state.tajweed) loadTajweed(function () {});
+        Array.prototype.forEach.call(back.querySelectorAll('#dsp-tj button'), function (x) {
+          x.setAttribute('aria-pressed', (x.getAttribute('data-v') === '1') === state.tajweed);
+        });
+        if (state.view === 'read') renderRead();
+      }
     });
   }
 
@@ -811,9 +965,11 @@
     setTopbar({
       title: surah(state.s).name,
       sub: '',
+      titleAction: openNavSheet,
       actions: [
-        { text: 'الفهرس', icon: ICON.list, onClick: function () { go('#/index'); } },
-        { text: 'المزيد', icon: ICON.more, onClick: function () { openMoreSheet(); } }
+        { label: 'بحث', icon: ICON.search, onClick: function () { go('#/search'); } },
+        { label: 'الاستماع', icon: ICON.head, onClick: function () { go('#/listen'); } },
+        { label: 'العرض', icon: ICON.palette, onClick: openDisplaySheet }
       ]
     });
 
