@@ -277,7 +277,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v46.0';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v47.0';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -1187,6 +1187,12 @@
     el.view.className = '';
 
     el.view.innerHTML =
+      '<div class="about-card">' +
+        '<h2>خط المصحف</h2>' +
+        '<p>رسم المصحف في هذا التطبيق بخط مجمع الملك فهد لطباعة المصحف الشريف، رواية حفص عن عاصم، ' +
+        'النسخة ٣٫٠ (KFGQPC Hafs V30)، يُستعمل كما أُنزل من المجمع بلا تعديل ولا تحويل، ' +
+        'والفضل في الرسم للمجمع.</p>' +
+      '</div>' +
       '<div class="about-card privacy-note">' +
         '<h2>مجاني، بلا إعلانات، بلا تتبع</h2>' +
         '<p>لا إعلانات، ولا تحليلات، ولا حساب، ولا نجمع أي بيانات عنك. ' +
