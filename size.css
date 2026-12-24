@@ -1,0 +1,26 @@
+/* ---------- controls you can actually hit on a phone (24 Dec 2026) ----------
+   Second pass: the first one (22 -> 27) was a nudge, not a fix. Size only:
+   the page, the type inside it and the mushaf layout are untouched. */
+.icon-btn { width: 52px; height: 52px; border-radius: 14px; }
+.icon-btn svg { width: 32px; height: 32px; }
+
+.tab { font-size: 15px; padding: 8px 4px 8px; gap: 4px; }
+.tab svg { width: 30px; height: 30px; }
+
+/* the colour key: bigger words, and chips that are really the size we ask for.
+   the old .chip rule carried padding 11px 12px, which with border-box held the
+   coloured square at 26x24 whatever width was set; padding goes to 0 here. */
+.legend-strip .strip-item { font-size: 15px; padding: 4px 3px; gap: 7px; }
+.legend-strip .strip-item .chip { width: 22px; height: 22px; padding: 0; border-radius: 6px; }
+.legend-row { font-size: 18px; padding: 15px 0 8px; }
+.legend-row .chip { width: 22px; height: 22px; padding: 0; border-radius: 6px; }
+.legend-count { font-size: 15px; padding: 4px 12px; }
+.legend-note { font-size: 15px; line-height: 1.95; }
+
+/* settings and titles on a real scale, so the eye has somewhere to land */
+.tb-title { font-size: 19px; }
+.tb-sub { font-size: 13px; }
+.srow { min-height: 58px; }
+.srow .t { font-size: 17px; }
+.srow .v { font-size: 15px; }
+.group-label, .section-label { font-size: 13px; }

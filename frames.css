@@ -1,0 +1,64 @@
+/* ---------- the page frame: the approved baseline, then seven printed shapes ----------
+   Border work only. No colour value, no glyph, no line of text is touched.
+   Every shape comes in two versions: coloured, and a single ink like a printed
+   mushaf. ?frame=1 … ?frame=7 opens the coloured one, ?frame=1i … ?frame=7i the
+   ink one. With no parameter the page keeps the frame it has on the live site. */
+
+/* the two colours a frame may use; the ink version sets both to the ink */
+html { --fr-a: var(--gold); --fr-b: var(--gold-line); }
+html[data-ink="1"] { --fr-a: var(--ink); --fr-b: var(--ink); }
+
+/* ---------- baseline: the frame he approved, the one on the live site ----------
+   The older frame block higher up design.css moved the four labels above the
+   frame; this file puts them back where the live page has them, so staging
+   begins exactly as the live page does. The baseline is always the gold frame. */
+html .m-page .m-frame { inset: 1.6%; border: 2px solid var(--gold); }
+html .m-page .m-frame::after { inset: 3px; border: 1px solid var(--gold-line); }
+html .m-page .m-inner { inset: 7.4%; border: 0; padding: .7% 1.8% .4%; }
+html .m-page .m-top {
+  position: static; top: auto; left: auto; right: auto;
+  height: 5%; margin: 0 0 1.4%; padding: 0;
+  border: 0; border-bottom: 1px solid var(--gold-line); background: transparent;
+}
+html .m-page .m-cart { font-size: calc(var(--pgw) * .024); padding: .7% 1.4%; border: 1px solid var(--gold-d); border-radius: 2px; }
+
+/* ---------- seven shapes, each from a printed mushaf tradition ----------
+   Each follows that tradition's structural habit: how many rules, how heavy,
+   how far apart, and whether the frame carries a head rule or corner blocks.
+   No publisher's ornament is copied. */
+
+/* 1 — مصري، على عادة المصحف الأميري: ثلاثة خطوط رفيعة متساوية، متباعدة بالتساوي */
+html[data-frame="1"] .m-page .m-frame { inset: 2.2%; border: 1px solid var(--fr-a); }
+html[data-frame="1"] .m-page .m-frame::after { content: ''; position: absolute; inset: 6px; border: 2px solid var(--fr-a); }
+html[data-frame="1"] .m-page .m-frame::before { content: ''; position: absolute; inset: 12px; border: 1px solid var(--fr-b); }
+
+/* 2 — مدني، على عادة مصحف المدينة النبوية: خطان رفيعان بينهما فسحة */
+html[data-frame="2"] .m-page .m-frame { inset: 2.4%; border: 2px solid var(--fr-a); }
+html[data-frame="2"] .m-page .m-frame::after { content: ''; position: absolute; inset: 7px; border: 1px solid var(--fr-b); }
+
+/* 3 — هندي، على عادة مصحف تاج: خط ثقيل من الخارج، وخط رفيع من الداخل */
+html[data-frame="3"] .m-page .m-frame { inset: 2.4%; border: 3px solid var(--fr-a); }
+html[data-frame="3"] .m-page .m-frame::after { content: ''; position: absolute; inset: 4px; border: 1px solid var(--fr-b); }
+
+/* 4 — عثماني، على عادة المصحف العثماني: خط واحد، وخط رأس يعقد صدر الصفحة */
+html[data-frame="4"] .m-page .m-frame { inset: 2.6%; border: 1px solid var(--fr-a); }
+html[data-frame="4"] .m-page .m-frame::after { content: ''; position: absolute; left: 0; right: 0; top: 11px; height: 1px; border: 0; background: var(--fr-b); }
+
+/* 5 — مغربي، على عادة المصحف المغربي: خط رفيع من الخارج، وخط أثقل من الداخل */
+html[data-frame="5"] .m-page .m-frame { inset: 2.2%; border: 1px solid var(--fr-b); }
+html[data-frame="5"] .m-page .m-frame::after { content: ''; position: absolute; inset: 6px; border: 2px solid var(--fr-a); }
+
+/* 6 — إيراني، على عادة المصحف الإيراني: خط واحد، وأربع حُجَر صغيرة في الأركان */
+html[data-frame="6"] .m-page .m-frame {
+  inset: 2.6%; border: 1px solid var(--fr-a);
+  background:
+    linear-gradient(var(--fr-a), var(--fr-a)) 0 0 / 9px 9px no-repeat,
+    linear-gradient(var(--fr-a), var(--fr-a)) 100% 0 / 9px 9px no-repeat,
+    linear-gradient(var(--fr-a), var(--fr-a)) 0 100% / 9px 9px no-repeat,
+    linear-gradient(var(--fr-a), var(--fr-a)) 100% 100% / 9px 9px no-repeat;
+}
+html[data-frame="6"] .m-page .m-frame::after { content: ''; position: absolute; inset: 0; border: 0; }
+
+/* 7 — حديث نظيف: خط واحد رفيع، ولا شيء غيره */
+html[data-frame="7"] .m-page .m-frame { inset: 3.6%; border: 1px solid var(--fr-a); }
+html[data-frame="7"] .m-page .m-frame::after { content: ''; position: absolute; inset: 0; border: 0; }

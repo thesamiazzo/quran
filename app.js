@@ -11,6 +11,12 @@
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var ar = function (n) { return String(n).replace(/\d/g, function (d) { return AR[+d]; }); };
+  function arCountPhrase(n, one, two, few, many) {
+    if (n === 1) return one;
+    if (n === 2) return two;
+    return ar(n) + ' ' + (n >= 3 && n <= 10 ? few : many);
+  }
+
   var pad3 = function (n) { return String(n).padStart(3, '0'); };
 
   var RECITERS = [
@@ -34,7 +40,7 @@
     { id: 'Abdurrahmaan_As-Sudais_192kbps', slug: 'sudais', folder: 'https://cdn.mp3quran.net/audio/abdulrahman-sudais/r1/', name: 'عبد الرحمن السديس', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'Abdullah_Matroud_128kbps', slug: 'abdullah-matrood', folder: 'https://cdn.mp3quran.net/audio/abdullah-matrood/r1/', name: 'عبد الله المطرود', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'Abdullaah_3awwaad_Al-Juhaynee_128kbps', slug: 'juhani', folder: 'https://cdn.mp3quran.net/audio/abdullah-juhani/r1/', name: 'عبد الله عواد الجهني', riwayah: 'حفص عن عاصم', g: 'm' },
-    { id: 'Muhsin_Al_Qasim_192kbps', slug: 'abdulmohsen-qasim', folder: 'https://cdn.mp3quran.net/audio/abdulmohsen-qasim/r1/', name: 'محسن القاسم', riwayah: 'حفص عن عاصم', g: 'm' },
+    { id: 'Muhsin_Al_Qasim_192kbps', slug: 'abdulmohsen-qasim', folder: 'https://cdn.mp3quran.net/audio/abdulmohsen-qasim/r1/', name: 'عبدالمحسن القاسم', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'Hudhaify_128kbps', slug: 'ali-hudhaifi', folder: 'https://cdn.mp3quran.net/audio/ali-hudhaifi/r1/', name: 'علي بن عبد الرحمن الحذيفي', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'Ali_Jaber_64kbps', slug: 'ali-jaber', folder: 'https://cdn.mp3quran.net/audio/ali-jaber/r1/', name: 'علي جابر', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'Fares_Abbad_64kbps', slug: 'fares-abbad', folder: 'https://cdn.mp3quran.net/audio/fares-abbad/r1/', name: 'فارس عباد', riwayah: 'حفص عن عاصم', g: 'm' },
@@ -112,7 +118,7 @@
     { id: 'muhammad-zubaidi-r1', slug: null, folder: 'https://cdn.mp3quran.net/audio/muhammad-zubaidi/r1/', name: 'محمد الزبيدي', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'abdelmoujib-benkirane-r1', slug: 'abdelmoujib-benkirane-warsh', folder: 'https://cdn.mp3quran.net/audio/abdelmoujib-benkirane/r1/', name: 'عبد المجيب بنكيران — ورش عن نافع', riwayah: 'ورش عن نافع', g: 'o' },
     { id: 'tareq-daawob-r1', slug: 'tareq-daawob-qalun', folder: 'https://cdn.mp3quran.net/audio/tareq-daawob/r1/', name: 'طارق عبدالغني دعوب — قالون عن نافع', riwayah: 'قالون عن نافع', g: 'o' },
-    { id: 'asim-luhaidan-r1', slug: null, folder: 'https://cdn.mp3quran.net/audio/asim-luhaidan/r1/', name: 'عاصم اللحیدان', riwayah: 'حفص عن عاصم', g: 'm' },
+    { id: 'asim-luhaidan-r1', slug: null, folder: 'https://cdn.mp3quran.net/audio/asim-luhaidan/r1/', name: 'عاصم اللحيدان', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'mahmoud-harfoush-r1', slug: null, folder: 'https://cdn.mp3quran.net/audio/mahmoud-harfoush/r1/', name: 'محمود حرفوش', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'mustapha-gharbi-r1', slug: null, folder: 'https://cdn.mp3quran.net/audio/mustapha-gharbi/r1/', name: 'مصطفى غربي — ورش عن نافع', riwayah: 'ورش عن نافع', g: 'o' },
     { id: 'nour-al-din-al-maslati-r1', slug: null, folder: 'https://cdn.mp3quran.net/audio/nour-al-din-al-maslati/r1/', name: 'نور الدين المسلاتي — قالون عن نافع', riwayah: 'قالون عن نافع', g: 'o' },
@@ -144,7 +150,7 @@
     { id: 'ahmad-deeban-r5', slug: null, folder: 'https://cdn.mp3quran.net/audio/ahmad-deeban/r5/', name: 'أحمد ديبان — قالون عن نافع', riwayah: 'قالون عن نافع', g: 'o' },
     { id: 'ahmad-deeban-r4', slug: null, folder: 'https://cdn.mp3quran.net/audio/ahmad-deeban/r4/', name: 'أحمد ديبان — البزي عن ابن كثير', riwayah: 'البزي عن ابن كثير', g: 'o' },
     { id: 'ahmad-deeban-r3', slug: null, folder: 'https://cdn.mp3quran.net/audio/ahmad-deeban/r3/', name: 'أحمد ديبان — قنبل عن ابن كثير', riwayah: 'قنبل عن ابن كثير', g: 'o' },
-    { id: 'ahmad-deeban-r2', slug: null, folder: 'https://cdn.mp3quran.net/audio/ahmad-deeban/r2/', name: 'أحمد ديبان — شعبة  عن عاصم', riwayah: 'شعبة  عن عاصم', g: 'o' },
+    { id: 'ahmad-deeban-r2', slug: null, folder: 'https://cdn.mp3quran.net/audio/ahmad-deeban/r2/', name: 'أحمد ديبان — شعبة عن عاصم', riwayah: 'شعبة عن عاصم', g: 'o' },
     { id: 'ahmad-deeban-r1', slug: 'ahmad-deeban', folder: 'https://cdn.mp3quran.net/audio/ahmad-deeban/r1/', name: 'أحمد ديبان', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'abdullah-kamel-r1', slug: null, folder: 'https://cdn.mp3quran.net/audio/abdullah-kamel/r1/', name: 'عبدالله كامل', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'peshawa-kurdi-r1', slug: 'peshawa-kurdi', folder: 'https://cdn.mp3quran.net/audio/peshawa-kurdi/r1/', name: 'بيشه وا قادر الكردي', riwayah: 'حفص عن عاصم', g: 'm' },
@@ -179,8 +185,8 @@
     { id: 'saber-abdulhakam-r8', slug: null, folder: 'https://cdn.mp3quran.net/audio/saber-abdulhakam/r8/', name: 'صابر عبدالحكم — برواية الدوري عن أبي عمرو', riwayah: 'برواية الدوري عن أبي عمرو', g: 'o' },
     { id: 'saber-abdulhakam-r7', slug: null, folder: 'https://cdn.mp3quran.net/audio/saber-abdulhakam/r7/', name: 'صابر عبدالحكم — شعبة عن عاصم', riwayah: 'شعبة عن عاصم', g: 'o' },
     { id: 'saber-abdulhakam-r5', slug: null, folder: 'https://cdn.mp3quran.net/audio/saber-abdulhakam/r5/', name: 'صابر عبدالحكم (مجوّد)', riwayah: 'حفص عن عاصم', g: 'j' },
-    { id: 'saber-abdulhakam-r4', slug: null, folder: 'https://cdn.mp3quran.net/audio/saber-abdulhakam/r4/', name: 'صابر عبدالحكم — الدوري عن أبي عمرو -التوسط-', riwayah: 'الدوري عن أبي عمرو -التوسط-', g: 'o' },
-    { id: 'saber-abdulhakam-r3', slug: null, folder: 'https://cdn.mp3quran.net/audio/saber-abdulhakam/r3/', name: 'صابر عبدالحكم — قالون عن نافع -بالقصر مع السكون-', riwayah: 'قالون عن نافع -بالقصر مع السكون-', g: 'o' },
+    { id: 'saber-abdulhakam-r4', slug: null, folder: 'https://cdn.mp3quran.net/audio/saber-abdulhakam/r4/', name: 'صابر عبدالحكم — الدوري عن أبي عمرو (التوسط)', riwayah: 'الدوري عن أبي عمرو (التوسط)', g: 'o' },
+    { id: 'saber-abdulhakam-r3', slug: null, folder: 'https://cdn.mp3quran.net/audio/saber-abdulhakam/r3/', name: 'صابر عبدالحكم — قالون عن نافع (بالقصر مع السكون)', riwayah: 'قالون عن نافع (بالقصر مع السكون)', g: 'o' },
     { id: 'saber-abdulhakam-r2', slug: null, folder: 'https://cdn.mp3quran.net/audio/saber-abdulhakam/r2/', name: 'صابر عبدالحكم', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'saber-abdulhakam-r1', slug: 'saber-abdulhakam', folder: 'https://cdn.mp3quran.net/audio/saber-abdulhakam/r1/', name: 'صابر عبدالحكم', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'saleh-sahood-r1', slug: 'saleh-sahood', folder: 'https://cdn.mp3quran.net/audio/saleh-sahood/r1/', name: 'صالح الصاهود', riwayah: 'حفص عن عاصم', g: 'm' },
@@ -208,7 +214,7 @@
     { id: 'abdulhadi-kanakeri-r1', slug: 'abdulhadi-kanakeri', folder: 'https://cdn.mp3quran.net/audio/abdulhadi-kanakeri/r1/', name: 'عبدالهادي أحمد كناكري', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'abdulwadood-haneef-r1', slug: 'abdulwadood-haneef', folder: 'https://cdn.mp3quran.net/audio/abdulwadood-haneef/r1/', name: 'عبدالودود حنيف', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'abdulwali-arkani-r1', slug: 'abdulwali-arkani', folder: 'https://cdn.mp3quran.net/audio/abdulwali-arkani/r1/', name: 'عبدالولي الأركاني', riwayah: 'حفص عن عاصم', g: 'm' },
-    { id: 'ali-hudhaifi-r3', slug: null, folder: 'https://cdn.mp3quran.net/audio/ali-hudhaifi/r3/', name: 'علي بن عبدالرحمن الحذيفي — شعبة  عن عاصم', riwayah: 'شعبة  عن عاصم', g: 'o' },
+    { id: 'ali-hudhaifi-r3', slug: null, folder: 'https://cdn.mp3quran.net/audio/ali-hudhaifi/r3/', name: 'علي بن عبدالرحمن الحذيفي — شعبة عن عاصم', riwayah: 'شعبة عن عاصم', g: 'o' },
     { id: 'ali-hudhaifi-r2', slug: null, folder: 'https://cdn.mp3quran.net/audio/ali-hudhaifi/r2/', name: 'علي بن عبدالرحمن الحذيفي — قالون عن نافع', riwayah: 'قالون عن نافع', g: 'o' },
     { id: 'ali-souissi-r1', slug: 'ali-souissi', folder: 'https://cdn.mp3quran.net/audio/ali-souissi/r1/', name: 'علي حجاج السويسي', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'imad-hafez-r1', slug: 'imad-hafez', folder: 'https://cdn.mp3quran.net/audio/imad-hafez/r1/', name: 'عماد زهير حافظ', riwayah: 'حفص عن عاصم', g: 'm' },
@@ -220,7 +226,7 @@
     { id: 'ahmad-naina-r1', slug: 'ahmad-naina', folder: 'https://cdn.mp3quran.net/audio/ahmad-naina/r1/', name: 'أحمد نعينع', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'waleed-naehi-r1', slug: 'waleed-naehi-qalun', folder: 'https://cdn.mp3quran.net/audio/waleed-naehi/r1/', name: 'وليد النائحي — قالون عن نافع من طريق أبي نشيط', riwayah: 'قالون عن نافع من طريق أبي نشيط', g: 'o' },
     { id: 'yasser-qurashi-r1', slug: null, folder: 'https://cdn.mp3quran.net/audio/yasser-qurashi/r1/', name: 'ياسر القرشي', riwayah: 'حفص عن عاصم', g: 'm' },
-    { id: 'yasser-mazrouei-r1', slug: null, folder: 'https://cdn.mp3quran.net/audio/yasser-mazrouei/r1/', name: 'ياسر المزروعي  — قراءة يعقوب الحضرمي بروايتي رويس وروح', riwayah: 'قراءة يعقوب الحضرمي بروايتي رويس وروح', g: 'o' },
+    { id: 'yasser-mazrouei-r1', slug: null, folder: 'https://cdn.mp3quran.net/audio/yasser-mazrouei/r1/', name: 'ياسر المزروعي — قراءة يعقوب الحضرمي بروايتي رويس وروح', riwayah: 'قراءة يعقوب الحضرمي بروايتي رويس وروح', g: 'o' },
     { id: 'yahya-hawwa-r1', slug: null, folder: 'https://cdn.mp3quran.net/audio/yahya-hawwa/r1/', name: 'يحيى حوا', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'yousef-shoaey-r1', slug: null, folder: 'https://cdn.mp3quran.net/audio/yousef-shoaey/r1/', name: 'يوسف الشويعي', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'abdullah-abdal-r1', slug: null, folder: 'https://cdn.mp3quran.net/audio/abdullah-abdal/r1/', name: 'عبدالله عبدل', riwayah: 'حفص عن عاصم', g: 'm' },
@@ -289,7 +295,15 @@
     playing: null,       // { s: surahNumber, a: ayahNumber }
     selected: null,      // ayah number selected in reading view
     reciter: store.get('reciter', 'Alafasy_128kbps'),
-    fontSize: store.get('fontSize', 1),
+    // the app shipped its text a step too small for him, so the default is the
+    // large step, and a copy that saved a smaller one is raised to it once.
+    // a later choice of his own is kept as he left it.
+    fontSize: (function () {
+      var f = store.get('fontSize', 2);
+      if (!store.get('fsLarge', false) && f < 2) { f = 2; store.set('fontSize', f); }
+      store.set('fsLarge', true);
+      return f;
+    })(),
     theme: store.get('theme', 'light'),
     marks: store.get('marks', []),
     query: '',
@@ -303,6 +317,7 @@
     timings: {},
     tjData: null,
     mushaf: null,
+    wq: null,
     page: store.get('page', null),
     hisn: null,
     hisnQuery: '',
@@ -367,6 +382,42 @@
   // Order: memory, then Cache Storage, then the old localStorage path (so text
   // stored by an earlier build is still served), then the network.
   var surahMem = {};
+  /* The source itself holds no text for some ayahs. data/source-gaps.json
+     lists them per edition, so an empty answer can say so instead of blaming
+     the connection. The file carries how each entry was checked. */
+  var GAPS = null, gapsP = null;
+  var GAP_TAFSIR_MSG = 'هذه الطبعة لا تشمل هذه الآية. جرّب تفسيرًا آخر.';
+  var GAP_TRANS_MSG = 'هذه الترجمة لا تشمل هذه الآية. جرّب ترجمة أخرى.';
+  function loadGaps() {
+    if (GAPS) return Promise.resolve(GAPS);
+    if (!gapsP) {
+      gapsP = fetch('data/source-gaps.json').then(function (r) { return r.json(); })
+        .then(function (d) { GAPS = d || {}; return GAPS; })
+        .catch(function () { GAPS = {}; return GAPS; });
+    }
+    return gapsP;
+  }
+  function isSourceGap(kind, id, s, a) {
+    var d = GAPS && GAPS[kind];
+    if (!d || !d.editions) return false;
+    for (var i = 0; i < d.editions.length; i++) {
+      if (String(d.editions[i].id) === String(id)) {
+        return (d.editions[i].missing || []).indexOf(s + ':' + a) !== -1;
+      }
+    }
+    return false;
+  }
+  function showEmpty(kind, id, s, a, retryMsg) {
+    loadGaps().then(function () {
+      var doc = document.getElementById('doc');
+      if (!doc) return;
+      var msg = isSourceGap(kind, id, s, a)
+        ? (kind === 'tafsir' ? GAP_TAFSIR_MSG : GAP_TRANS_MSG)
+        : retryMsg;
+      doc.innerHTML = '<div class="loading">' + msg + '</div>';
+    });
+  }
+
   function fetchSurahText(kind, id, s) {
     var key = 'surah-' + kind + '-' + id + '-' + s;
     if (surahMem[key]) return Promise.resolve(surahMem[key]);
@@ -398,6 +449,25 @@
         return map;
       });
     });
+  }
+
+  /* The tafsir arrives hard-wrapped: the source puts every paragraph on its
+     own line, and الكهف ١ alone carries 38 line ends. Rendered one <br> per
+     line the text never runs, so the lines come out short and uneven and the
+     punctuation falls where the print happened to break. Join the lines of a
+     paragraph into running text and keep only the breaks the source means,
+     the blank ones between paragraphs. */
+  function reflow(text) {
+    var paras = [], para = [];
+    String(text || '').replace(/\r/g, '').split('\n').forEach(function (line) {
+      var l = line.replace(/[ \t\u00a0]+/g, ' ').trim();
+      if (!l) { if (para.length) { paras.push(para.join(' ')); para = []; } return; }
+      para.push(l);
+    });
+    if (para.length) paras.push(para.join(' '));
+    // the source sets a space before its punctuation, so the page reads
+    // «أولها وآخرها ،» where Arabic sets the comma against the word
+    return paras.map(function (t) { return t.replace(/[ \t]+([،:؛.؟!])/g, '$1'); });
   }
 
   function tafsirText(id, s, a) {
@@ -535,6 +605,16 @@
     pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>',
     list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19.5" cy="18" r="1.6"/></svg>',
     trans: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17"/><path d="M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>'
+,
+    more: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>',
+    palette: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="9.5" r="1.4"/><circle cx="15" cy="9.5" r="1.4"/><circle cx="12" cy="15" r="1.4"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M5.5 15.5H4.8A1.8 1.8 0 0 1 3 13.7V4.8A1.8 1.8 0 0 1 4.8 3h8.9a1.8 1.8 0 0 1 1.8 1.8V5.5"/></svg>',
+    head: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15.5V12a8 8 0 0 1 16 0v3.5"/><rect x="3" y="14" width="4.5" height="7" rx="1.6"/><rect x="16.5" y="14" width="4.5" height="7" rx="1.6"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="7.6" y="5" width="3.4" height="14" rx="1.2"/><rect x="13" y="5" width="3.4" height="14" rx="1.2"/></svg>',
+    repeat1: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.2A4.2 4.2 0 0 1 9.2 5H18"/><path d="M15.4 2.6 18 5l-2.6 2.4"/><path d="M19 14.8A4.2 4.2 0 0 1 14.8 19H6"/><path d="M8.6 21.4 6 19l2.6-2.4"/><path d="M11.2 10.8l1.7-1.1v5.7"/></svg>',
+    shuffle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5h3.6l9.4 11h3.6"/><path d="M17.6 3.9 20.5 6.5l-2.9 2.6"/><path d="M3.5 17.5h3.6l9.4-11h3.6"/><path d="M17.6 14.9l2.9 2.6-2.9 2.6"/></svg>',
+    chain: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 11.5h16"/><path d="M4 17h7"/><path d="M19 13.4v1.7a2.6 2.6 0 0 1-2.6 2.6h-4.2"/><path d="M14.4 15.5l-2.4 2.2 2.4 2.2"/></svg>',
+    chevL: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>'
   };
 
   /* ---------------- chrome ---------------- */
@@ -544,14 +624,25 @@
       n.parentNode.removeChild(n);
     });
     el.tbTitle.textContent = opts.title;
+    if (opts.titleAction) {
+      el.tbTitle.classList.add('tb-title-btn');
+      el.tbTitle.setAttribute('role', 'button');
+      el.tbTitle.setAttribute('tabindex', '0');
+      el.tbTitle.onclick = opts.titleAction;
+    } else {
+      el.tbTitle.classList.remove('tb-title-btn');
+      el.tbTitle.removeAttribute('role');
+      el.tbTitle.removeAttribute('tabindex');
+      el.tbTitle.onclick = null;
+    }
     el.tbSub.textContent = opts.sub || '';
     el.tbActions.innerHTML = '';
     (opts.actions || []).forEach(function (a) {
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'icon-btn';
-      b.setAttribute('aria-label', a.label);
-      b.innerHTML = a.icon;
+      b.className = a.text ? 'tb-text' : 'icon-btn';
+      b.setAttribute('aria-label', a.label || a.text);
+      b.innerHTML = (a.icon || '') + (a.text ? '<span>' + a.text + '</span>' : '');
       b.addEventListener('click', a.onClick);
       el.tbActions.appendChild(b);
     });
@@ -565,8 +656,246 @@
   }
 
   function setTab(tab) {
+    if (!el.tabbar.querySelector('.tab[data-tab="' + tab + '"]')) tab = 'more';
     Array.prototype.forEach.call(el.tabbar.querySelectorAll('.tab'), function (b) {
       b.classList.toggle('active', b.dataset.tab === tab);
+    });
+    if (typeof updateReaderBar === 'function') updateReaderBar();
+  }
+
+  /* ---------- the reader bar ----------
+     The player's controls live in the title bar, which is sticky, so they are
+     in reach on every page of the reading view and never scroll away. Three
+     modes, and none of them stops by itself: one surah repeats, shuffle refills
+     its bag, and continuous wraps past an-Nas back to al-Fatiha. */
+  var RBAR = null;
+  function readerBar() {
+    if (RBAR) return RBAR;
+    var d = document.createElement('div');
+    d.id = 'rbar';
+    d.className = 'rbar';
+    d.setAttribute('role', 'group');
+    d.setAttribute('aria-label', 'الاستماع');
+    d.innerHTML =
+      '<button type="button" class="rb-play" data-rb="play">' +
+        '<span class="rb-ico">' + ICON.play + '</span>' + '<span class="rb-lbl">تشغيل</span></button>' +
+      '<button type="button" class="rb-mode" data-rb="one" aria-pressed="false">' +
+        '<span class="rb-ico">' + ICON.repeat1 + '</span>' + '<span class="rb-lbl">السورة</span></button>' +
+      '<button type="button" class="rb-mode" data-rb="shuffle" aria-pressed="false">' +
+        '<span class="rb-ico">' + ICON.shuffle + '</span>' + '<span class="rb-lbl">عشوائي</span></button>' +
+      '<button type="button" class="rb-mode" data-rb="all" aria-pressed="false">' +
+        '<span class="rb-ico">' + ICON.chain + '</span>' + '<span class="rb-lbl">متصل</span></button>';
+    d.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-rb]');
+      if (!b) return;
+      var k = b.getAttribute('data-rb');
+      if (k === 'play') { readerPlay(); return; }
+      setRepeatMode(k);
+    });
+    if (el.topbar) el.topbar.appendChild(d); else document.body.appendChild(d);
+    RBAR = d;
+    return d;
+  }
+
+  // the first ayah of a surah that falls on this page or the next one after it
+  function firstAyahOnPage(s, pg) {
+    var pages = state.pages || {}, n = surah(s).verses.length, a, p;
+    for (a = 1; a <= n; a++) {
+      p = pages[s + ':' + a];
+      if (p && p >= pg) return a;
+    }
+    return 1;
+  }
+
+  function readerPlay() {
+    if (!state.playing) {
+      var s0 = state.s, a0 = 1;
+      if (state.mode === 'mushaf' && state.page) a0 = firstAyahOnPage(s0, state.page);
+      playAyah(s0, a0);
+      return;
+    }
+    if (el.audio.paused) el.audio.play(); else el.audio.pause();
+  }
+
+  function setRepeatMode(k) {
+    if (state.repeat === k) {
+      state.repeat = 'off';
+      store.set('repeat', 'off');
+      planNext();
+      updateReaderBar();
+      return;
+    }
+    state.repeat = k;
+    store.set('repeat', k);
+    if (k === 'shuffle') state.shufBag = [];
+    planNext();
+    updateReaderBar();
+    if (!state.playing) playAyah(state.s, 1);
+    else if (el.audio.paused) el.audio.play();
+  }
+
+  function updateReaderBar() {
+    var bar = readerBar();
+    var on = state.view === 'read';
+    bar.classList.toggle('on', on);
+    if (el.player) el.player.classList.toggle('slim', on);
+    if (!on) return;
+    var playing = !!state.playing && !el.audio.paused;
+    var pb = bar.querySelector('[data-rb="play"]');
+    pb.querySelector('.rb-ico').innerHTML = playing ? ICON.pause : ICON.play;
+    pb.querySelector('.rb-lbl').textContent = playing ? 'إيقاف مؤقت' : (state.playing ? 'متابعة' : 'تشغيل');
+    ['one', 'shuffle', 'all'].forEach(function (k) {
+      var b = bar.querySelector('[data-rb="' + k + '"]');
+      if (b) b.setAttribute('aria-pressed', state.repeat === k ? 'true' : 'false');
+    });
+  }
+
+  /* ---------- one sheet to get anywhere ----------
+     The title in the reading view is a button. It opens a sheet with three
+     tabs: the 114 surahs, the 30 juz, and a page number to type. The page tab
+     is the jump that did not exist before. */
+  function juzStartPage(n) {
+    var m = state.mushaf || {};
+    for (var p = 1; p <= 604; p++) { if (m[p] && m[p].j === n) return p; }
+    return null;
+  }
+
+  function openNavSheet() {
+    var back = document.createElement('div');
+    back.className = 'sheet-backdrop';
+    back.innerHTML =
+      '<div class="sheet sheet-tall" role="dialog" aria-modal="true">' +
+        '<div class="sheet-handle"></div>' +
+        '<div class="sheet-title">انتقل إلى</div>' +
+        '<div class="seg nav-seg" role="group" aria-label="نوع الانتقال">' +
+          '<button type="button" data-nav="surah" aria-pressed="true">السور</button>' +
+          '<button type="button" data-nav="juz" aria-pressed="false">الأجزاء</button>' +
+          '<button type="button" data-nav="page" aria-pressed="false">الصفحة</button>' +
+        '</div>' +
+        '<div class="sheet-scroll" id="nav-body"></div>' +
+      '</div>';
+    document.body.appendChild(back);
+
+    var body = back.querySelector('#nav-body');
+    function paint(kind) {
+      if (kind === 'page') {
+        var cur = state.page || 1;
+        body.innerHTML =
+          '<div class="nav-page">' +
+            '<label for="nav-pg">رقم الصفحة، من ١ إلى ٦٠٤</label>' +
+            '<input id="nav-pg" type="number" inputmode="numeric" min="1" max="604" value="' + cur + '">' +
+            '<button type="button" class="link-btn" id="nav-go">انتقل إلى الصفحة</button>' +
+          '</div>';
+        var inp = body.querySelector('#nav-pg');
+        var jump = function () {
+          var n = parseInt(inp.value, 10);
+          if (!n || n < 1) n = 1;
+          if (n > PAGES_TOTAL) n = PAGES_TOTAL;
+          back.remove();
+          go('#/page/' + n);
+        };
+        body.querySelector('#nav-go').addEventListener('click', jump);
+        inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') jump(); });
+        return;
+      }
+      var out = '', i, pg;
+      if (kind === 'surah') {
+        var sp = surahStartPages();
+        for (i = 1; i <= 114; i++) {
+          pg = sp[i];
+          out += '<button class="radio-row nav-row" type="button" data-to="' + (pg || 1) + '">' +
+            '<span class="nav-n">' + ar(i) + '</span>' +
+            '<span class="nav-t">سورة ' + esc(surah(i).name) + '</span>' +
+            '<span class="nav-p">' + (pg ? ar(pg) : '') + '</span></button>';
+        }
+      } else {
+        for (i = 1; i <= 30; i++) {
+          pg = juzStartPage(i);
+          out += '<button class="radio-row nav-row" type="button" data-to="' + (pg || 1) + '">' +
+            '<span class="nav-n">' + ar(i) + '</span>' +
+            '<span class="nav-t">الجزء ' + (JUZ_AR[i] || ar(i)) + '</span>' +
+            '<span class="nav-p">' + (pg ? ar(pg) : '') + '</span></button>';
+        }
+      }
+      body.innerHTML = out;
+    }
+    paint('surah');
+
+    back.addEventListener('click', function (e) {
+      if (e.target === back) { back.remove(); return; }
+      var tab = e.target.closest('[data-nav]');
+      if (tab) {
+        Array.prototype.forEach.call(back.querySelectorAll('[data-nav]'), function (b) {
+          b.setAttribute('aria-pressed', b === tab ? 'true' : 'false');
+        });
+        paint(tab.getAttribute('data-nav'));
+        return;
+      }
+      var row = e.target.closest('[data-to]');
+      if (row) { back.remove(); go('#/page/' + row.getAttribute('data-to')); }
+    });
+  }
+
+  /* ---------- the display sheet: the three things that change how it reads ---------- */
+  function openDisplaySheet() {
+    var back = document.createElement('div');
+    back.className = 'sheet-backdrop';
+    var fonts = '';
+    ['صغير', 'وسط', 'كبير', 'أكبر'].forEach(function (nm, i) {
+      fonts += '<button type="button" data-dsp="font" data-i="' + i + '" aria-pressed="' +
+        (state.fontSize === i) + '">' + nm + '</button>';
+    });
+    back.innerHTML =
+      '<div class="sheet" role="dialog" aria-modal="true">' +
+        '<div class="sheet-handle"></div>' +
+        '<div class="sheet-title">العرض</div>' +
+        '<div class="section-label">حجم الخط</div>' +
+        '<div class="seg" role="group" aria-label="حجم الخط" id="dsp-font">' + fonts + '</div>' +
+        (state.mode === 'mushaf'
+          ? '<p class="sheet-note" id="dsp-note">صفحة المصحف مرسومة بحجمها المطبوع، فلا تكبر ولا تصغر مع هذا الزر. ' +
+            'للحجم الحقيقي حوّل إلى «آية آية».</p>'
+          : '') +
+        '<div class="section-label">وضع القراءة</div>' +
+        '<div class="seg" role="group" aria-label="وضع القراءة" id="dsp-mode">' +
+          '<button type="button" data-dsp="mode" data-v="mushaf" aria-pressed="' + (state.mode === 'mushaf') + '">صفحة مصحف</button>' +
+          '<button type="button" data-dsp="mode" data-v="verses" aria-pressed="' + (state.mode === 'verses') + '">آية آية</button>' +
+        '</div>' +
+        '<div class="section-label">تلوين التجويد</div>' +
+        '<div class="seg" role="group" aria-label="تلوين التجويد" id="dsp-tj">' +
+          '<button type="button" data-dsp="tj" data-v="1" aria-pressed="' + (state.tajweed) + '">مُلوّن</button>' +
+          '<button type="button" data-dsp="tj" data-v="0" aria-pressed="' + (!state.tajweed) + '">عادي</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(back);
+    back.addEventListener('click', function (e) {
+      if (e.target === back) { back.remove(); return; }
+      var b = e.target.closest('[data-dsp]');
+      if (!b) return;
+      var kind = b.getAttribute('data-dsp');
+      if (kind === 'font') {
+        state.fontSize = +b.getAttribute('data-i');
+        store.set('fontSize', state.fontSize);
+        applyFontSize();
+        Array.prototype.forEach.call(back.querySelectorAll('#dsp-font button'), function (x) {
+          x.setAttribute('aria-pressed', +x.getAttribute('data-i') === state.fontSize);
+        });
+        var note = back.querySelector('#dsp-note');
+        if (note) { note.classList.add('nudge'); setTimeout(function () { note.classList.remove('nudge'); }, 700); }
+        if (state.view === 'read') renderRead();
+      } else if (kind === 'mode') {
+        state.mode = b.getAttribute('data-v');
+        store.set('mode', state.mode);
+        back.remove();
+        if (state.view === 'read') renderRead();
+      } else if (kind === 'tj') {
+        state.tajweed = b.getAttribute('data-v') === '1';
+        store.set('tajweed', state.tajweed);
+        if (state.tajweed) loadTajweed(function () {});
+        Array.prototype.forEach.call(back.querySelectorAll('#dsp-tj button'), function (x) {
+          x.setAttribute('aria-pressed', (x.getAttribute('data-v') === '1') === state.tajweed);
+        });
+        if (state.view === 'read') renderRead();
+      }
     });
   }
 
@@ -636,7 +965,7 @@
         '<span class="surah-meta">' + s.type + ' · ' + ar(s.verses.length) + ' ' + ayahWord(s.verses.length) + '</span></span>' +
         '</button></li>';
     });
-    if (!out) out = '<li><div class="empty">لا توجد سورة بهذا الاسم</div></li>';
+    if (!out) out = '<li><div class="empty">لا توجد سورة بهذا الاسم.</div></li>';
     return out;
   }
 
@@ -680,35 +1009,13 @@
       }
     }
     setTopbar({
-      title: headTitle,
-      sub: headSub,
+      title: surah(state.s).name,
+      sub: '',
+      titleAction: openNavSheet,
       actions: [
-        { label: 'فهرس السور', icon: ICON.list, onClick: function () { go('#/index'); } },
-        {
-          label: 'وضع العرض', icon: ICON.book, onClick: function () {
-            state.mode = state.mode === 'mushaf' ? 'verses' : 'mushaf';
-            store.set('mode', state.mode);
-            renderRead();
-          }
-        },
-        {
-          label: 'تلوين التجويد', icon: ICON.compass, onClick: function () {
-            state.tajweed = !state.tajweed;
-            store.set('tajweed', state.tajweed);
-            if (state.tajweed) loadTajweed(function () { if (state.view === 'read' && state.s === s) renderRead(); });
-            else renderRead();
-          }
-        },
-        {
-          label: 'حجم الخط', icon: ICON.text, onClick: function () {
-            state.fontSize = (state.fontSize + 1) % FONT_SIZES.length;
-            store.set('fontSize', state.fontSize);
-            applyFontSize();
-          }
-        },
-        {
-          label: 'استمع للسورة', icon: ICON.play, onClick: function () { playAyah(s, 1); }
-        }
+        { label: 'بحث', icon: ICON.search, onClick: function () { go('#/search'); } },
+        { label: 'الاستماع', icon: ICON.head, onClick: function () { go('#/listen'); } },
+        { label: 'العرض', icon: ICON.palette, onClick: openDisplaySheet }
       ]
     });
 
@@ -717,9 +1024,9 @@
       return;
     }
 
-    var html = legendStrip();
+    var html = keyBtn(true);
     if (su.basmala) {
-      html += '<div class="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
+      html += '<div class="basmala">' + (su.basmalaText || BASMALA) + '</div>';
     }
     html += '<div class="verses" id="verses">';
     su.verses.forEach(function (t, i) {
@@ -800,7 +1107,7 @@
       '<div class="section-label">ابدأ الاستماع من سورة</div>' +
       '<p class="hint">يبدأ التشغيل من أول آية في السورة، ثم يكمل وحده حتى نهايتها. ' +
       'للتشغيل من آية معيّنة، افتح السورة واضغط على الآية. ' +
-      'أثناء التلاوة يُضاء موضع الكلمة المقروءة، ويُضاء الآية كاملة حين لا يكون التوقيت دقيقًا.</p>' +
+      'أثناء التلاوة يُضاء موضع الكلمة المقروءة، وتُضاء الآية كاملة حين لا يكون التوقيت دقيقًا.</p>' +
       '<div class="chips">';
     state.data.surahs.forEach(function (s) {
       html += '<button class="chip" type="button" data-act="playsurah" data-s="' + s.n + '">' +
@@ -859,6 +1166,9 @@
     state.view = 'about';
     setTab('settings');
     setTopbar({ title: 'عن التطبيق' });
+    if (!state.editions) {
+      getEditions().then(function () { if (state.view === 'about') renderAbout(); }).catch(function () {});
+    }
     el.view.className = '';
 
     el.view.innerHTML =
@@ -867,7 +1177,7 @@
         '<p>لا إعلانات، ولا تحليلات، ولا حساب، ولا نجمع أي بيانات عنك. ' +
         'آخر موضع قراءة، والعلامات، واختيار القارئ وحجم الخط تُحفظ على جهازك وحده، ' +
         'ولا تُرسل إلى أي جهة.</p>' +
-        '<p>لا يوجد حساب ولا مزامنة سحابية: المزامنة تحتاج حساباً وخادماً وتتبّعاً، وقد وعدناك بلا حساب ولا تتبع. ' +
+        '<p>لا يوجد حساب ولا مزامنة سحابية: المزامنة تحتاج حسابًا وخادمًا وتتبّعًا، وقد وعدناك بلا حساب ولا تتبع. ' +
         'لذلك تُحفظ العلامات على جهازك، ويمكنك تصديرها واستعادتها من الإعدادات.</p>' +
         '<p>الاتصال بالإنترنت يُستخدم للمحتوى وحده: صوت التلاوة من mp3quran.net، ' +
         'والتفسير من Quran.com، والترجمة وقائمة اللغات من AlQuran Cloud، وتوقيتات الكلمات من huggingface.co. ' +
@@ -882,8 +1192,8 @@
         '<h2>التفسير والترجمة</h2>' +
         '<p>اضغط على أي آية ثم «التفسير» أو «الترجمة». التفاسير المتاحة: ' +
         TAFSIRS.map(function (t) { return t.name; }).join('، ') + '.</p>' +
-        '<p>الترجمات تُقدَّم من AlQuran Cloud، ويشمل ما يخدمه فعلاً ' +
-        (state.editions ? ar(state.editions.length) + ' ترجمة في ' + ar(Object.keys(state.editions.reduce(function (o, e) { o[e.language] = 1; return o; }, {})).length) + ' لغة' : 'أكثر من مئة ترجمة في عشرات اللغات') +
+        '<p>الترجمات تُقدَّم من AlQuran Cloud، ويعرض الآن ' +
+        (state.editions ? arCountPhrase(state.editions.length, 'ترجمة واحدة', 'ترجمتان', 'ترجمات', 'ترجمة') + ' في ' + arCountPhrase(Object.keys(state.editions.reduce(function (o, e) { o[e.language] = 1; return o; }, {})).length, 'لغة واحدة', 'لغتان', 'لغات', 'لغة') : 'ترجمات في عشرات اللغات') +
         '. اختر اللغة من داخل شاشة الترجمة.</p>' +
       '</div>' +
 
@@ -943,7 +1253,7 @@
         'يرجى متابعة التحديثات على tanzil.net/updates.</p>' +
         '<p style="font-size:12.5px">نص القرآن هنا هو نص تنزيل بالرسم العثماني، ' +
         'وهو نص مُراجع ومُدقّق ومطابق لمصحف المدينة النبوية، وعدد آياته ٦٢٣٦ آية. ' +
-        'لذلك يبقى النص صحيحاً كاملاً حتى لو لم تكن تلاوة قارئ معيّن متوفرة.</p>' +
+        'لذلك يبقى النص صحيحًا كاملًا حتى لو لم تكن تلاوة قارئ معيّن متوفرة.</p>' +
       '</div>' +
 
       '<div class="about-card">' +
@@ -1141,11 +1451,11 @@
     if (p.a !== cur) { p.a = cur; store.set('last', { s: p.s, a: cur }); markPlaying(cur); updatePlayer(); }
     if (state.mode === 'mushaf' && state.view === 'read' && !el.audio.paused) {
       var want = pageOfVerse(p.s, cur);
-      if (want && state.page && want !== state.page) {
+      if (want && state.page && want > state.page) {
         state.page = want;
         state.pageSurah = p.s;
         store.set('page', want);
-        if (location.hash !== '#/page/' + want) { try { history.replaceState(null, '', '#/page/' + want); } catch (e) {} }
+        if (location.hash !== '#/page/' + want) { try { history.replaceState(null, '', location.pathname + location.search + '#/page/' + want); } catch (e) {} }
         lastPaint = { a: -1, w: -2 };
         renderRead();
         paintAyah(cur, wi);   // light the ayah on the page we just turned to
@@ -1332,7 +1642,7 @@
           state.page = pg;
           state.pageSurah = s;
           store.set('page', pg);
-          if (location.hash !== '#/page/' + pg) { try { history.replaceState(null, '', '#/page/' + pg); } catch (e) {} }
+          if (location.hash !== '#/page/' + pg) { try { history.replaceState(null, '', location.pathname + location.search + '#/page/' + pg); } catch (e) {} }
         }
       }
       renderRead();
@@ -1349,8 +1659,8 @@
     if (next == null) { stopPlayback(); return; }
     playSurahNext(next);
   });
-  el.audio.addEventListener('play', function () { setPlayingIcon(true); });
-  el.audio.addEventListener('pause', function () { setPlayingIcon(false); });
+  el.audio.addEventListener('play', function () { setPlayingIcon(true); updateReaderBar(); });
+  el.audio.addEventListener('pause', function () { setPlayingIcon(false); updateReaderBar(); });
   el.audio.addEventListener('timeupdate', function () {
     var d = el.audio.duration;
     if (d && isFinite(d)) el.progress.style.width = (el.audio.currentTime / d * 100).toFixed(1) + '%';
@@ -1419,20 +1729,26 @@
     var node = document.getElementById('a' + a);
     if (node) node.classList.add('selected');
     var marked = isMarked(state.s, a);
+    var s = state.s;
 
     var back = document.createElement('div');
     back.className = 'sheet-backdrop';
     back.innerHTML =
-      '<div class="sheet" role="dialog" aria-modal="true">' +
+      '<div class="sheet sheet-ayah" role="dialog" aria-modal="true">' +
         '<div class="sheet-handle"></div>' +
-        '<div class="sheet-title">سورة ' + esc(surah(state.s).name) + ' · الآية ' + ar(a) + '</div>' +
-        '<button class="sheet-btn" type="button" data-sheet="play">' + ICON.play + '<span>تشغيل من هنا</span></button>' +
-        '<button class="sheet-btn" type="button" data-sheet="tafsir">' + ICON.tafsir + '<span>التفسير</span></button>' +
-        '<button class="sheet-btn" type="button" data-sheet="trans">' + ICON.trans + '<span>الترجمة</span></button>' +
-        '<button class="sheet-btn" type="button" data-sheet="mark">' +
-          (marked ? ICON.bookmarkOn : ICON.bookmark) +
-          '<span>' + (marked ? 'إزالة العلامة' : 'حفظ العلامة') + '</span></button>' +
-        '<button class="sheet-btn" type="button" data-sheet="close"><span style="padding-inline-start:32px">إغلاق</span></button>' +
+        '<div class="sheet-title">الآية ' + ar(a) + ' · سورة ' + esc(surah(s).name) + '</div>' +
+        '<div class="ayah-txt">' + esc(surah(s).verses[a - 1]) + '</div>' +
+        '<div class="chips">' +
+          '<button class="chip-btn" type="button" data-sheet="tafsir">' + ICON.tafsir + '<span>تفسير</span></button>' +
+          '<button class="chip-btn" type="button" data-sheet="copy">' + ICON.copy + '<span>نسخ</span></button>' +
+          '<button class="chip-btn" type="button" data-sheet="mark">' +
+            (marked ? ICON.bookmarkOn : ICON.bookmark) +
+            '<span>' + (marked ? 'إزالة العلامة' : 'علامة') + '</span></button>' +
+          '<button class="chip-btn" type="button" data-sheet="play">' + ICON.head + '<span>استماع</span></button>' +
+        '</div>' +
+        '<div class="asrc">التفسير يُفتح من مصدره المذكور تحت كل قول، ولا يُكتب هنا شيء بغير مصدر.</div>' +
+        '<div class="astrip"><button type="button" data-sheet="trans">الترجمة</button>' +
+          '<button type="button" data-sheet="close">إغلاق</button></div>' +
       '</div>';
     document.body.appendChild(back);
 
@@ -1440,15 +1756,208 @@
       var b = e.target.closest('[data-sheet]');
       if (!b) { if (e.target === back) closeSheet(); return; }
       var act = b.dataset.sheet;
-      var s = state.s;
       if (act === 'play') { playAyah(s, a); closeSheet(); }
-      else if (act === 'tafsir') { closeSheet(); go('#/tafsir/' + s + '/' + a); }
+      else if (act === 'tafsir') { closeSheet(); openTafsirOverlay(s, a); }
       else if (act === 'trans') { closeSheet(); go('#/trans/' + s + '/' + a); }
+      else if (act === 'copy') {
+        var text = surah(s).verses[a - 1] + ' — سورة ' + surah(s).name + '، الآية ' + ar(a);
+        var done = function () {
+          b.querySelector('span').textContent = 'تم النسخ';
+          setTimeout(function () { closeSheet(); }, 700);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () {});
+        } else {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); done(); } catch (err) {}
+          document.body.removeChild(ta);
+        }
+      }
       else if (act === 'mark') {
         toggleMark(s, a);
         closeSheet();
         if (state.view === 'marks') renderMarks();
       } else closeSheet();
+    });
+  }
+
+  /* ---------------- the tafsir over the page ----------------
+     Opening the tafsir used to leave the page and come back to the top of it.
+     Now it opens in a sheet over the page he is on: the page stays mounted
+     underneath, untouched, so closing the sheet puts him back on the very
+     line he was reading. From inside the sheet he can ask for the tafsir
+     under the ayah itself instead, which is how a printed tafsir sits. */
+  function openTafsirOverlay(s, a) {
+    var back = document.createElement('div');
+    back.className = 'sheet-backdrop tf-back';
+    back.innerHTML =
+      '<div class="sheet sheet-tafsir" role="dialog" aria-modal="true">' +
+        '<div class="sheet-handle"></div>' +
+        '<div class="tf-head">' +
+          '<div class="sheet-title">التفسير · الآية ' + ar(a) + '</div>' +
+          '<button class="tf-x" type="button" data-tf="close" aria-label="إغلاق">✕</button>' +
+        '</div>' +
+        '<div class="seg tf-mode" role="group" aria-label="موضع التفسير">' +
+          '<button type="button" data-tf="sheet" aria-pressed="true">في اللوح</button>' +
+          '<button type="button" data-tf="inline" aria-pressed="false">تحت الآية</button>' +
+        '</div>' +
+        (state.mode === 'mushaf'
+          ? '<p class="tf-note">اللوح المرسوم لا يحمل تفسيرًا تحت السطر، فينتقل العرض إلى «آية آية» ليقرأه هناك.</p>'
+          : '') +
+        '<div class="tf-doc"><div class="doc-body"><div class="loading">جارٍ تحميل التفسير…</div></div></div>' +
+      '</div>';
+    document.body.appendChild(back);
+    var doc = back.querySelector('.doc-body');
+    tafsirText(state.tafsir, s, a).then(function (t) {
+      doc.innerHTML = reflow(t).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
+    }).catch(function () {
+      doc.innerHTML = '<p class="tf-empty">تعذّر تحميل التفسير. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.</p>';
+    });
+    back.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-tf]');
+      if (!b) { if (e.target === back) back.remove(); return; }
+      var act = b.getAttribute('data-tf');
+      if (act === 'close') { back.remove(); return; }
+      if (act === 'inline') { back.remove(); tafsirUnderAyah(s, a); }
+    });
+  }
+
+  // the tafsir under the ayah itself, on the reading surface
+  function clearTafsirUnder() {
+    Array.prototype.forEach.call(document.querySelectorAll('.tf-inline'), function (n) { n.remove(); });
+  }
+
+  function tafsirUnderAyah(s, a) {
+    clearTafsirUnder();
+    // the drawn page has no room between its printed lines, so the verse view
+    // is the surface that can carry a tafsir under a single ayah
+    if (state.mode !== 'verses') {
+      state.mode = 'verses';
+      store.set('mode', 'verses');
+      state.s = s;
+      if (state.view !== 'read') { go('#/read/' + s + '/a/' + a); return; }
+      renderRead();
+      requestAnimationFrame(function () { placeTafsirUnder(s, a); });
+      return;
+    }
+    placeTafsirUnder(s, a);
+  }
+
+  function placeTafsirUnder(s, a) {
+    var node = document.getElementById('a' + a);
+    if (!node) return;
+    var box = document.createElement('div');
+    box.className = 'tf-inline';
+    box.innerHTML =
+      '<div class="tf-h"><span>تفسير الآية ' + ar(a) + '</span>' +
+        '<button type="button" class="tf-x" aria-label="إغلاق التفسير">✕</button></div>' +
+      '<div class="doc-body"><div class="loading">جارٍ تحميل التفسير…</div></div>';
+    node.parentNode.insertBefore(box, node.nextSibling);
+    box.querySelector('.tf-x').addEventListener('click', function () { box.remove(); });
+    var doc = box.querySelector('.doc-body');
+    tafsirText(state.tafsir, s, a).then(function (t) {
+      doc.innerHTML = reflow(t).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
+      box.scrollIntoView({ block: 'nearest' });
+    }).catch(function () {
+      doc.innerHTML = '<p class="tf-empty">تعذّر تحميل التفسير. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.</p>';
+    });
+  }
+
+  /* ---------------- the More sheet ---------------- */
+
+  function moreRow(label, value, act) {
+    return '<button class="srow" type="button" data-more="' + act + '">' +
+      '<span class="t">' + esc(label) + '</span>' +
+      '<span class="v">' + esc(value) + '</span>' +
+      '<span class="chev">' + ICON.chevL + '</span></button>';
+  }
+
+  function moreGroup(label) {
+    return '<div class="glabel">' + esc(label) + '</div>';
+  }
+
+  function fontLabel() { return ['صغير', 'وسط', 'كبير', 'أكبر'][state.fontSize] || 'وسط'; }
+
+  function openMoreSheet() {
+    closeSheet();
+    setTab('more');
+    var rec = reciterMeta(state.reciter);
+    var city = (state.location && state.location.label) || 'إسطنبول';
+    var meth = ((METHODS.filter(function (m) { return m.id === state.method; })[0] || METHODS[0]).name || '').split(' (')[0];
+
+    var back = document.createElement('div');
+    back.className = 'sheet-backdrop';
+    back.innerHTML =
+      '<div class="sheet sheet-more" role="dialog" aria-modal="true">' +
+        '<div class="sheet-handle"></div>' +
+        '<div class="sheet-title">المزيد والإعدادات</div>' +
+        '<div class="sheet-scroll">' +
+          moreGroup('القراءة') +
+          moreRow('حجم خط المصحف', fontLabel(), 'font') +
+          moreRow('مفتاح الألوان', ar(TJ_KEY.length) + ' ألوان', 'key') +
+          moreRow('تلوين التجويد', state.tajweed ? 'مفعّل' : 'متوقف', 'tajweed') +
+          moreRow('وضع الصفحة', state.mode === 'mushaf' ? 'مصحف' : 'آيات', 'mode') +
+          moreGroup('الصوت') +
+          moreRow('القارئ', rec.name, 'reciter') +
+          moreRow('التكرار', REPEAT_TITLE[state.repeat] || 'مغلق', 'repeat') +
+          moreRow('الصوت المنزّل', 'إدارة', 'audio') +
+          moreGroup('الصلاة') +
+          moreRow('الموقع', city, 'city') +
+          moreRow('طريقة الحساب', meth, 'method') +
+          moreRow('مواقيت الصلاة والقبلة', '', 'prayer') +
+          moreGroup('المكتبة والعلامات') +
+          moreRow('المكتبة', 'أذكار وحصن وسيرة', 'lib') +
+          moreRow('العلامات', arCountPhrase(state.marks.length, 'علامة واحدة', 'علامتان', 'علامات', 'علامة'), 'marks') +
+          moreRow('الإعدادات الكاملة', '', 'settings') +
+          moreGroup('عن التطبيق') +
+          moreRow('مجاني · بلا إعلانات · بلا حساب', 'الإصدار ' + ar(BUILD.replace('v', '')), 'about') +
+          moreRow('المصادر', 'مفتوحة', 'about') +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(back);
+
+    back.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-more]');
+      if (!b) { if (e.target === back) closeSheet(); return; }
+      var act = b.dataset.more;
+      if (act === 'font') {
+        state.fontSize = (state.fontSize + 1) % FONT_SIZES.length;
+        store.set('fontSize', state.fontSize);
+        applyFontSize();
+        openMoreSheet();
+      } else if (act === 'tajweed') {
+        state.tajweed = !state.tajweed;
+        store.set('tajweed', state.tajweed);
+        if (state.tajweed) loadTajweed(function () {});
+        openMoreSheet();
+        if (state.view === 'read') renderRead();
+      } else if (act === 'mode') {
+        state.mode = state.mode === 'mushaf' ? 'verses' : 'mushaf';
+        store.set('mode', state.mode);
+        closeSheet();
+        if (state.view === 'read') renderRead();
+        else openMoreSheet();
+      } else if (act === 'repeat') {
+        var order = ['off', 'one', 'all', 'shuffle'];
+        state.repeat = order[(order.indexOf(state.repeat) + 1) % order.length];
+        store.set('repeat', state.repeat);
+        if (state.repeat === 'shuffle') state.shufBag = [];
+        syncRepeatUI();
+        planNext();
+        openMoreSheet();
+      } else if (act === 'key') { closeSheet(); go('#/tajweed-key'); }
+      else if (act === 'reciter' || act === 'audio') { closeSheet(); go('#/listen'); }
+      else if (act === 'city') { closeSheet(); go('#/prayer'); }
+      else if (act === 'method') { closeSheet(); go('#/settings'); }
+      else if (act === 'prayer') { closeSheet(); go('#/prayer'); }
+      else if (act === 'lib') { closeSheet(); go('#/adhkar'); }
+      else if (act === 'marks') { closeSheet(); go('#/marks'); }
+      else if (act === 'settings') { closeSheet(); go('#/settings'); }
+      else if (act === 'about') { closeSheet(); go('#/about'); }
+      else closeSheet();
     });
   }
 
@@ -1504,10 +2013,12 @@
     doc.innerHTML = '<div class="loading">جارٍ تحميل التفسير…</div>';
     tafsirText(id, s, a)
       .then(function (t) {
-        doc.innerHTML = '<div class="doc-body">' + esc(t).replace(/\n/g, '<br>') + '</div>';
+        doc.innerHTML = '<div class="doc-body">' + reflow(t).map(function (p) {
+          return '<p>' + esc(p) + '</p>';
+        }).join('') + '</div>';
       })
       .catch(function () {
-        doc.innerHTML = '<div class="loading">تعذّر تحميل التفسير. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.</div>';
+        showEmpty('tafsir', id, s, a, 'تعذّر تحميل التفسير. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.');
       });
   }
 
@@ -1558,7 +2069,7 @@
           '<div class="doc-credit">' + esc(ed.name || '') + ' · ' + esc(LANG_AR[lang] || lang) + '</div>';
       })
       .catch(function () {
-        doc.innerHTML = '<div class="loading">تعذّرت الترجمة. تأكد من الاتصال ثم أعد المحاولة.</div>';
+        showEmpty('trans', id, s, a, 'تعذّرت الترجمة. تأكد من الاتصال ثم أعد المحاولة.');
       });
   }
 
@@ -1704,7 +2215,7 @@
         [30, 60, 90, 180].map(function (d) {
           return '<button class="radio-row" type="button" data-act="kh-start" data-days="' + d + '">' +
             '<span class="tick">' + ICON.bookmark + '</span>' +
-            '<span>ختمة في ' + ar(d) + ' يومًا · ' + ar(Math.ceil(PAGES_TOTAL / d)) + ' صفحة كل يوم</span></button>';
+            '<span>ختمة في ' + ar(d) + ' يومًا · ' + arCountPhrase(Math.ceil(PAGES_TOTAL / d), 'صفحة واحدة', 'صفحتان', 'صفحات', 'صفحة') + ' كل يوم</span></button>';
         }).join('') + '</div>';
     } else {
       var per = khatmaPerDay(k);
@@ -1728,7 +2239,7 @@
           : '<div class="row"><span>الصفحات</span><span class="row-sub">' + ar(from) + ' – ' + ar(to) +
               (catchingUp ? ' · تشمل ما فات' : '') + '</span></div>' +
             (catchingUp
-              ? '<p class="hint">فاتك ' + ar(Math.max(0, behindBy - 1)) + ' صفحة عن الجدول، فالورد اليوم أطول ليصل بك إلى موضع اليوم.</p>'
+              ? '<p class="hint">فاتك ' + arCountPhrase(Math.max(0, behindBy - 1), 'صفحة واحدة', 'صفحتان', 'صفحات', 'صفحة') + ' عن الجدول، فسيصير ورد اليوم أطول ليصل بك إلى موضع اليوم.</p>'
               : '') +
             '<button class="link-btn" type="button" data-act="kh-open">افتح ورد اليوم</button>' +
             (already
@@ -1882,7 +2393,7 @@
   function searchOut(q) {
     if (normSearch(q).length < 2) {
       return '<div class="empty">اكتب حرفين على الأقل. البحث يتجاهل التشكيل وصور الألف، ' +
-        'فتجد «الرحمن» بكتابة «الرحمن» أو «الرحمان» أو «رحمن».</div>';
+        'فتجد «ٱلرَّحْمَٰنُ» بكتابة «الرحمن» أو «الرحمان» أو «رحمن».</div>';
     }
     var res = searchQuran(q, 80);
     if (!res.length) return '<div class="empty">لا آية بهذه الكلمة. جرّب جذرًا أقصر منها.</div>';
@@ -1936,6 +2447,15 @@
     location.hash = hash;
   }
 
+  // العنوان يتبع الصفحة: كل طريق إلى صفحة يترك أثره في العنوان، بلا أن
+  // يُعيد التوجيه (replaceState لا يُطلق hashchange)
+  function syncPageHash(pn) {
+    if (state.mode !== 'mushaf' || !pn) return;
+    var h = '#/page/' + pn;
+    if (location.hash === h) return;
+    try { history.replaceState(null, '', location.pathname + location.search + h); } catch (e) {}
+  }
+
   function route() {
     var internal = internalNav; internalNav = false;
     stopCompass();
@@ -1959,6 +2479,7 @@
         state.mode = 'mushaf'; store.set('mode', 'mushaf');
         if (!state.s) state.s = 1;
         state.page = pn;
+        syncPageHash(pn);
         state.pageSurah = null;   // renderRead sets the surah from the page itself
         store.set('page', pn);
         renderRead();
@@ -2008,7 +2529,7 @@
     if (parts[0] === 'about') { renderAbout(); return; }
     // an address that matches nothing falls back to the index, and the address says so
     if (location.hash && location.hash !== '#/index') {
-      try { history.replaceState(null, '', '#/index'); } catch (e) {}
+      try { history.replaceState(null, '', location.pathname + location.search + '#/index'); } catch (e) {}
     }
     renderSurahs();
   }
@@ -2019,6 +2540,7 @@
     var t = e.target.closest('[data-act]');
     if (!t) {
       var ayah = e.target.closest('.ayah');
+      if (ayah && state.view === 'read' && zg.k > 1) return;
       if (ayah && state.view === 'read') {
         if (ayah.dataset.s) state.s = +ayah.dataset.s;
         openSheet(+ayah.dataset.a);
@@ -2124,9 +2646,472 @@
     var b = e.target.closest('.tab');
     if (!b) return;
     var tab = b.dataset.tab;
+    if (tab === 'more') { openMoreSheet(); return; }
     if (tab === 'surahs') go('#/surahs');
     else go('#/' + tab);
   });
+
+  /* the page number is the control. Touch it, or the foot of the page around
+     it, and the two arrows come out either side of the number; they fade on
+     their own a moment after the hand goes away, so the page at rest prints
+     only what a page prints. */
+  var psTimer = null;
+  function psShow() {
+    var st = document.querySelector('.pg-status');
+    if (!st) return;
+    st.classList.add('show');
+    if (psTimer) clearTimeout(psTimer);
+    psTimer = setTimeout(psHide, 1900);
+  }
+  function psHide() {
+    var st = document.querySelector('.pg-status');
+    if (st) st.classList.remove('show');
+    psTimer = null;
+  }
+  el.view.addEventListener('touchstart', function (e) {
+    if (state.view !== 'read' || state.mode !== 'mushaf' || !e.touches.length) return;
+    var inStatus = e.target.closest && e.target.closest('.pg-status');
+    var w = pgWrap(), inFoot = false;
+    if (w) {
+      var r = w.getBoundingClientRect(), y = e.touches[0].clientY;
+      inFoot = y > r.bottom - 76 && y < r.bottom + 6;
+    }
+    if (inStatus || inFoot) psShow();
+  }, { passive: true });
+  el.view.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.ps-arrow');
+    if (!b) return;
+    psShow();
+    turnFlip(+b.getAttribute('data-d'));
+  });
+
+  // the rail under the page: the label follows the thumb, the page follows the release
+  el.view.addEventListener('input', function (e) {
+    var r = e.target.closest && e.target.closest('.pg-rail');
+    if (!r) return;
+    var l = document.querySelector('.pg-status .ps-c');
+    if (l) l.textContent = 'صفحة ' + ar(+r.value);
+  });
+  el.view.addEventListener('change', function (e) {
+    var r = e.target.closest && e.target.closest('.pg-rail');
+    if (!r) return;
+    var pn = +r.value;
+    if (pn < 1 || pn > 604 || pn === state.page) return;
+    state.page = pn;
+    state.pageSurah = null;
+    store.set('page', pn);
+    syncPageHash(pn);
+    renderRead();
+  });
+
+  /* ---------- the page's own zoom ----------
+     The printed page is sized to its longest line, so the text cannot grow
+     while the whole page has to fit the screen. Two fingers therefore zoom
+     the page itself, one finger drags around it, and a double tap returns to
+     fit. At fit nothing changes: a swipe still turns the page and a tap still
+     opens the ayah. */
+  var zg = { k: 1, tx: 0, ty: 0 };      // 1 = the whole page fits the screen
+  var gt = null;                        // the touch gesture in progress
+  var lastTapAt = 0;
+
+  function pgWrap() { return document.querySelector('.pg-wrap'); }
+  function pgPage() { return document.querySelector('.pg-wrap .m-page'); }
+
+  /* ---------------- the ribbon (فتلة) ----------------
+     In a printed mushaf the فتلة is a ribbon sewn into the binding; it lies on
+     the page and it is where the reader left off. This one hangs from the
+     page's top edge, in the margin above the frame, and never over the text.
+     It marks the page he stopped on, so the page the app opens on is the page
+     that carries it. Drag it along the margin to move it, pull it up off the
+     page to take it away, and hold the empty margin to bring it back. */
+  function ftlaGet() {
+    var f = store.get('ftla', null);
+    if (!f || typeof f !== 'object') return { x: .5, off: false };
+    return { x: typeof f.x === 'number' ? f.x : .5, off: !!f.off };
+  }
+  function ftlaSet(o) { store.set('ftla', { x: Math.min(.70, Math.max(.30, o.x)), off: !!o.off }); }
+  function ftlaHTML() {
+    var f = ftlaGet();
+    if (f.off) return '';
+    return '<div class="ftla" style="left:' + (f.x * 100).toFixed(2) + '%"></div>';
+  }
+  function ftlaNode() { return document.querySelector('.pg-wrap .ftla'); }
+
+  (function () {
+    var fg = null;                     // the ribbon, or the wait for one
+    function band(t) {
+      var w = pgWrap();
+      if (!w) return null;
+      var r = w.getBoundingClientRect();
+      return { w: r.width, top: r.top,
+               x: Math.min(.70, Math.max(.30, (t.clientX - r.left) / r.width)) };
+    }
+    function cancelHold() { if (fg && fg.hold) { clearTimeout(fg.hold); fg = null; } }
+    el.view.addEventListener('touchstart', function (e) {
+      if (state.view !== 'read' || state.mode !== 'mushaf' || e.touches.length !== 1) return;
+      var t = e.touches[0], node = e.target.closest && e.target.closest('.ftla');
+      if (node) {
+        var b = band(t);
+        if (!b) return;
+        fg = { node: node, x0: ftlaGet().x, cx: t.clientX, w: b.w, top: b.top, off: false };
+        node.classList.add('drag');
+        e.stopPropagation();
+        if (e.cancelable) e.preventDefault();
+        return;
+      }
+      // nothing on the page but the paper: a press held on the empty margin
+      // above the frame is what puts a ribbon back
+      if (ftlaGet().off && e.target.closest && e.target.closest('.pg-wrap')) {
+        var b2 = band(t);
+        if (b2 && t.clientY - b2.top >= 0 && t.clientY - b2.top <= 34) {
+          var x0 = b2.x, cx0 = t.clientX;
+          fg = { hold: setTimeout(function () {
+            if (!fg || fg.cx !== cx0) return;
+            fg = null;
+            ftlaSet({ x: x0, off: false });
+            renderRead();
+          }, 520), cx: cx0 };
+          e.stopPropagation();
+        }
+      }
+    }, true);
+    el.view.addEventListener('touchmove', function (e) {
+      if (!fg) return;
+      if (fg.hold) {
+        if (Math.abs(e.touches[0].clientX - fg.cx) > 8) cancelHold();
+        return;
+      }
+      if (!fg.node) return;
+      var dx = e.touches[0].clientX - fg.cx;
+      var x = Math.min(.70, Math.max(.30, fg.x0 + dx / fg.w));
+      fg.node.style.left = (x * 100).toFixed(2) + '%';
+      fg.x = x;
+      fg.off = (e.touches[0].clientY - fg.top) < -26;
+      fg.node.classList.toggle('gone', fg.off);
+      e.stopPropagation();
+      if (e.cancelable) e.preventDefault();
+    }, true);
+    el.view.addEventListener('touchend', function (e) {
+      if (!fg) return;
+      if (fg.hold) { cancelHold(); return; }
+      var n = fg.node, x = fg.x === undefined ? fg.x0 : fg.x, off = fg.off;
+      fg = null;
+      if (n) n.classList.remove('drag');
+      if (off) { ftlaSet({ x: x, off: true }); renderRead(); }
+      else ftlaSet({ x: x, off: false });
+      e.stopPropagation();
+    }, true);
+    el.view.addEventListener('touchcancel', function () { cancelHold(); fg = null; }, true);
+  })();
+
+  function applyZoom() {
+    var p = pgPage();
+    if (!p) return;
+    p.style.transformOrigin = '0 0';
+    p.style.transform = (zg.k === 1 && !zg.tx && !zg.ty) ? '' :
+      'translate(' + zg.tx + 'px,' + zg.ty + 'px) scale(' + zg.k + ')';
+  }
+
+  function zoomFit() { zg = { k: 1, tx: 0, ty: 0 }; applyZoom(); }
+
+  function panClamp() {
+    var w = pgWrap();
+    if (!w) return;
+    var mx = w.clientWidth * (zg.k - 1), my = w.clientHeight * (zg.k - 1);
+    zg.tx = Math.min(0, Math.max(-mx, zg.tx));
+    zg.ty = Math.min(0, Math.max(-my, zg.ty));
+  }
+
+  function touchDist(a, b) {
+    var dx = a.clientX - b.clientX, dy = a.clientY - b.clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  /* ---------------- the leaf turns, as printed paper turns ----------------
+     The page leaves as one leaf. It hinges on the edge the finger pulls from,
+     lifts at the free edge and swings over, and the page it uncovers is
+     already lying underneath, so what the eye follows is paper moving over
+     paper rather than one page replaced by another. The whole turn is a
+     single transform on a single element: nothing inside the page is rebuilt
+     while it moves, so the phone composites it at its own frame rate. */
+  var turn = null;          // the leaf in the air
+  var prepared = null;      // both neighbours, built once the page settles
+
+  function turnAllowed() {
+    return state.view === 'read' && state.mode === 'mushaf' && zg.k === 1 && !turn;
+  }
+
+  // one page's markup, without its own copy of the shared <defs>
+  function pageNode(pn) {
+    var box = document.createElement('div');
+    box.innerHTML = pageHTML(pn);
+    var defs = box.querySelector('.m-defs');
+    if (defs) box.removeChild(defs);
+    return box.querySelector('.m-page');
+  }
+
+  function sizePage(node, fs) {
+    var l = node && node.querySelector ? node.querySelector('.m-lines') : null;
+    if (l && fs) l.style.fontSize = fs;
+    return node;
+  }
+
+  // both neighbours are built ahead of the first finger, so a drag never
+  // waits for a page to be drawn
+  function prepareTurns() {
+    prepared = null;
+    var p = pgPage();
+    if (!p || !turnAllowed()) return;
+    var lines = p.querySelector('.m-lines');
+    var fs = lines ? getComputedStyle(lines).fontSize : '';
+    var m = state.mushaf || {}, pn = state.page || 1, out = {};
+    [1, -1].forEach(function (d) {
+      var target = pn + d;
+      if (!m[target]) return;
+      out[d] = { target: target, front: p.cloneNode(true), under: sizePage(pageNode(target), fs) };
+    });
+    prepared = out;
+  }
+
+  function turnStart(dir) {
+    var w = pgWrap(), p = pgPage();
+    if (!w || !p || !turnAllowed()) return false;
+    var m = state.mushaf || {}, target = (state.page || 1) + dir;
+    if (!m[target]) return false;
+    var pack = prepared && prepared[dir];
+    if (!pack || pack.target !== target) {
+      var lines = p.querySelector('.m-lines');
+      var fs = lines ? getComputedStyle(lines).fontSize : '';
+      // either way the leaf is the page he is on and the page beneath is the
+      // one the swipe asked for: the paper lifts, what is under it is next
+      pack = { target: target, front: p.cloneNode(true), under: sizePage(pageNode(target), fs) };
+    }
+    // going forward the leaf is the page he is on and the next page lies
+    // under it; going back the leaf carries the previous page and the page he
+    // is on is what lies under it, so the paper always comes toward the hand
+    var underNode = pack.under.cloneNode(true);
+    var frontNode = pack.front.cloneNode(true);
+    if (dir < 0) { var sw = frontNode; frontNode = underNode; underNode = sw; }
+    var under = document.createElement('div');
+    under.className = 'pg-under ' + (dir > 0 ? 'u-next' : 'u-prev');
+    under.appendChild(underNode);
+    var edge = document.createElement('div'); edge.className = 'pg-edge';
+    var dim = document.createElement('div'); dim.className = 'pg-dim';
+    under.appendChild(edge); under.appendChild(dim);
+
+    var leaf = document.createElement('div');
+    leaf.className = 'pg-leaf ' + (dir > 0 ? 'leaf-next' : 'leaf-prev');
+    var front = document.createElement('div'); front.className = 'lf-front';
+    front.appendChild(frontNode);
+    var shade = document.createElement('div'); shade.className = 'lf-shade';
+    front.appendChild(shade);
+    var back = document.createElement('div'); back.className = 'lf-back';
+    leaf.appendChild(front); leaf.appendChild(back);
+
+    w.classList.add('turning');
+    w.style.height = p.offsetHeight + 'px';
+    w.appendChild(under);
+    w.appendChild(leaf);
+    // the page under the leaf is measured at its own size here, before it is
+    // ever painted, so the turn arrives at its final size with no change at all
+    var uLines = under.querySelector('.m-lines');
+    if (uLines) fitLines(uLines);
+
+    turn = { dir: dir, target: target, wrap: w, leaf: leaf, shade: shade,
+             dim: dim, edge: edge, w: w.clientWidth, t: dir > 0 ? 0 : 1, raf: 0 };
+    turnSet(turn.t);
+    return true;
+  }
+
+  // t runs 0 (page flat, as it reads now) to 1 (the leaf has gone over)
+  function turnSet(t) {
+    var tr = turn;
+    if (!tr) return;
+    tr.t = Math.max(0, Math.min(1, t));
+    // the sweep the eye can see is the quarter turn from flat to edge-on;
+    // mapping the whole drag onto it means every pixel of the finger's
+    // travel moves paper
+    // one motion for both directions: the leaf that is on the page lifts its
+    // free left edge and swings over the spine, and the page underneath is the
+    // one the swipe asked for. The hinge is on the right, so a positive turn
+    // about Y brings the free edge toward the reader.
+    var a = 90 * tr.t;
+    tr.leaf.style.transform = 'rotateY(' + a.toFixed(2) + 'deg)';
+    var rad = Math.abs(a) * Math.PI / 180;
+    var s = Math.sin(rad);
+    tr.shade.style.opacity = (0.34 * s).toFixed(3);
+    tr.dim.style.opacity = (0.10 * s).toFixed(3);
+    // the shadow under the leaf sits exactly on the leaf's free edge
+    // the shadow sits under the lifting free edge and travels with it from the
+    // page's left edge to the spine, then thins away as the leaf stands up
+    tr.edge.style.transform = 'translateX(' + (-Math.cos(rad) * tr.w).toFixed(1) + 'px)';
+    tr.edge.style.opacity = (s * (tr.t > .72 ? Math.max(0, (1 - tr.t) / .28) : 1)).toFixed(3);
+  }
+
+  function turnClear() {
+    var tr = turn;
+    turn = null;
+    if (!tr) return;
+    if (tr.raf) cancelAnimationFrame(tr.raf);
+    tr.wrap.classList.remove('turning');
+    tr.wrap.style.height = '';
+    if (tr.leaf.parentNode) tr.leaf.parentNode.removeChild(tr.leaf);
+    var u = tr.wrap.querySelector('.pg-under');
+    if (u && u.parentNode) u.parentNode.removeChild(u);
+  }
+
+  function turnCommit() {
+    var tr = turn;
+    if (!tr) return;
+    var target = tr.target;
+    if (tr.raf) cancelAnimationFrame(tr.raf);
+    turn = null;
+    state.page = target;
+    state.pageSurah = state.s;
+    store.set('page', target);
+    syncPageHash(target);
+    renderRead();
+  }
+
+  function turnAnimate(to, commit) {
+    var tr = turn;
+    if (!tr) return;
+    var from = tr.t, dur = 170 + 130 * Math.abs(to - from), t0 = 0;
+    function step(now) {
+      if (!turn) return;
+      if (!t0) t0 = now;
+      var k = Math.min(1, (now - t0) / dur);
+      var e = 1 - Math.pow(1 - k, 3);
+      turnSet(from + (to - from) * e);
+      if (k < 1) turn.raf = requestAnimationFrame(step);
+      else if (commit) turnCommit(); else turnClear();
+    }
+    tr.raf = requestAnimationFrame(step);
+  }
+
+  // the arrows in the position line turn the same paper the hand turns:
+  // next always carries the leaf to the right, back always brings it left
+  function turnFlip(dir) {
+    if (!turnAllowed() || !turnStart(dir)) { turnPage(dir); return; }
+    turnAnimate(dir > 0 ? 1 : 0, true);
+  }
+
+  el.view.addEventListener('touchstart', function (e) {
+    if (state.view !== 'read' || state.mode !== 'mushaf') return;
+    var w = pgWrap();
+    if (!w || !e.target.closest || !e.target.closest('.pg-wrap')) return;
+    if (turn) return;                       // one leaf at a time
+    if (e.touches.length === 2) {
+      gt = { kind: 'pinch', d0: touchDist(e.touches[0], e.touches[1]) || 1,
+             k0: zg.k, tx0: zg.tx, ty0: zg.ty,
+             cx: (e.touches[0].clientX + e.touches[1].clientX) / 2,
+             cy: (e.touches[0].clientY + e.touches[1].clientY) / 2,
+             rect: w.getBoundingClientRect() };
+      if (e.cancelable) e.preventDefault();
+      return;
+    }
+    if (e.touches.length === 1) {
+      var t = e.touches[0];
+      gt = { kind: zg.k > 1 ? 'pan' : 'maybe', x0: t.clientX, y0: t.clientY,
+             tx0: zg.tx, ty0: zg.ty, at: Date.now() };
+    }
+  }, { passive: false });
+
+  el.view.addEventListener('touchmove', function (e) {
+    if (!gt) return;
+    if (gt.kind === 'pinch' && e.touches.length === 2) {
+      var d = touchDist(e.touches[0], e.touches[1]) || 1;
+      var k = Math.min(3.2, Math.max(1, gt.k0 * d / gt.d0));
+      var px = (gt.cx - gt.rect.left - gt.tx0) / gt.k0;
+      var py = (gt.cy - gt.rect.top - gt.ty0) / gt.k0;
+      zg.k = k;
+      zg.tx = (gt.cx - gt.rect.left) - px * k;
+      zg.ty = (gt.cy - gt.rect.top) - py * k;
+      panClamp(); applyZoom();
+      if (e.cancelable) e.preventDefault();
+      return;
+    }
+    if (gt.kind === 'pan' && e.touches.length === 1) {
+      var t1 = e.touches[0];
+      zg.tx = gt.tx0 + (t1.clientX - gt.x0);
+      zg.ty = gt.ty0 + (t1.clientY - gt.y0);
+      panClamp(); applyZoom();
+      if (e.cancelable) e.preventDefault();
+      return;
+    }
+    if (gt.kind === 'maybe' && e.touches.length === 1) {
+      var mx = e.touches[0].clientX - gt.x0, my = e.touches[0].clientY - gt.y0;
+      if (Math.abs(mx) > 7 && Math.abs(mx) > Math.abs(my) * 1.2) {
+        // the finger has chosen the page's edge over the page's column
+        // the spine is on the right and the free edge on the left, so
+        // carrying the paper rightward is what advances the page
+        gt.kind = turnStart(mx > 0 ? 1 : -1) ? 'turn' : 'still';
+      } else if (Math.abs(my) > 9) {
+        gt.kind = 'still';                  // a vertical drag belongs to the scroll
+      }
+    }
+    if (gt.kind === 'turn' && e.touches.length === 1 && turn) {
+      // the free edge sits under his finger: forward the leaf opens as the
+      // hand goes right, back it closes as the hand goes left
+      var d = (e.touches[0].clientX - gt.x0) / turn.w;
+      turnSet(turn.dir > 0 ? d : 1 + d);
+      if (e.cancelable) e.preventDefault();
+    }
+  }, { passive: false });
+
+  el.view.addEventListener('touchend', function (e) {
+    if (!gt) return;
+    var g = gt;
+    if (g.kind === 'pinch') {
+      if (e.touches.length >= 2) return;
+      gt = null;
+      if (zg.k < 1.05) zoomFit();
+      return;
+    }
+    if (g.kind === 'pan') {
+      if (e.touches.length) return;
+      gt = null;
+      var t2 = e.changedTouches && e.changedTouches[0];
+      if (!t2) return;
+      var moved = Math.abs(t2.clientX - g.x0) + Math.abs(t2.clientY - g.y0);
+      if (moved < 10 && Date.now() - g.at < 300) {
+        if (Date.now() - lastTapAt < 340) { zoomFit(); lastTapAt = 0; }
+        else lastTapAt = Date.now();
+      }
+      return;
+    }
+    if (g.kind === 'turn') {
+      if (e.touches.length) return;
+      gt = null;
+      var tr = turn;
+      if (!tr) return;
+      var t3 = e.changedTouches && e.changedTouches[0];
+      var dx = t3 ? t3.clientX - g.x0 : 0;
+      var v = dx / Math.max(1, Date.now() - g.at);        // pixels per ms
+      var far = Math.abs(dx) > tr.w * 0.4;
+      var flick = Math.abs(v) > 0.35 && Math.abs(dx) > tr.w * 0.12 &&
+                  (tr.dir > 0 ? v > 0 : v < 0);
+      turnAnimate(tr.dir > 0 ? 1 : 0, far || flick);
+      return;
+    }
+    if (g.kind === 'maybe') {
+      gt = null;
+      var t4 = e.changedTouches && e.changedTouches[0];
+      if (!t4) return;
+      var moved2 = Math.abs(t4.clientX - g.x0) + Math.abs(t4.clientY - g.y0);
+      if (moved2 < 10 && Date.now() - g.at < 300) {
+        if (Date.now() - lastTapAt < 340) { zoomFit(); lastTapAt = 0; }
+        else lastTapAt = Date.now();
+      }
+    }
+  }, { passive: true });
+
+  // iOS zooms the whole page on a two-finger pinch of its own; the page's zoom
+  // is ours to handle, so that one is turned off inside the page.
+  el.view.addEventListener('gesturestart', function (e) {
+    if (state.view === 'read' && state.mode === 'mushaf' &&
+        e.target.closest && e.target.closest('.pg-wrap')) e.preventDefault();
+  }, { passive: false });
 
   window.addEventListener('hashchange', route);
 
@@ -2181,7 +3166,7 @@
         var hh = (state.mode === 'mushaf' && sp) ? '#/page/' + sp : '#/read/' + lr.s;
         // replaceState, not a hash assignment: a hash assignment fires hashchange,
         // which would route a second time and throw the saved page away.
-        try { history.replaceState(null, '', hh); } catch (e) { location.hash = hh; }
+        try { history.replaceState(null, '', location.pathname + location.search + hh); } catch (e) { location.hash = hh; }
       }
     }
     applyTheme();
@@ -2207,7 +3192,7 @@
   if (window.__QURAN__) {
     boot(window.__QURAN__);
   } else {
-    fetch('data/quran.json')
+    fetch('data/quran-marked.json')
       .then(function (r) { return r.json(); })
       .then(boot)
       .catch(function () {
@@ -2221,9 +3206,9 @@
   var KAABA = { lat: 21.4225, lng: 39.8262 };
 
   var METHODS = [
-    { id: 'diyanet', name: 'ديانة تركيا (Diyanet)', fajr: 18, isha: 17,
+    { id: 'diyanet', name: 'ديانت تركيا (Diyanet)', fajr: 18, isha: 17,
       tamkin: { fajr: 0, sunrise: -7, dhuhr: 3, asr: 4, maghrib: 7, isha: 0 },
-      note: 'مطابق لتقويم ديانة المنشور، باحتياطاته في الشروق والظهر والعصر والمغرب؛ وقد تختلف دقيقة أو دقيقتين عن مسجدك.' },
+      note: 'مطابق لتقويم ديانت المنشور، باحتياطاته في الشروق والظهر والعصر والمغرب؛ وقد تختلف دقيقة أو دقيقتين عن مسجدك.' },
     { id: 'mwl', name: 'رابطة العالم الإسلامي', fajr: 18, isha: 17 },
     { id: 'egypt', name: 'الهيئة المصرية العامة للمساحة', fajr: 19.5, isha: 17.5 },
     { id: 'makkah', name: 'أم القرى — مكة المكرمة', fajr: 18.5, isha: 90 },
@@ -2441,9 +3426,11 @@
     var h = Math.floor(seconds / 3600);
     var m = Math.floor((seconds % 3600) / 60);
     var s = seconds % 60;
-    if (h > 0) return ar(h) + ' ساعة و' + ar(m) + ' دقيقة';
-    if (m > 0) return ar(m) + ' دقيقة و' + ar(s) + ' ثانية';
-    return ar(s) + ' ثانية';
+    var parts = [];
+    if (h) parts.push(arCountPhrase(h, 'ساعة واحدة', 'ساعتان', 'ساعات', 'ساعة'));
+    if (m) parts.push(arCountPhrase(m, 'دقيقة واحدة', 'دقيقتان', 'دقائق', 'دقيقة'));
+    if (s || !parts.length) parts.push(arCountPhrase(s, 'ثانية واحدة', 'ثانيتان', 'ثوانٍ', 'ثانية'));
+    return parts.join(' و');
   }
 
   /* ---------- prayer view ---------- */
@@ -2472,7 +3459,7 @@
     var html = '<div class="prayer-next">' +
       '<div class="pn-label">الصلاة القادمة</div>' +
       '<div class="pn-name">' + esc(npName) + '</div>' +
-      '<div class="pn-time">' + fmtTime(target) + (np.tomorrow ? ' (غداً)' : '') + '</div>' +
+      '<div class="pn-time">' + fmtTime(target) + (np.tomorrow ? ' (غدًا)' : '') + '</div>' +
       '<div class="pn-count" id="pn-count"></div>' +
       '</div>';
 
@@ -2564,7 +3551,7 @@
     var dist = distanceToKaaba(loc.lat, loc.lng);
 
     el.view.innerHTML =
-      '<p class="hint">القبلة من موقعك هي ' + ar(bearing.toFixed(0)) + '° عن الشمال، والمسافة إلى الكعبة نحو ' +
+      '<p class="hint">القبلة من موقعك على ' + ar(bearing.toFixed(0)) + '° من الشمال، والمسافة إلى الكعبة نحو ' +
       ar(dist.toLocaleString('en-US').replace(/,/g, '٬')) + ' كم.</p>' +
       '<div class="compass-wrap"><div class="compass" id="compass">' +
         '<div class="c-ring"></div>' +
@@ -2575,11 +3562,11 @@
       '</div></div>' +
       '<div class="qibla-fig"><span id="q-deg">' + ar(bearing.toFixed(0)) + '°</span></div>' +
       '<p class="hint" id="q-note">وجّه أعلى الشاشة إلى الشمال، ثم اتّبع السهم. ' +
-      'إذا كان هاتفك يدعم البوصلة فسيدور السهم تلقائياً مع حركتك.</p>' +
+      'إذا كان هاتفك يدعم البوصلة فسيدور السهم تلقائيًا مع حركتك.</p>' +
       '<div class="card"><div class="card-head">الموقع المستخدم</div>' +
         '<p class="hint">' + esc(loc.label) + ' · ' + loc.lat.toFixed(3) + '، ' + loc.lng.toFixed(3) + '</p>' +
         '<button class="link-btn" type="button" data-act="gps">استخدام موقعي الحالي</button>' +
-        '<button class="link-btn" type="button" data-act="city">اختيار مدينة يدوياً</button>' +
+        '<button class="link-btn" type="button" data-act="city">اختيار مدينة يدويًا</button>' +
       '</div>';
 
     paintCompass(bearing);
@@ -2741,7 +3728,7 @@
   function fillDevicePanel() {
     var box = document.getElementById('device-panel');
     if (!box) return;
-    if (typeof caches === 'undefined') { box.innerHTML = '<p class="hint">هذا المتصفح لا يخزّن نصاً على الجهاز.</p>'; return; }
+    if (typeof caches === 'undefined') { box.innerHTML = '<p class="hint">هذا المتصفح لا يخزّن نصًا على الجهاز.</p>'; return; }
     caches.open(TEXT_CACHE).then(function (c) {
       return c.keys().then(function (reqs) {
         var groups = {};
@@ -2765,7 +3752,7 @@
         }, Promise.resolve()).then(function () {
           var keys = Object.keys(groups);
           if (!keys.length) {
-            box.innerHTML = '<p class="hint">لا شيء محفوظ بعد. الترجمة والتفسير يُخزَّنان تلقائياً عند أول قراءة، وتبقى أسبوعاً ثم تُحذف.</p>';
+            box.innerHTML = '<p class="hint">لا شيء محفوظ بعد. الترجمة والتفسير يُخزَّنان تلقائيًا عند أول قراءة، وتبقى أسبوعًا ثم تُحذف.</p>';
             return;
           }
           var out = '';
@@ -2824,7 +3811,7 @@
       '<div class="row"><span>' + esc(loc.label) + '</span>' +
       '<span class="row-sub">' + loc.lat.toFixed(3) + '، ' + loc.lng.toFixed(3) + '</span></div>' +
       '<button class="link-btn" type="button" data-act="gps">استخدام موقعي الحالي</button>' +
-      '<button class="link-btn" type="button" data-act="city">اختيار مدينة يدوياً</button></div>';
+      '<button class="link-btn" type="button" data-act="city">اختيار مدينة يدويًا</button></div>';
 
     html += '<div class="card"><div class="card-head">طريقة حساب المواقيت</div>' +
       METHODS.map(function (m) {
@@ -2832,7 +3819,7 @@
           '" data-act="method" data-id="' + m.id + '"><span class="tick">' + ICON.tick + '</span>' +
           '<span>' + esc(m.name) + '</span></button>';
       }).join('') +
-      '<p class="hint" style="margin-top:8px">الافتراضي ديانة تركيا لأنك في إسطنبول، وهي الجهة الرسمية هناك. ' + esc((METHODS.filter(function (m) { return m.id === state.method; })[0] || {}).note || '') + '</p></div>';
+      '<p class="hint" style="margin-top:8px">الافتراضي ديانت تركيا لأنك في إسطنبول، وهي الجهة الرسمية هناك. ' + esc((METHODS.filter(function (m) { return m.id === state.method; })[0] || {}).note || '') + '</p></div>';
 
     html += '<div class="card"><div class="card-head">الأذان</div>' +
       PRAYER_NAMES.filter(function (p) { return p.id !== 'sunrise'; }).map(function (p) {
@@ -2858,7 +3845,7 @@
       (('Notification' in window) && Notification.permission === 'granted'
         ? 'التنبيهات مسموحة. تعمل والتطبيق مفتوح أو مثبَّت ويعمل في الخلفية.'
         : 'التنبيهات غير مسموحة بعد. في المتصفح يعمل التنبيه فقط والتطبيق مفتوح أو مثبَّت ويعمل؛ ' +
-          'الأذان في الخلفية دائماً يحتاج نسخة المتجر.') +
+          'الأذان في الخلفية دائمًا يحتاج نسخة المتجر.') +
       '</p></div>';
 
     html += '<div class="card"><div class="card-head">القراءة</div>' +
@@ -2883,7 +3870,7 @@
 
     html += '<div class="card"><div class="card-head">العلامات والنسخ الاحتياطي</div>' +
       '<p class="hint">العلامات وآخر موضع قراءة محفوظة على جهازك وحده. لا يوجد حساب ولا مزامنة سحابية، ' +
-      'لأن ذلك يحتاج حساباً وتتبّعاً، وقد وعدناك بلا حساب ولا تتبع. يمكنك تصديرها في ملف واستعادتها.</p>' +
+      'لأن ذلك يحتاج حسابًا وتتبّعًا، وقد وعدناك بلا حساب ولا تتبع. يمكنك تصديرها في ملف واستعادتها.</p>' +
       '<button class="link-btn" type="button" data-act="export">تصدير العلامات والموضع</button>' +
       '<button class="link-btn" type="button" data-act="import">استعادة من ملف</button>' +
       '<input type="file" id="import-file" accept="application/json,.json" style="display:none"></div>';
@@ -2950,7 +3937,7 @@
           if (d.settings.location) { state.location = d.settings.location; store.set('location', state.location); }
           if (d.settings.tajweed) { state.tajweed = true; store.set('tajweed', true); }
         }
-        alert('تمت الاستعادة: ' + state.marks.length + ' علامة.');
+        alert('تمت الاستعادة: ' + arCountPhrase(state.marks.length, 'علامة واحدة', 'علامتان', 'علامات', 'علامة') + '.');
         renderSettings();
       } catch (err) {
         alert('الملف غير صالح.');
@@ -2965,16 +3952,25 @@
     if (state.tfData) { if (then) then(); return; }
     var p = window.__TAFKHIM__
       ? Promise.resolve(window.__TAFKHIM__)
-      : fetch('data/tafkhim.json').then(function (r) { return r.json(); });
+      : fetch('data/tafkhim-marked.json').then(function (r) { return r.json(); });
     p.then(function (d) { state.tfData = d; if (then) then(); })
       .catch(function () { state.tfData = null; });
+  }
+
+  // علامات الوقف: ملف مستقل يُحمَّل مرة واحدة، ويُعلَّق على الكلمة التي عندنا
+  // بلا أن يتغير حرف من رسمها
+  function loadWaqf(then) {
+    if (state.wq) { if (then) then(); return; }
+    fetch('data/waqf.json').then(function (r) { return r.json(); })
+      .then(function (d) { state.wq = d; if (then) then(); })
+      .catch(function () { state.wq = null; });
   }
 
   function loadTajweed(then) {
     if (state.tjData) { if (then) then(); return; }
     var p = window.__TAJWEED__
       ? Promise.resolve(window.__TAJWEED__)
-      : fetch('data/tajweed.json').then(function (r) { return r.json(); });
+      : fetch('data/tajweed-marked.json').then(function (r) { return r.json(); });
     p.then(function (d) {
       state.tjData = d;
       if (then) then();
@@ -3055,7 +4051,7 @@
 
   function medallion(n) {
     return '<span class="m-end" aria-hidden="true">' +
-      '<svg viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
+      '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16.6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>' +
       '<b>' + ar(n) + '</b></span>';
   }
 
@@ -3131,11 +4127,13 @@
     return pg[s + ':' + a] || null;
   }
 
-  function fitPage() {
-    var box = document.querySelector('.m-lines');
-    if (!box) return;
+  function fitLines(box) {
+    if (!box) return 0;
     box.style.fontSize = '';
-    var cur = parseFloat(getComputedStyle(box).fontSize) || 18;
+    // the size setting moves the printed page too, as far as the page's own
+    // width allows: the fit below still wins when a line would overflow
+    var STEP = [0.92, 0.96, 1, 1.04];
+    var cur = (parseFloat(getComputedStyle(box).fontSize) || 18) * (STEP[state.fontSize] || 1);
     for (var it = 0; it < 7; it++) {
       var ratio = 0;
       Array.prototype.forEach.call(box.querySelectorAll('.m-ln'), function (l) {
@@ -3156,6 +4154,13 @@
         cur = cur * 1.06;
       }
     }
+    // (ج): one band for the whole book. No page may run larger than this cap,
+    // so the size cannot differ from one page to the next by more than the
+    // band. The lines already divide the page height equally, so a page held
+    // down to the cap still fills the page, with nothing overflowing.
+    var pgw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pgw')) || 340;
+    var cap = pgw * 0.0427;
+    if (cur > cap) { cur = cap; box.style.fontSize = cur + 'px'; }
     // short pages fill by line spacing, never by glyph size: the lines share the
     // full height of the page instead of bunching at the top of it
     var lns = box.querySelectorAll('.m-ln');
@@ -3166,6 +4171,13 @@
         l.style.height = 'auto';
       });
     }
+    return cur;
+  }
+
+  function fitPage() {
+    var box = document.querySelector('.m-lines');
+    if (!box) return;
+    fitLines(box);
   }
 
   function pageHTML(pn) {
@@ -3177,6 +4189,7 @@
       else if (l && l.length && !firstSurah) firstSurah = l[0][0];
     });
     var shown = surah(startSurah || firstSurah);
+    var rp = rubOfPage(pn);
     var html = pageDefs() + '<div class="m-page"><div class="m-frame">' +
       '<svg class="m-bord" aria-hidden="true" focusable="false" preserveAspectRatio="none">' +
         '<rect x="0" y="0" width="100%" height="100%" fill="url(#m-arab)"/>' +
@@ -3187,28 +4200,46 @@
       '<svg class="m-corner m-corner-br" viewBox="0 0 60 60"><use href="#m-corner"/></svg>' +
       '</div><div class="m-inner">';
     html += '<div class="m-top">' +
-      '<span class="m-cart">الجزء ' + (JUZ_AR[page.j] || ar(page.j)) + '</span>' +
-      '<span class="m-cart">سورة ' + esc(shown.name) + ' ' + ar(shown.n) + '</span></div>';
+      '<span class="m-grp" style="display:flex;gap:6px;align-items:center">' +
+        '<span class="m-cart">الجزء ' + (JUZ_AR[page.j] || ar(page.j)) + '</span>' +
+        '<span class="m-cart">سورة ' + esc(shown.name) + ' ' + ar(shown.n) + '</span>' +
+      '</span>' +
+      '<span class="m-grp" style="display:flex;gap:6px;align-items:center">' +
+        '<span class="m-cart">الحزب ' + ar(rp.h) + '</span>' +
+        '<span class="m-cart">الربع ' + RUB_AR[rp.q - 1] +
+          (rp.q === 3 ? '<i class="m-half">النصف</i>' : '') + '</span>' +
+      '</span></div>';
     // the print's two opening pages carry fewer lines and spread them over the
     // whole page; a page that is genuinely sparse does the same here
     var filled = page.l.filter(function (l) { return !!l; }).length;
     var lines = filled <= 11 ? page.l.filter(function (l) { return !!l; }) : page.l;
+    // a page whose surah begins at its top carries the name band in the space
+    // above the first line, as the printed page does; it takes no line of the
+    // fifteen, so the page map and the text are untouched
+    var bandS = (page.l[0] && typeof page.l[0][0] === 'string' && page.l[0][0] === 'b') ? page.l[0][1] : null;
+    if (bandS) {
+      var sb0 = surah(bandS);
+      html += '<div class="m-band m-band-top">' +
+        '<span class="m-rnd">' + ar(sb0.verses.length) + ' آية</span>' +
+        '<span class="m-carte">سُورَةُ ' + esc(sb0.name) + '</span>' +
+        '<span class="m-word">' + esc(sb0.type) + '</span>' +
+        '</div>';
+    }
     html += '<div class="m-lines' + (filled <= 11 ? ' m-sparse' : '') + '">';
     var seen = {};
     lines.forEach(function (line) {
+      var li = page.l.indexOf(line) + 1;
       if (!line) { html += '<div class="m-ln"></div>'; return; }
       if (typeof line[0] === 'string') {
         if (line[0] === 's') {
           var sb = surah(line[1]);
           html += '<div class="m-ln m-band">' +
-            '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
             '<span class="m-rnd">' + ar(sb.verses.length) + ' آية</span>' +
             '<span class="m-carte">سُورَةُ ' + esc(sb.name) + '</span>' +
             '<span class="m-word">' + esc(sb.type) + '</span>' +
-            '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
             '</div>';
         } else {
-          html += '<div class="m-ln m-bas">' + BASMALA + '</div>';
+          html += '<div class="m-ln m-bas">' + (surah(line[1]).basmalaText || BASMALA) + '</div>';
         }
         return;
       }
@@ -3220,8 +4251,11 @@
         var id = seen[vs + ':' + va] ? '' : ' id="a' + va + '"';
         seen[vs + ':' + va] = 1;
         parts.push('<span class="ayah ayah-inline vwrap"' + id + ' data-s="' + vs + '" data-a="' + va + '" data-w0="' + w0 + '">');
+        var marks = state.wq && state.wq[pn] && state.wq[pn][li] ? state.wq[pn][li] : null;
         for (var i = w0; i <= w1 && i <= words.length; i++) {
-          parts.push('<span class="w">' + words[i - 1] + '</span>');
+          var mk = marks ? marks[i] : '';
+          parts.push('<span class="w">' + words[i - 1] +
+            (mk ? '<span class="wq">' + mk + '</span>' : '') + '</span>');
         }
         parts.push('</span>');
         if (w1 >= words.length) parts.push(medallion(va));
@@ -3241,6 +4275,7 @@
     state.page = pn;
     state.pageSurah = state.s;
     store.set('page', pn);
+    syncPageHash(pn);
     renderRead();
   }
 
@@ -3381,11 +4416,9 @@
       '<p class="adh-note">الحلقات تُشاهد من القناة الرسمية لفضيلة الشيخ محمد متولي الشعراوي على يوتيوب. ' +
       'التسجيلات ملكٌ لورثة الشيخ ولجهة الإنتاج، وليست ملكًا لنا، فلا ننسخها ولا نستضيفها.</p>';
     html += '<div class="idx-band">' +
-      '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
-      '<span class="m-rnd">' + ar(list.length) + (list.length >= 3 && list.length <= 10 ? ' أذكار' : ' ذكر') + '</span>' +
+      '<span class="m-rnd">' + ar(list.length) + (list.length >= 3 && list.length <= 10 ? ' أذكار' : ' ذكرًا') + '</span>' +
       '<span class="m-carte">الأذكار</span>' +
       '<span class="m-word">' + (set === 'm' ? 'صباح' : 'مساء') + '</span>' +
-      '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
       '</div>';
     html += '<div class="adh-seg">' +
       '<button type="button" data-act="adh-set" data-v="m" aria-pressed="' + (set === 'm') + '">الصباح</button>' +
@@ -3668,7 +4701,7 @@
         '<span class="hs-grade ' + gradeCls(c.g) + '"' + gradeStyle(c.g) + '>' + esc(c.g) + '</span>' +
         '</button></li>';
     });
-    return out || '<li><div class="empty">لا يوجد باب بهذا الاسم</div></li>';
+    return out || '<li><div class="empty">لا يوجد باب بهذا الاسم.</div></li>';
   }
 
   function renderHisnChapter(n) {
@@ -3793,7 +4826,7 @@
         '<span class="cc-arrow">' + ICON.back + '</span>' +
         '</button></li>';
     }
-    return out || '<li><div class="empty">لا يوجد حدث بهذا الاسم</div></li>';
+    return out || '<li><div class="empty">لا يوجد حدث بهذا الاسم.</div></li>';
   }
 
   function renderSiraChapter(n) {
@@ -3924,9 +4957,33 @@
     [21,29,46,402],[22,33,31,422],[23,36,28,442],[24,39,32,462],[25,41,47,482],
     [26,46,1,502],[27,51,31,522],[28,58,1,542],[29,67,1,562],[30,78,1,582]];
 
+  /* Hizb starts as page numbers, from data/ahzab.json (Tanzil Quran Metadata,
+     CC BY 3.0), so the page frame can name the hizb without loading the index. */
+  var HIZB_PAGES = [1,11,22,32,42,51,62,72,82,92,102,112,121,132,142,151,162,173,182,192,201,212,222,231,242,252,262,272,282,292,302,312,322,332,342,352,362,371,382,392,402,413,422,431,442,451,462,472,482,491,502,513,522,531,542,553,562,572,582,591];
+  var RUB_PAGES = [1,5,7,9,11,14,17,19,22,24,27,29,32,34,37,39,42,44,46,49,51,54,56,59,62,64,67,69,72,74,77,79,82,84,87,89,92,94,97,100,102,104,106,109,112,114,117,119,121,124,126,129,132,134,137,140,142,144,146,148,151,154,156,158,162,164,167,170,173,175,177,179,182,184,187,189,192,194,196,199,201,204,206,209,212,214,217,219,222,224,226,228,231,233,236,238,242,244,247,249,252,254,256,259,262,264,267,270,272,275,277,280,282,284,287,289,292,295,297,299,302,304,306,309,312,315,317,319,322,324,326,329,332,334,336,339,342,344,347,350,352,354,356,359,362,364,367,369,371,374,377,379,382,384,386,389,392,394,396,399,402,404,407,410,413,415,418,420,422,425,426,429,431,433,436,439,442,444,446,449,451,454,456,459,462,464,467,469,472,474,477,479,482,484,486,488,491,493,496,499,502,505,507,510,513,515,517,519,522,524,526,529,531,534,536,539,542,544,547,550,553,554,558,560,562,564,566,569,572,575,577,579,582,585,587,589,591,594,596,599];
+  var RUB_AR = ['الأول', 'الثاني', 'الثالث', 'الرابع'];
+  var AHZAB = null;
+  function loadAhzab(cb) {
+    if (AHZAB) { cb(); return; }
+    fetch('/quran/staging/data/ahzab.json').then(function (r) { return r.json(); }).then(function (x) {
+      AHZAB = x; cb();
+    }).catch(function () { AHZAB = { hizbs: [] }; cb(); });
+  }
+  function hizbOfPage(p) {
+    var h = 1;
+    for (var i = 0; i < HIZB_PAGES.length; i++) { if (HIZB_PAGES[i] <= p) h = i + 1; }
+    return h;
+  }
+  // the quarter of the hizb that this page falls in: 1..4, 3 carries the half
+  function rubOfPage(p) {
+    var i = 0;
+    for (var k = 0; k < RUB_PAGES.length; k++) { if (RUB_PAGES[k] <= p) i = k; }
+    return { h: Math.floor(i / 4) + 1, q: (i % 4) + 1 };
+  }
+
   function renderIndex() {
     state.view = 'index';
-    setTab('surahs');
+    setTab('index');
     if (!state.mushaf) {
       loadMushaf(function () { if (state.view === 'index') renderIndex(); });
       el.view.className = '';
@@ -3934,11 +4991,18 @@
       return;
     }
     var pages = surahStartPages();
-    var tab = state.idxTab === 'juz' ? 'juz' : 'surahs';
+    var TABS = { surahs: 1, juz: 1, hizb: 1, rub: 1 };
+    var tab = TABS[state.idxTab] ? state.idxTab : 'surahs';
+    var TITLE = { surahs: 'فهرس السور', juz: 'فهرس الأجزاء', hizb: 'فهرس الأحزاب', rub: 'فهرس الأرباع' };
+    var SUB = {
+      surahs: 'مائة وأربع عشرة سورة · اضغط سورةً لتفتح صفحتها',
+      juz: 'ثلاثون جزءًا · اضغط جزءًا لتفتح أول صفحة فيه',
+      hizb: 'ستون حزبًا · اضغط حزبًا لترى أرباعه',
+      rub: 'مائتان وأربعون ربعًا · كل أربعة أرباع تُكوّن حزبًا'
+    };
     setTopbar({
-      title: tab === 'juz' ? 'فهرس الأجزاء' : 'فهرس السور',
-      sub: tab === 'juz' ? 'ثلاثون جزءاً · اضغط جزءاً لتفتح أول صفحة فيه'
-        : 'مائة وأربع عشرة سورة · اضغط سورةً لتفتح صفحتها',
+      title: TITLE[tab],
+      sub: SUB[tab],
       lead: true,
       actions: [
         { label: 'رجوع', icon: ICON.back, onClick: function () { history.back(); } },
@@ -3947,17 +5011,15 @@
     });
     var html = pageDefs() + '<div class="idx">';
     html += '<div class="idx-band">' +
-      '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
-      '<span class="m-rnd">' + (tab === 'juz' ? '٣٠ جزءاً' : '١١٤ سورة') + '</span>' +
-      '<span class="m-carte">' + (tab === 'juz' ? 'فهرس الأجزاء' : 'فهرس السور') + '</span>' +
+      '<span class="m-rnd">' + ({ surahs: '١١٤ سورة', juz: '٣٠ جزءًا', hizb: '٦٠ حزبًا', rub: '٢٤٠ ربعًا' }[tab]) + '</span>' +
+      '<span class="m-carte">' + TITLE[tab] + '</span>' +
       '<span class="m-rnd">٦٠٤ صفحة</span>' +
-      '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
       '</div>';
     html += '<div class="seg" role="group" aria-label="فهرس" style="margin:0 0 12px">' +
-      '<button type="button" data-act="idxtab" data-v="surahs" aria-pressed="' +
-        (tab === 'surahs') + '" style="flex:1">السور</button>' +
-      '<button type="button" data-act="idxtab" data-v="juz" aria-pressed="' +
-        (tab === 'juz') + '" style="flex:1">الأجزاء</button>' +
+      [['surahs', 'السور'], ['juz', 'الأجزاء'], ['hizb', 'الأحزاب'], ['rub', 'الأرباع']].map(function (o) {
+        return '<button type="button" data-act="idxtab" data-v="' + o[0] + '" aria-pressed="' +
+          (tab === o[0]) + '" style="flex:1">' + o[1] + '</button>';
+      }).join('') +
       '</div>';
     html += '<div class="idx-list">';
     if (tab === 'juz') {
@@ -3969,6 +5031,33 @@
           '<span class="idx-meta">من سورة ' + esc(ju.name) + ' · الآية ' + ar(j[2]) + '</span></span>' +
           '<span class="idx-page">' + ar(j[3]) + '<small>صفحة</small></span>' +
           '</button>';
+      });
+    } else if (tab === 'hizb' || tab === 'rub') {
+      if (!AHZAB) { loadAhzab(function () { if (state.view === 'index') renderIndex(); }); }
+      var hz = (AHZAB && AHZAB.hizbs) || [];
+      if (!hz.length) { html += '<div class="empty">جارٍ فتح الفهرس…</div>'; }
+      hz.forEach(function (h) {
+        var open = tab === 'rub' || state.idxOpen === h.n;
+        html += '<button class="idx-row" type="button" data-act="' +
+          (tab === 'rub' ? 'go' : 'hizbtoggle') + '" data-h="' + h.n + '" data-to="#/page/' + h.p + '">' +
+          '<span class="idx-num"><span class="idx-ring">' + ar(h.n) + '</span></span>' +
+          '<span class="idx-main"><span class="idx-name">الحزب ' + ar(h.n) + '</span>' +
+          '<span class="idx-meta">من سورة ' + esc((state.data.surahs[h.s - 1] || {}).name || '') +
+          ' · الآية ' + ar(h.a) + (tab === 'hizb' ? ' · أربعة أرباع' : '') + '</span></span>' +
+          '<span class="idx-page">' + ar(h.p) + '<small>صفحة</small></span>' +
+          '</button>';
+        if (open) {
+          h.rubs.forEach(function (r, i) {
+            html += '<button class="idx-row idx-sub" type="button" data-act="go" data-to="#/page/' + r.p + '">' +
+              '<span class="idx-num"><span class="idx-ring">' + ar(r.n) + '</span></span>' +
+              '<span class="idx-main"><span class="idx-name">الربع ' + ar(r.n) +
+              (i === 2 ? ' <span class="idx-half">· النصف</span>' : '') + '</span>' +
+              '<span class="idx-meta">من سورة ' + esc((state.data.surahs[r.s - 1] || {}).name || '') +
+              ' · الآية ' + ar(r.a) + '</span></span>' +
+              '<span class="idx-page">' + ar(r.p) + '<small>صفحة</small></span>' +
+              '</button>';
+          });
+        }
       });
     } else {
     state.data.surahs.forEach(function (su) {
@@ -3987,6 +5076,31 @@
     window.scrollTo(0, 0);
   }
 
+  // what page you are on, said in full: juz, hizb, quarter, page. the rail
+  // under it is the way to move through the 604 pages.
+  function pgStatus() {
+    var pn = state.page || 1;
+    var page = (state.mushaf || {})[pn] || {};
+    var rp = rubOfPage(pn);
+    // the frame above already names the juz, the hizb and the quarter, so the
+    // line under the page says one thing only: the page, and the way to turn it.
+    return '<div class="pg-status">' +
+      '<div class="ps-step">' +
+        '<button class="ps-arrow" data-d="-1" aria-label="الصفحة السابقة">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+            '<path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.7" ' +
+              'stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+        '<span class="ps-c">صفحة ' + ar(pn) + '</span>' +
+        '<button class="ps-arrow" data-d="1" aria-label="الصفحة التالية">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+            '<path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.7" ' +
+              'stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+      '</div>' +
+      '<input class="pg-rail" type="range" min="1" max="604" step="1" value="' + pn + '" ' +
+        'aria-label="انتقال إلى صفحة" data-pg="' + pn + '">' +
+      '</div>';
+  }
+
   function renderMushaf(s, jumpTo) {
     var keepS = s;
     if (state.tajweed && !state.tjData) {
@@ -3995,6 +5109,9 @@
     if (!state.pages) loadPages(function () { if (state.view === 'read' && state.s === keepS) renderRead(); });
     if (!state.tfData) {
       loadTafkhim(function () { if (state.view === 'read' && state.s === keepS) renderRead(); });
+    }
+    if (!state.wq) {
+      loadWaqf(function () { if (state.view === 'read' && state.s === keepS) renderRead(); });
     }
     if (!state.mushaf) {
       loadMushaf(function () { if (state.view === 'read' && state.s === keepS) renderRead(); });
@@ -4009,16 +5126,14 @@
       store.set('page', state.page);
     }
     el.view.className = 'reading page-mode' + (state.tajweed ? ' tj-on' : '');
-    el.view.innerHTML = legendStrip() +
-      pageHTML(state.page) +
-      '<div class="m-page-nav">' +
-        '<button type="button" data-act="pnext">الصفحة التالية ›</button>' +
-        '<span class="pnum">' + ar(state.page) + ' / ' + ar(604) + '</span>' +
-        '<button type="button" data-act="pprev">‹ الصفحة السابقة</button>' +
-      '</div>';
+    zg = { k: 1, tx: 0, ty: 0 };
+    turn = null; prepared = null;
+    el.view.innerHTML = '<div class="pg-wrap">' + pageHTML(state.page) + keyBtn() + ftlaHTML() + '</div>' + pgStatus();
+
     var pgw = el.view.clientWidth || 340;
     document.documentElement.style.setProperty('--pgw', pgw + 'px');
     fitPage();
+    if (window.requestIdleCallback) requestIdleCallback(prepareTurns); else setTimeout(prepareTurns, 90);
     if (jumpTo) {
       requestAnimationFrame(function () {
         var node = document.getElementById('a' + jumpTo);
@@ -4077,7 +5192,7 @@
       text: 'إدخال حرف في حرف. مع حروف (ينمو) تبقى غنّة حركتين، ومع اللام والراء يُدغم بلا غنّة. ' +
         'وفي هذا الرمادي نفسه همزة الوصل ولام (ال) الشمسية وحروف تُكتب ولا تُنطق في الوصل.' },
     { family: 'tafkhim', name: 'تفخيم', count: 'بلا عدد',
-      text: 'كل حرف يُنطق مفخّماً: حروف الاستعلاء السبعة (خص ضغط قظ) دائماً، ' +
+      text: 'كل حرف يُنطق مفخّمًا: حروف الاستعلاء السبعة (خص ضغط قظ) دائمًا، ' +
         'والراء بحسب حركتها وما قبلها، واللام في لفظ الجلالة بعد الفتح أو الضم. ' +
         'اللون على الحرف نفسه، وحيث اجتمع حكم آخر مع التفخيم بقي لون الحكم الآخر كما في المصحف المطبوع.' },
     { family: 'qalqalah', name: 'قلقلة', count: 'بلا عدد',
@@ -4090,17 +5205,109 @@
     ['ikhfa', 'إخفاء ٢'], ['idgham', 'إدغام'], ['tafkhim', 'تفخيم'], ['qalqalah', 'قلقلة']
   ];
 
-  function legendStrip() {
-    if (!state.tajweed) return '';
-    return '<button class="legend-strip" type="button" data-act="go" data-to="#/tajweed-key" aria-label="مفتاح الألوان">' +
-      TJ_STRIP.map(function (x) {
-        return '<span class="strip-item"><span class="chip f-' + x[0] + (x[2] ? ' pending' : '') + '"></span>' + x[1] + '</span>';
-      }).join('') + '</button>';
+  // the key is no longer a strip across the top of the page: it is one round
+  // button in the corner, and the sheet behind it explains every colour
+  function legendStrip() { return ''; }
+
+  function keyBtn(fixed) {
+    return '<button class="keybtn' + (fixed ? ' keybtn-fixed' : '') + '" type="button" ' +
+      'data-act="keydrawer" aria-label="مفتاح الألوان" aria-expanded="false">' + ICON.palette + '</button>';
   }
+
+  /* the key does not sit on the page. The round button opens it as a panel
+     that slides down over the page from the top edge: it closes on a touch
+     anywhere on the page, closes itself after a few seconds, and carries a
+     pin for a reader who wants it to stay while he reads. */
+  var keyDrawerEl = null;
+  var keyDrawerTimer = null;
+  var keyDrawerPinned = false;
+
+  function keyDrawer() {
+    if (keyDrawerEl && keyDrawerEl.parentNode) return keyDrawerEl;
+    var box = document.createElement('div');
+    box.className = 'keydrawer';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', 'مفتاح الألوان');
+    var rows = '';
+    TJ_KEY.forEach(function (k) {
+      rows += '<div class="kd-row">' +
+        '<span class="chip f-' + k.family + (k.pending ? ' pending' : '') + '"></span>' +
+        '<span class="kd-name">' + k.name + '</span>' +
+        '<span class="kd-count' + (k.count === 'بلا عدد' ? ' none' : '') + '">' + k.count + '</span>' +
+        '</div>';
+    });
+    box.innerHTML =
+      '<div class="kd-head">' +
+        '<span class="kd-title">مفتاح الألوان</span>' +
+        '<button class="kd-pin" type="button" data-kd="pin" aria-pressed="false" aria-label="تثبيت المفتاح">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">' +
+          '<path d="M9 3h6l-.9 5.6 3.4 3.4v2.4H6.5V12l3.4-3.4z"/><path d="M12 14.4V21"/></svg>' +
+          '<span>تثبيت</span></button>' +
+        '<button class="kd-close" type="button" data-kd="close" aria-label="إغلاق">×</button>' +
+      '</div>' +
+      '<div class="kd-rows">' + rows + '</div>';
+    document.body.appendChild(box);
+    keyDrawerEl = box;
+    return box;
+  }
+
+  function openKeyDrawer() {
+    var box = keyDrawer();
+    box.classList.add('open');
+    var b = document.querySelector('.keybtn');
+    if (b) b.setAttribute('aria-expanded', 'true');
+    if (!keyDrawerPinned) {
+      clearTimeout(keyDrawerTimer);
+      keyDrawerTimer = setTimeout(closeKeyDrawer, 6000);
+    }
+  }
+
+  function closeKeyDrawer() {
+    clearTimeout(keyDrawerTimer);
+    keyDrawerTimer = null;
+    if (keyDrawerEl) keyDrawerEl.classList.remove('open');
+    var b = document.querySelector('.keybtn');
+    if (b) b.setAttribute('aria-expanded', 'false');
+  }
+
+  function toggleKeyDrawer() {
+    if (keyDrawerEl && keyDrawerEl.classList.contains('open')) closeKeyDrawer();
+    else openKeyDrawer();
+  }
+
+  function setKeyDrawerPinned(on) {
+    keyDrawerPinned = !!on;
+    if (keyDrawerEl) {
+      keyDrawerEl.classList.toggle('pinned', keyDrawerPinned);
+      var p = keyDrawerEl.querySelector('.kd-pin');
+      if (p) p.setAttribute('aria-pressed', keyDrawerPinned ? 'true' : 'false');
+    }
+    if (keyDrawerPinned) { clearTimeout(keyDrawerTimer); keyDrawerTimer = null; }
+    else if (keyDrawerEl && keyDrawerEl.classList.contains('open')) {
+      clearTimeout(keyDrawerTimer);
+      keyDrawerTimer = setTimeout(closeKeyDrawer, 6000);
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-kd]') : null;
+    if (!t) return;
+    e.preventDefault();
+    if (t.dataset.kd === 'pin') setKeyDrawerPinned(!keyDrawerPinned);
+    else closeKeyDrawer();
+  }, true);
+
+  // a touch on the page closes it, unless the reader has pinned it
+  document.addEventListener('touchstart', function (e) {
+    if (!keyDrawerEl || !keyDrawerEl.classList.contains('open')) return;
+    if (keyDrawerPinned) return;
+    if (keyDrawerEl.contains(e.target)) return;
+    closeKeyDrawer();
+  }, true);
 
   function renderTajweedKey() {
     state.view = 'tajweed-key';
-    setTab('settings');
+    setTab('surahs');
     setTopbar({ title: 'مفتاح الألوان', sub: 'التجويد كما في المصحف المعلّم', lead: true, actions: [{ label: 'رجوع', icon: ICON.back, onClick: function () { history.back(); } }] });
     el.view.className = '';
 
@@ -4127,7 +5334,14 @@
 
   function handleNewAction(act, t) {
     if (act === 'go') { go(t.dataset.to); return true; }
+    if (act === 'keydrawer') { toggleKeyDrawer(); return true; }
     if (act === 'idxtab') { state.idxTab = t.dataset.v; renderIndex(); return true; }
+    if (act === 'hizbtoggle') {
+      var hn = parseInt(t.dataset.h, 10);
+      state.idxOpen = (state.idxOpen === hn) ? null : hn;
+      renderIndex();
+      return true;
+    }
     if (act === 'dev-clear') { clearDeviceText(); return true; }
     if (act === 'adh-set') {
       state.adhSet = t.dataset.v;
@@ -4151,8 +5365,8 @@
       t.textContent = aleft > 0 ? ar(aleft) : '✓';
       return true;
     }
-    if (act === 'pnext') { turnPage(1); return true; }
-    if (act === 'pprev') { turnPage(-1); return true; }
+    if (act === 'pnext') { turnFlip(1); return true; }
+    if (act === 'pprev') { turnFlip(-1); return true; }
     if (act === 'gps') {
       askLocation(function (ok) {
         if (!ok) { openCitySheet(); return; }

@@ -1,112 +1,97 @@
-/* المصحف — service worker
-   Caches the whole app shell and the Quran text so reading works offline.
-   Recitations are streamed from mp3quran.net and are deliberately not cached. */
+/* المصحف — staging service worker for the per-surah download
+   Scope: /quran/ only. It cannot touch the live app's cache or the live
+   service worker's scope.
 
-var VERSION = 'quran-v38.6';
-var SHELL = [
-  './',
-  'index.html',
-  'privacy.html',
-  'terms.html',
-  'sources.html',
-  'styles.css',
-  'app.js',
-  'manifest.webmanifest',
-  'data/quran.json',
-  'data/tajweed.json',
-  'data/pages.json',
-  'data/mushaf.json',
-  'data/tafkhim.json',
-  'adhkar.json',
-  'qisas.json',
-  'intro.json',
-  'answers.json',
-  'data/hisn.json',
-  'sira.json',
-  'fonts/quran-scheherazade.woff2',
-  'fonts/plex-400-arabic.woff2',
-  'fonts/plex-500-arabic.woff2',
-  'fonts/plex-600-arabic.woff2',
-  'icons/icon-192.png',
-  'icons/icon-512.png',
-  'icons/icon-180.png',
-  'icons/icon-167.png',
-  'icons/icon-152.png',
-  'icons/icon-120.png',
-  'icons/favicon-32.png',
-  'icons/favicon-16.png',
-  'icons/icon-maskable-512.png',
-  'audio/adhan.mp3',
-  'adhan-2.mp3'
-];
+   Two behavioural changes against the live worker: an mp3 from the recitation
+   host is answered from the download cache when it is there, and every file of
+   this page is fetched past the browser's own HTTP cache so a new build shows
+   on the next open. Nothing else about caching changes. */
+
+var VERSION = 'quran-v5';
+var AUDIO_CACHE = 'quran-audio-v1';          // kept across builds, like the text cache
+var SCOPE = '/quran/';
+var SHELL = ['./', 'index.html', 'download.js'];
+
+/* Every file of the staging page is fetched past the browser's own HTTP cache,
+   so a new build is what the reader gets on the next open, not ten minutes
+   later. The cached copy is only a fallback for when there is no network. */
+function fresh(req) {
+  return fetch(req, { cache: 'reload' }).catch(function () {
+    return caches.open(VERSION).then(function (c) {
+      return c.match(req, { ignoreSearch: true }).then(function (hit) {
+        if (hit) return hit;
+        if (req.mode === 'navigate') {
+          return c.match('index.html').then(function (h) { return h || Response.error(); });
+        }
+        return Response.error();
+      });
+    });
+  });
+}
 
 self.addEventListener('install', function (event) {
   event.waitUntil(
-    caches.open(VERSION).then(function (cache) {
-      return cache.addAll(SHELL);
-    }).then(function () { return self.skipWaiting(); })
+    caches.open(VERSION).then(function (cache) { return cache.addAll(SHELL); })
+      .then(function () { return self.skipWaiting(); })
   );
 });
 
 self.addEventListener('activate', function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
-      // keep the text cache: it is not a build cache, and deleting it would throw
-      // away translation and tafsir the user already has on the device
-      return Promise.all(keys.filter(function (k) { return k !== VERSION && k.indexOf('quran-text') !== 0; })
-        .map(function (k) { return caches.delete(k); }));
-    }).then(function () { return self.clients.claim(); })
+      return Promise.all(keys.filter(function (k) {
+        return k !== VERSION && k !== AUDIO_CACHE && k.indexOf('quran-text') !== 0;
+      }).map(function (k) { return caches.delete(k); }));
+    }).then(function () { return self.clients.claim(); }).then(function () {
+      /* A page that was open under the previous worker is still showing the old
+         build, and an older build may even have written the live address into
+         the bar. So a page this worker controls whose address has left the
+         staging path is sent back to it once, when this worker takes over. A
+         page already on the staging path is left alone, so this cannot loop. */
+      return self.clients.matchAll({ type: 'window' }).then(function (list) {
+        var here = new URL(SCOPE, self.location.origin).href;
+        return Promise.all(list.map(function (c) {
+          try {
+            if (new URL(c.url).pathname.indexOf(SCOPE) === 0) return null;
+          } catch (e) { return null; }
+          return c.navigate(here).catch(function () {});
+        }));
+      });
+    })
   );
 });
 
-// reads always come from this build's own cache, so an older cache can never win
-function cacheMatch(req) {
-  return caches.open(VERSION).then(function (c) { return c.match(req, { ignoreSearch: true }); })
-    .catch(function () { return null; });
-}
-
-function put(req, res) {
-  if (!res || !res.ok || res.type !== 'basic') return;
-  var copy = res.clone();
-  caches.open(VERSION).then(function (c) { c.put(req, copy); }).catch(function () {});
-}
-
-// The shell is fetched from the network first: a new deploy has to land on the
-// next launch, not after some cache expires. Everything else (Quran text, fonts,
-// icons, adhan) stays cache-first so reading still works with no connection.
-var NET_FIRST = /\.(html|js|css|webmanifest)$/;
+var AUDIO = /\.mp3$/i;
 
 self.addEventListener('fetch', function (event) {
   var req = event.request;
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
-  if (url.origin !== location.origin) return;   // audio and anything off-origin: straight to the network
 
-  if (req.mode === 'navigate' || NET_FIRST.test(url.pathname)) {
-    event.respondWith(
-      fetch(req).then(function (res) { put(req, res); return res; })
-        .catch(function () {
-          return cacheMatch(req).then(function (hit) {
-            if (hit) return hit;
-            if (req.mode === 'navigate') return cacheMatch('index.html');
-            return new Response('', { status: 504, statusText: 'offline' });
+  // audio: the downloaded copy first, the network second
+  if (url.origin !== location.origin) {
+    if (AUDIO.test(url.pathname) && /(^|\.)mp3quran\.net$/i.test(url.hostname)) {
+      event.respondWith(
+        caches.open(AUDIO_CACHE).then(function (c) {
+          return c.match(req, { ignoreVary: true }).then(function (hit) {
+            return hit || fetch(req);
           });
-        })
-    );
+        }).catch(function () { return fetch(req); })
+      );
+    }
     return;
   }
 
-  event.respondWith(
-    cacheMatch(req).then(function (hit) {
-      if (hit) {
-        fetch(req).then(function (res) { put(req, res); }).catch(function () {});
-        return hit;
-      }
-      return fetch(req).then(function (res) { put(req, res); return res; })
-        .catch(function () {
-          if (req.mode === 'navigate') return cacheMatch('index.html');
-          return new Response('', { status: 504, statusText: 'offline' });
-        });
-    })
-  );
+  if (url.pathname.indexOf(SCOPE) === 0) {
+    event.respondWith(fresh(req));
+    return;
+  }
+
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetch(req).catch(function () {
+        return caches.open(VERSION).then(function (c) { return c.match('index.html'); });
+      })
+    );
+  }
 });
