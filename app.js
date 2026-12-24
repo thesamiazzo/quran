@@ -2535,6 +2535,7 @@
       if (parts[1]) { var wn = parseInt(parts[1], 10); if (wn >= 1) { renderNawawiChapter(wn); return; } }
       renderNawawi(); return;
     }
+    if (parts[0] === 'istighfar') { renderIstighfar(); return; }
     if (parts[0] === 'ruqya') {
       if (parts[1]) { var rn = parseInt(parts[1], 10); if (rn >= 1) { renderRuqyaChapter(rn); return; } }
       renderRuqya(); return;
@@ -4556,6 +4557,7 @@
         libTile('#/hisn', 'حصن المسلم', 'أذكار الكتاب والسنة، مع التخريج والدرجة', true) +
         libTile('#/nawawi', 'الأربعون النووية', '٤٢ حديثًا، مع التخريج والدرجة تحت كل حديث', true) +
         libTile('#/ruqya', 'الرقية الشرعية', 'من القرآن والسنة، وكل ذكر تحته دليله ودرجته', true) +
+        libTile('#/istighfar', 'برنامج الاستغفار اليومي', 'عدّاد يعمل بلا اتصال، وتذكير في وقت تختاره', true) +
         '<a class="lib-tile wide" style="text-decoration:none;color:inherit"' +
           ' href="https://www.youtube.com/channel/UCijSEIUA72pyzSNOf_lx5ng"' +
           ' target="_blank" rel="noopener noreferrer">' +
@@ -5021,6 +5023,119 @@
       .then(function (d) { state.ruqya = d; if (then) then(); })
       .catch(function () { state.ruqya = null; });
   }
+
+  // ---------- برنامج الاستغفار اليومي ----------
+  // عدّاد محلي يعمل بلا اتصال، وتذكير في وقت يختاره المستخدم.
+  // النصوص الدينية لا تُكتب هنا: تُقرأ من data/istighfar.json حين تصل،
+  // وكل ذكر يظهر بلفظه ومصدره تحته. ولا شيء مؤقت في مكانها.
+  var IST_KEY = 'quran.istighfar.v1';
+  function istigLoad() {
+    var d = { day: '', today: 0, total: 0, time: '06:30', on: false, fired: '' };
+    try {
+      var raw = localStorage.getItem(IST_KEY);
+      if (raw) { var o = JSON.parse(raw); for (var k in d) if (o[k] !== undefined) d[k] = o[k]; }
+    } catch (e) {}
+    var now = new Date(), key = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
+    if (d.day !== key) { d.day = key; d.today = 0; }
+    return d;
+  }
+  function istigSave(d) { try { localStorage.setItem(IST_KEY, JSON.stringify(d)); } catch (e) {} }
+  function istigHhMm(d) { return String(d.time || '06:30'); }
+
+  function renderIstighfar() {
+    var d = istigLoad(), data = state.istighfar || {};
+    var forms = (data.forms || []).filter(function (f) { return f && f.x; });
+    var links = (data.links || []).filter(function (l) { return l && l.u && l.t; });
+    var html = pageDefs() + '<div class="idx ist">' +
+      '<div class="ist-head">' +
+        '<button class="ist-count" type="button" data-act="istig-add" aria-label="أضف استغفارًا">' +
+          '<b id="istToday">' + ar(d.today) + '</b>' +
+          '<span>اليوم</span>' +
+        '</button>' +
+        '<div class="ist-side">' +
+          '<div class="ist-row"><span>المجموع</span><b id="istTotal">' + ar(d.total) + '</b></div>' +
+          '<button class="ist-mini" type="button" data-act="istig-reset">تصفير اليوم</button>' +
+        '</div>' +
+      '</div>' +
+      '<p class="ist-hint">اضغط الدائرة عند كل استغفار. العدّاد محفوظ في جهازك ويعمل بلا اتصال، ولا يُرسل إلى أي جهة.</p>';
+
+    html += '<div class="ist-card">' +
+      '<div class="ist-card-t">التذكير</div>' +
+      '<div class="ist-rem">' +
+        '<input type="time" id="istTime" value="' + esc(istigHhMm(d)) + '" aria-label="وقت التذكير">' +
+        '<label class="ist-sw"><input type="checkbox" id="istOn"' + (d.on ? ' checked' : '') + '>' +
+        '<span>تذكير يومي في هذا الوقت</span></label>' +
+      '</div>' +
+      '<p class="ist-hint" id="istNote">التذكير يعمل والتطبيق مفتوح. التطبيق لا يرسل إشعارات في الخلفية.</p>' +
+      '</div>';
+
+    html += '<div class="ist-card">' +
+      '<div class="ist-card-t">صيغ الاستغفار</div>';
+    if (forms.length) {
+      forms.forEach(function (f) {
+        html += '<div class="ist-form"><p class="ist-x">' + esc(f.x) + '</p>' +
+          (f.src ? '<p class="ist-src">' + esc(f.src) + (f.grade ? ' — ' + esc(f.grade) : '') + '</p>' : '') + '</div>';
+      });
+    } else {
+      html += '<p class="ist-empty">لم تُضف صيغ الاستغفار بعد. تُنشر هنا بلفظها ومصدرها تحت كل صيغة، ولا يُكتب منها شيء من الذاكرة.</p>';
+    }
+    html += '</div>';
+
+    if (links.length) {
+      html += '<div class="ist-card"><div class="ist-card-t">حساب الاستغفار</div>';
+      links.forEach(function (l) {
+        html += '<a class="ist-link" href="' + esc(l.u) + '" target="_blank" rel="noopener noreferrer">' + esc(l.t) + '</a>';
+      });
+      html += '</div>';
+    }
+    html += '</div>';
+    el.view.innerHTML = html;
+    istigBind();
+  }
+
+  function istigPaint() {
+    var d = istigLoad();
+    var a = document.getElementById('istToday'), b = document.getElementById('istTotal');
+    if (a) a.textContent = ar(d.today);
+    if (b) b.textContent = ar(d.total);
+  }
+
+  function istigBind() {
+    var add = document.querySelector('[data-act="istig-add"]');
+    if (add) add.addEventListener('click', function () {
+      var d = istigLoad(); d.today++; d.total++; istigSave(d); istigPaint();
+      if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
+    });
+    var rs = document.querySelector('[data-act="istig-reset"]');
+    if (rs) rs.addEventListener('click', function () { var d = istigLoad(); d.today = 0; istigSave(d); istigPaint(); });
+    var t = document.getElementById('istTime');
+    if (t) t.addEventListener('change', function () { var d = istigLoad(); d.time = t.value || '06:30'; istigSave(d); });
+    var on = document.getElementById('istOn');
+    if (on) on.addEventListener('change', function () {
+      var d = istigLoad(); d.on = on.checked; istigSave(d);
+      if (on.checked && 'Notification' in window && Notification.permission === 'default') {
+        try { Notification.requestPermission(); } catch (e) {}
+      }
+    });
+  }
+
+  // يُفحص كل نصف دقيقة والتطبيق مفتوح؛ لا وعد بإشعار في الخلفية
+  function istigTick() {
+    var d = istigLoad();
+    if (!d.on) return;
+    var now = new Date();
+    var key = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
+    var hm = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
+    if (hm >= istigHhMm(d) && d.fired !== key) {
+      d.fired = key; istigSave(d);
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try { new Notification('برنامج الاستغفار اليومي', { body: 'حان وقت الاستغفار اليومي.', tag: 'istighfar' }); } catch (e) {}
+      }
+      var note = document.getElementById('istNote');
+      if (note) note.textContent = 'حان وقت الاستغفار اليومي.';
+    }
+  }
+  setInterval(istigTick, 30000);
 
   function renderRuqya() {
     state.view = 'ruqya';

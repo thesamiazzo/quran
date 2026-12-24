@@ -665,3 +665,37 @@ html[data-theme="dark"] .m-page.m-print .pr-plaque { color: #e8dfc8; }
   padding: 0;
 }
 .m-page.m-verso:not(.m-print) .m-lines { left: 33.1%; }
+
+
+/* ---------- برنامج الاستغفار اليومي ---------- */
+.ist { padding-bottom: 24px; }
+.ist-head { display: flex; gap: 12px; align-items: center; margin: 6px 0 4px; }
+.ist-count {
+  flex: 0 0 auto; width: 132px; height: 132px; border-radius: 50%;
+  border: 1.5px solid var(--gold); background: transparent; color: inherit;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  cursor: pointer; transition: transform .08s ease;
+}
+.ist-count:active { transform: scale(.97); }
+.ist-count b { font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums; }
+.ist-count span { font-size: 12px; opacity: .7; }
+.ist-side { flex: 1 1 auto; display: flex; flex-direction: column; gap: 8px; }
+.ist-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; }
+.ist-row b { font-variant-numeric: tabular-nums; }
+.ist-mini {
+  border: 1px solid var(--line, rgba(0,0,0,.14)); background: transparent; color: inherit;
+  border-radius: 9px; padding: 8px 10px; font: inherit; font-size: 13px; cursor: pointer;
+}
+.ist-card { border: 1px solid var(--line, rgba(0,0,0,.12)); border-radius: 12px; padding: 12px; margin-top: 12px; }
+.ist-card-t { font-size: 13px; opacity: .7; margin-bottom: 8px; }
+.ist-rem { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ist-rem input[type=time] { font: inherit; font-size: 15px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line, rgba(0,0,0,.18)); background: transparent; color: inherit; }
+.ist-sw { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.ist-hint { font-size: 12px; line-height: 1.7; opacity: .7; margin: 8px 0 0; }
+.ist-empty { font-size: 13px; line-height: 1.8; opacity: .75; margin: 0; }
+.ist-form { padding: 10px 0; border-top: 1px solid var(--line, rgba(0,0,0,.08)); }
+.ist-form:first-of-type { border-top: 0; padding-top: 0; }
+.ist-x { font-family: 'KFGQPC Hafs', var(--quran, serif); font-size: 19px; line-height: 2; margin: 0; }
+.ist-src { font-size: 12px; opacity: .75; margin: 6px 0 0; }
+.ist-link { display: block; padding: 10px 0; color: inherit; text-decoration: none; border-top: 1px solid var(--line, rgba(0,0,0,.08)); }
+.ist-link:first-of-type { border-top: 0; padding-top: 0; }
