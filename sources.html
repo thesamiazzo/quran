@@ -55,8 +55,8 @@
     <tr><th>عدد السور</th><td class="num">١١٤</td></tr>
     <tr><th>عدد الآيات</th><td class="num">٦٢٣٦</td></tr>
     <tr><th>عدد الكلمات</th><td class="num">٧٧٤٣٣ (بفصل المسافات كما وردت في الملف)</td></tr>
-    <tr><th>ملف النص</th><td><span dir="ltr">data/quran.json</span> — يُحمَّل من داخل التطبيق ويعمل دون إنترنت</td></tr>
-    <tr><th>بصمة الملف (SHA-256)</th><td><span class="hash">51e4fa39070cf053d3e87dd63f52a0cd8c3c223a89379410bb37d62402eefbf3</span></td></tr>
+    <tr><th>ملف النص</th><td><span dir="ltr">data/quran-marked.json</span> — يُحمَّل من داخل التطبيق ويعمل دون إنترنت</td></tr>
+    <tr><th>بصمة الملف (SHA-256)</th><td><span class="hash">1cd0d5aaf5a2970baea75daa6c755f9162780fb0d392db3ac9cbf0e938f30b6f</span></td></tr>
   </table>
 
   <div class="verify">
@@ -154,7 +154,7 @@
     ayah against an independent copy on 22 December 2026: 6231 of 6236 ayat are identical once vowel marks
     and ornaments are set aside, and the five remaining differences are in how a word is written, not in
     which words they are. All five are listed above.</p>
-    <p>The text file is <span dir="ltr">data/quran.json</span> (114 surahs, 6236 ayat, 77433
+    <p>The text file is <span dir="ltr">data/quran-marked.json</span> (114 surahs, 6236 ayat, 77433
     space-separated words). Its SHA-256 is shown above, and the button on this page recomputes it on your
     own device and compares the two, so you do not have to take our word for it.</p>
     <p>Translations and tafsir come from AlQuran Cloud and the Quran.com API; translations originate in the
@@ -170,14 +170,14 @@
 
   <script>
   (function () {
-    var EXPECTED = '51e4fa39070cf053d3e87dd63f52a0cd8c3c223a89379410bb37d62402eefbf3';
+    var EXPECTED = '1cd0d5aaf5a2970baea75daa6c755f9162780fb0d392db3ac9cbf0e938f30b6f';
     var btn = document.getElementById('vfy');
     var out = document.getElementById('vfyout');
     btn.addEventListener('click', function () {
       out.className = '';
       out.textContent = 'جارٍ الحساب…';
       btn.disabled = true;
-      fetch('data/quran.json', { cache: 'no-store' }).then(function (r) {
+      fetch('data/quran-marked.json', { cache: 'no-store' }).then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.arrayBuffer();
       }).then(function (buf) {
