@@ -147,7 +147,7 @@
     if (b == null) return '—';
     if (b < 1000) return ar(b) + ' بايت';
     if (b < 1000000) return ar(Math.round(b / 1000)) + ' ك.ب';
-    return ar((b / 1000000).toFixed(b < 10000000 ? 1 : 0)) + ' م.ب';
+    return ar((b / 1000000).toFixed(1)) + ' م.ب';
   }
 
   function sizesKey(id) { return 'quran.sizes.' + id; }
