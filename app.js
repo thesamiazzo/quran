@@ -4225,18 +4225,7 @@
   function openingHTML(pn) {
     var page = (state.mushaf || {})[pn]; if (!page) return '<div class="empty">لا توجد هذه الصفحة.</div>';
     var sb = surah(pn === 1 ? 1 : 2);
-    // سطر واحد في المطبوع قد يأتي سطرين في ملف الأسطر: صفحة ٢ من المطبوع
-    // تجمع ٢:٥ كلها في سطر واحد، فالبيت الأخير يُضم إلى ما قبله
-    var rows = page.l.map(function (l) { return l.slice(); });
-    var n = rows.length;
-    if (n >= 2) {
-      var a1 = rows[n - 2], a2 = rows[n - 1];
-      if (Array.isArray(a2[0]) && Array.isArray(a1[0]) &&
-          a2[0][0] === a1[a1.length - 1][0] && a2[0][1] === a1[a1.length - 1][1] &&
-          a2[0][2] === a1[a1.length - 1][3] + 1) {
-        rows.splice(n - 2, 2, a1.concat(a2));
-      }
-    }
+    var rows = page.l;
     var body = '';
     rows.forEach(function (line, idx) {
       if (typeof line[0] === 'string') {
