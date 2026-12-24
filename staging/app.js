@@ -752,7 +752,7 @@
 
     var html = keyBtn(true);
     if (su.basmala) {
-      html += '<div class="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
+      html += '<div class="basmala">' + (su.basmalaText || BASMALA) + '</div>';
     }
     html += '<div class="verses" id="verses">';
     su.verses.forEach(function (t, i) {
@@ -3672,7 +3672,7 @@
             '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
             '</div>';
         } else {
-          html += '<div class="m-ln m-bas">' + BASMALA + '</div>';
+          html += '<div class="m-ln m-bas">' + (sb.basmalaText || BASMALA) + '</div>';
         }
         return;
       }
