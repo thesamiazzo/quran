@@ -1822,3 +1822,15 @@ a.lib-tile { text-decoration: none; color: inherit; }
 .legend-row .chip { width: 20px; height: 20px; }
 .legend-count { font-size: 14px; padding: 3px 11px; }
 .legend-note { font-size: 14px; line-height: 1.9; }
+/* فهرس الأحزاب والأرباع — rows under a hizb */
+.idx-sub {
+  padding-inline-start: 34px;
+  background: color-mix(in srgb, var(--paper) 55%, transparent);
+}
+.idx-sub .idx-ring { width: 26px; height: 26px; font-size: 11px; }
+.idx-half { color: var(--gold); font-weight: 700; }
+
+/* the page frame carries the hizb and the quarter beside the juz and the surah */
+.m-top { gap: 1.2%; }
+.m-top .m-cart { font-size: calc(var(--pgw) * .021); padding: .6% 1%; }
+.m-cart .m-half { font-style: normal; color: var(--gold); margin-inline-start: .45em; font-weight: 700; }
