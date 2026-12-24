@@ -90,7 +90,7 @@
     setState('start');
     if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
     if (window.Hls && window.Hls.isSupported()) {
-      hls = new window.Hls({ enableWorker: true, lowLatencyMode: false, backBufferLength: 30 });
+      hls = new window.Hls({ enableWorker: false, lowLatencyMode: false, backBufferLength: 30 });
       hls.on(window.Hls.Events.MANIFEST_PARSED, function () {
         setState('manifest parsed');
         audio.play().catch(function (e) { setState('play rejected: ' + e.name); });
