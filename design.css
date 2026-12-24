@@ -613,8 +613,7 @@ html[data-theme="dark"] .m-page.m-print .pg-art { filter: invert(.88) hue-rotate
   line-height: 2.4;
   padding: 0;
 }
-.m-page.m-print.p1 .pr-block { left: 36.114%; transform: translate(-50%, -50%); }
-.m-page.m-print.p2 .pr-block { left: 63.836%; transform: translate(-50%, -50%); }
+.m-page.m-print .pr-block { left: 49.96%; transform: translate(-50%, -50%); }
 .m-page.m-print .pr-block .m-ln {
   flex: 0 0 auto; height: auto; white-space: nowrap;
   display: flex; justify-content: center; align-items: baseline;
@@ -629,8 +628,7 @@ html[data-theme="dark"] .m-page.m-print .pg-art { filter: invert(.88) hue-rotate
   font-size: calc(var(--pgw) * .0300);
   color: #1d1a14; white-space: nowrap;
 }
-.m-page.m-print.p1 .pr-plaque { left: 36.271%; transform: translate(-50%, 0); }
-.m-page.m-print.p2 .pr-plaque { left: 63.793%; transform: translate(-50%, 0); }
+.m-page.m-print .pr-plaque { left: 49.96%; transform: translate(-50%, 0); }
 .m-page.m-print .pr-mk, .m-page.m-print .pr-cnt { font-size: .46em; opacity: .85; }
 .m-page.m-print .pr-ttl { font-family: 'KFGQPC Hafs', var(--quran, serif); }
 html[data-theme="dark"] .m-page.m-print .pr-plaque { color: #e8dfc8; }
