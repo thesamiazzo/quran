@@ -277,7 +277,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v47.0';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v49.0';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -4077,10 +4077,9 @@
     '</defs></svg>';
   }
 
+  // دائرة المطبوع: حلقة رقيقة والرقم داخلها، بلا زخرفة
   function medallion(n) {
-    return '<span class="m-end" aria-hidden="true">' +
-      '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16.6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>' +
-      '<b>' + ar(n) + '</b></span>';
+    return '<span class="m-end" aria-hidden="true"><b>' + ar(n) + '</b></span>';
   }
 
   // one HTML string per word of the verse, tajweed colouring kept inside words
@@ -4220,7 +4219,7 @@
       lines += '</div>';
     }
     return '<div class="m-page m-fatiha">' +
-      '<img class="fat-orn" src="fatiha-06.svg" alt="" aria-hidden="true">' +
+      '<div class="print-circle" aria-hidden="true"></div>' +
       '<div class="fat-band">' +
         '<span class="fat-mk">' + esc(sb.type) + '</span>' +
         '<span class="fat-ttl">سُورَةُ ' + esc(sb.name) + '</span>' +
@@ -4243,7 +4242,7 @@
     });
     var shown = surah(startSurah || firstSurah);
     var rp = rubOfPage(pn);
-    var html = pageDefs() + '<div class="m-page"><div class="m-frame">' +
+    var html = pageDefs() + '<div class="m-page' + (pn % 2 === 0 ? ' m-verso' : '') + '"><div class="m-frame">' +
       '<svg class="m-bord" aria-hidden="true" focusable="false" preserveAspectRatio="none">' +
         '<rect x="0" y="0" width="100%" height="100%" fill="url(#m-arab)"/>' +
       '</svg>' +
@@ -4297,6 +4296,12 @@
         return;
       }
       var parts = [], lineSurah = line[0][0];
+      // سطر يبدأ برقم آية: المطبوع يضع الرقم في أول السطر التالي
+      if (typeof line[0] === 'object' && line[0] && line[0][0] === 'n') {
+        parts.push(medallion(line[0][1]));
+        line = line.slice(1);
+        if (!line.length) { html += '<div class="m-ln">' + parts.join('') + '</div>'; return; }
+      }
       line.forEach(function (run) {
         var vs = run[0], va = run[1], w0 = run[2], w1 = run[3];
         var ex = m._x && m._x[vs + ':' + va];
