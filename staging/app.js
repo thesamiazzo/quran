@@ -590,6 +590,10 @@
     palette: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="9.5" r="1.4"/><circle cx="15" cy="9.5" r="1.4"/><circle cx="12" cy="15" r="1.4"/></svg>',
     copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M5.5 15.5H4.8A1.8 1.8 0 0 1 3 13.7V4.8A1.8 1.8 0 0 1 4.8 3h8.9a1.8 1.8 0 0 1 1.8 1.8V5.5"/></svg>',
     head: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15.5V12a8 8 0 0 1 16 0v3.5"/><rect x="3" y="14" width="4.5" height="7" rx="1.6"/><rect x="16.5" y="14" width="4.5" height="7" rx="1.6"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="7.6" y="5" width="3.4" height="14" rx="1.2"/><rect x="13" y="5" width="3.4" height="14" rx="1.2"/></svg>',
+    repeat1: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.2A4.2 4.2 0 0 1 9.2 5H18"/><path d="M15.4 2.6 18 5l-2.6 2.4"/><path d="M19 14.8A4.2 4.2 0 0 1 14.8 19H6"/><path d="M8.6 21.4 6 19l2.6-2.4"/><path d="M11.2 10.8l1.7-1.1v5.7"/></svg>',
+    shuffle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5h3.6l9.4 11h3.6"/><path d="M17.6 3.9 20.5 6.5l-2.9 2.6"/><path d="M3.5 17.5h3.6l9.4-11h3.6"/><path d="M17.6 14.9l2.9 2.6-2.9 2.6"/></svg>',
+    chain: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 11.5h16"/><path d="M4 17h7"/><path d="M19 13.4v1.7a2.6 2.6 0 0 1-2.6 2.6h-4.2"/><path d="M14.4 15.5l-2.4 2.2 2.4 2.2"/></svg>',
     chevL: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>'
   };
 
@@ -654,13 +658,13 @@
     d.setAttribute('aria-label', 'الاستماع');
     d.innerHTML =
       '<button type="button" class="rb-play" data-rb="play">' +
-        '<span class="rb-ico">▶</span><span class="rb-lbl">تشغيل</span></button>' +
+        '<span class="rb-ico">' + ICON.play + '</span>' + '<span class="rb-lbl">تشغيل</span></button>' +
       '<button type="button" class="rb-mode" data-rb="one" aria-pressed="false">' +
-        '<span class="rb-ico">⟳</span><span class="rb-lbl">السورة</span></button>' +
+        '<span class="rb-ico">' + ICON.repeat1 + '</span>' + '<span class="rb-lbl">السورة</span></button>' +
       '<button type="button" class="rb-mode" data-rb="shuffle" aria-pressed="false">' +
-        '<span class="rb-ico">⤨</span><span class="rb-lbl">عشوائي</span></button>' +
+        '<span class="rb-ico">' + ICON.shuffle + '</span>' + '<span class="rb-lbl">عشوائي</span></button>' +
       '<button type="button" class="rb-mode" data-rb="all" aria-pressed="false">' +
-        '<span class="rb-ico">∞</span><span class="rb-lbl">متصل</span></button>';
+        '<span class="rb-ico">' + ICON.chain + '</span>' + '<span class="rb-lbl">متصل</span></button>';
     d.addEventListener('click', function (e) {
       var b = e.target.closest('[data-rb]');
       if (!b) return;
@@ -702,7 +706,7 @@
     if (!on) return;
     var playing = !!state.playing && !el.audio.paused;
     var pb = bar.querySelector('[data-rb="play"]');
-    pb.querySelector('.rb-ico').textContent = playing ? '❚❚' : '▶';
+    pb.querySelector('.rb-ico').innerHTML = playing ? ICON.pause : ICON.play;
     pb.querySelector('.rb-lbl').textContent = playing ? 'إيقاف مؤقت' : (state.playing ? 'متابعة' : 'تشغيل');
     ['one', 'shuffle', 'all'].forEach(function (k) {
       var b = bar.querySelector('[data-rb="' + k + '"]');
