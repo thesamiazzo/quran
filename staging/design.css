@@ -311,3 +311,50 @@ html[data-theme="dark"] .m-page .m-cart { background: #131a16; border-color: #2a
 .rbar button[aria-pressed="true"] { background: var(--card); border-color: var(--gold-d); }
 .rbar button[aria-pressed="true"] .rb-lbl,
 .rbar .rb-play .rb-lbl { color: var(--ink); }
+
+/* ---------- the reader's title is a button, and the sheet it opens ---------- */
+.tb-title-btn { cursor: pointer; }
+.tb-title-btn::after {
+  content: '▾'; font-size: 12px; color: var(--ink-faint);
+  margin-inline-start: 7px; vertical-align: 3px;
+}
+.nav-seg { margin: 0 0 8px; }
+.nav-row {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  border: 0; border-bottom: 1px solid var(--line); background: none;
+  padding: 11px 20px; font: inherit; color: var(--ink); cursor: pointer; text-align: start;
+}
+.nav-row:last-child { border-bottom: 0; }
+.nav-n { min-width: 30px; text-align: center; font-size: 13px; color: var(--gold); }
+.nav-t { flex: 1; }
+.nav-p { font-size: 12px; color: var(--ink-faint); }
+.nav-page { display: flex; flex-direction: column; gap: 12px; padding: 8px 2px 4px; }
+.nav-page label { font-size: 13px; color: var(--ink-faint); }
+.nav-page input {
+  font: inherit; font-size: 22px; padding: 10px 12px; text-align: center;
+  border-radius: 12px; border: 1px solid var(--gold-d); background: var(--card); color: var(--ink);
+}
+
+/* three-way choices inside a sheet, on the app's own scale.
+   the base .seg has overflow:hidden, which zeroes its min-height inside a
+   column flex sheet and squashed it to 20px; these rules undo that and give
+   each choice a real 44px target. */
+.sheet .seg {
+  flex: 0 0 auto; overflow: visible;
+  gap: 6px; padding: 4px 4px 12px;
+  border: 0; border-radius: 0;
+}
+.sheet .seg button {
+  flex: 1 1 0; min-height: 44px; padding: 0 6px;
+  font-family: var(--ui); font-size: 15px;
+  border: 1px solid var(--line); border-radius: 12px;
+  background: var(--card); color: var(--ink-soft); cursor: pointer;
+}
+.sheet .seg button[aria-pressed="true"] {
+  background: var(--accent); border-color: var(--accent); color: var(--card);
+}
+html[data-theme="dark"] .sheet .seg button[aria-pressed="true"] { color: #10231c; }
+
+/* a sheet that fills most of the screen and scrolls inside itself */
+.sheet-tall { max-height: 84vh; display: flex; flex-direction: column; }
+.sheet-tall .sheet-scroll { flex: 1 1 auto; min-height: 0; }
