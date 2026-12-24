@@ -625,6 +625,78 @@
     Array.prototype.forEach.call(el.tabbar.querySelectorAll('.tab'), function (b) {
       b.classList.toggle('active', b.dataset.tab === tab);
     });
+    if (typeof updateReaderBar === 'function') updateReaderBar();
+  }
+
+  /* ---------- the reader bar ----------
+     The player's controls live in the title bar, which is sticky, so they are
+     in reach on every page of the reading view and never scroll away. Three
+     modes, and none of them stops by itself: one surah repeats, shuffle refills
+     its bag, and continuous wraps past an-Nas back to al-Fatiha. */
+  var RBAR = null;
+  function readerBar() {
+    if (RBAR) return RBAR;
+    var d = document.createElement('div');
+    d.id = 'rbar';
+    d.className = 'rbar';
+    d.setAttribute('role', 'group');
+    d.setAttribute('aria-label', 'الاستماع');
+    d.innerHTML =
+      '<button type="button" class="rb-play" data-rb="play">' +
+        '<span class="rb-ico">▶</span><span class="rb-lbl">تشغيل</span></button>' +
+      '<button type="button" class="rb-mode" data-rb="one" aria-pressed="false">' +
+        '<span class="rb-ico">⟳</span><span class="rb-lbl">السورة</span></button>' +
+      '<button type="button" class="rb-mode" data-rb="shuffle" aria-pressed="false">' +
+        '<span class="rb-ico">⤨</span><span class="rb-lbl">عشوائي</span></button>' +
+      '<button type="button" class="rb-mode" data-rb="all" aria-pressed="false">' +
+        '<span class="rb-ico">∞</span><span class="rb-lbl">متصل</span></button>';
+    d.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-rb]');
+      if (!b) return;
+      var k = b.getAttribute('data-rb');
+      if (k === 'play') { readerPlay(); return; }
+      setRepeatMode(k);
+    });
+    if (el.topbar) el.topbar.appendChild(d); else document.body.appendChild(d);
+    RBAR = d;
+    return d;
+  }
+
+  function readerPlay() {
+    if (!state.playing) { playAyah(state.s, 1); return; }
+    if (el.audio.paused) el.audio.play(); else el.audio.pause();
+  }
+
+  function setRepeatMode(k) {
+    if (state.repeat === k) {
+      state.repeat = 'off';
+      store.set('repeat', 'off');
+      planNext();
+      updateReaderBar();
+      return;
+    }
+    state.repeat = k;
+    store.set('repeat', k);
+    if (k === 'shuffle') state.shufBag = [];
+    planNext();
+    updateReaderBar();
+    if (!state.playing) playAyah(state.s, 1);
+    else if (el.audio.paused) el.audio.play();
+  }
+
+  function updateReaderBar() {
+    var bar = readerBar();
+    var on = state.view === 'read';
+    bar.classList.toggle('on', on);
+    if (!on) return;
+    var playing = !!state.playing && !el.audio.paused;
+    var pb = bar.querySelector('[data-rb="play"]');
+    pb.querySelector('.rb-ico').textContent = playing ? '❚❚' : '▶';
+    pb.querySelector('.rb-lbl').textContent = playing ? 'إيقاف مؤقت' : (state.playing ? 'متابعة' : 'تشغيل');
+    ['one', 'shuffle', 'all'].forEach(function (k) {
+      var b = bar.querySelector('[data-rb="' + k + '"]');
+      if (b) b.setAttribute('aria-pressed', state.repeat === k ? 'true' : 'false');
+    });
   }
 
   function applyTheme() {
@@ -1385,8 +1457,8 @@
     if (next == null) { stopPlayback(); return; }
     playSurahNext(next);
   });
-  el.audio.addEventListener('play', function () { setPlayingIcon(true); });
-  el.audio.addEventListener('pause', function () { setPlayingIcon(false); });
+  el.audio.addEventListener('play', function () { setPlayingIcon(true); updateReaderBar(); });
+  el.audio.addEventListener('pause', function () { setPlayingIcon(false); updateReaderBar(); });
   el.audio.addEventListener('timeupdate', function () {
     var d = el.audio.duration;
     if (d && isFinite(d)) el.progress.style.width = (el.audio.currentTime / d * 100).toFixed(1) + '%';
