@@ -37,6 +37,9 @@
     { id: 'Salah_Al_Budair_128kbps', slug: 'salah-budair', folder: 'https://cdn.mp3quran.net/audio/salah-budair/r1/', name: 'صلاح البدير', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'Abdul_Basit_Murattal_192kbps', slug: 'abdulbasit', folder: 'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3/', name: 'عبد الباسط عبد الصمد (مرتّل)', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'Abdul_Basit_Mujawwad_128kbps', slug: 'abdulbasit-abdulsamad-mujawwad', folder: 'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r1/', name: 'عبد الباسط عبد الصمد (مجوّد)', riwayah: 'حفص عن عاصم', g: 'j' },
+    // محمد رفعت: ٣١ سورة فقط على mp3quran (رقم ٢٤١، حفص مرتل)، والقائمة من عندهم لا من عندنا
+    { id: 'muhammad-refaat', slug: '', folder: 'https://cdn.mp3quran.net/audio/muhammad-refaat/r1/', name: 'محمد رفعت', riwayah: 'حفص عن عاصم', g: 'm',
+      surahs: [1,10,11,12,17,18,19,20,48,54,55,56,69,72,73,75,76,77,78,79,81,82,83,85,86,87,88,89,96,98,100] },
     { id: 'Abdurrahmaan_As-Sudais_192kbps', slug: 'sudais', folder: 'https://cdn.mp3quran.net/audio/abdulrahman-sudais/r1/', name: 'عبد الرحمن السديس', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'Abdullah_Matroud_128kbps', slug: 'abdullah-matrood', folder: 'https://cdn.mp3quran.net/audio/abdullah-matrood/r1/', name: 'عبد الله المطرود', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'Abdullaah_3awwaad_Al-Juhaynee_128kbps', slug: 'juhani', folder: 'https://cdn.mp3quran.net/audio/abdullah-juhani/r1/', name: 'عبد الله عواد الجهني', riwayah: 'حفص عن عاصم', g: 'm' },
@@ -569,6 +572,11 @@
   var surahAudioUrl = function (s) {
     return reciterMeta(state.reciter).folder + pad3(s) + '.mp3';
   };
+  // a reciter who did not record this surah must say so, not fetch a file that is not there
+  var reciterHasSurah = function (s) {
+    var have = reciterMeta(state.reciter).surahs;
+    return !have || have.indexOf(+s) >= 0;
+  };
   // Arabic search: strip diacritics and unify letters people type either way.
   var normAr = function (t) {
     return String(t)
@@ -1099,6 +1107,7 @@
           '<span class="rc-name">' + esc(r.name) +
             (r.slug ? '<span class="rc-badge">تلوين الكلمات</span>' : '') + '</span>' +
           (grp[0] === 'o' ? '<span class="rc-sub">النص المعروض برواية حفص · التلاوة: ' + esc(r.riwayah) + '</span>' : '') +
+          (r.surahs ? '<span class="rc-sub">' + ar(r.surahs.length) + ' سورة فقط، لا المصحف كاملًا</span>' : '') +
           '</span></button></li>';
       });
       html += '</ul></div>';
@@ -1109,7 +1118,9 @@
       'للتشغيل من آية معيّنة، افتح السورة واضغط على الآية. ' +
       'أثناء التلاوة يُضاء موضع الكلمة المقروءة، وتُضاء الآية كاملة حين لا يكون التوقيت دقيقًا.</p>' +
       '<div class="chips">';
+    var have = reciterMeta(state.reciter).surahs || null;
     state.data.surahs.forEach(function (s) {
+      if (have && have.indexOf(s.n) < 0) return;
       html += '<button class="chip" type="button" data-act="playsurah" data-s="' + s.n + '">' +
         '<span class="n">' + ar(s.n) + '</span><span>' + esc(s.name) + '</span></button>';
     });
@@ -4254,6 +4265,8 @@
         var marks = state.wq && state.wq[pn] && state.wq[pn][li] ? state.wq[pn][li] : null;
         for (var i = w0; i <= w1 && i <= words.length; i++) {
           var mk = marks ? marks[i] : '';
+          // النص المُعلَّم يحمل العلامة في كلمته أصلًا؛ فلا تُضاف مرة ثانية
+          if (mk && String(words[i - 1]).indexOf(mk) >= 0) mk = '';
           parts.push('<span class="w">' + words[i - 1] +
             (mk ? '<span class="wq">' + mk + '</span>' : '') + '</span>');
         }
