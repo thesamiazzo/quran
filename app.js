@@ -277,7 +277,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v49.0';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v49.1';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -1737,8 +1737,15 @@
   /* ---------------- action sheet ---------------- */
 
   function closeSheet() {
-    var b = $('.sheet-backdrop');
-    if (b) b.remove();
+    closeOverlays();
+  }
+
+  /* Every sheet and overlay is appended to the page itself, so a route change
+     used to leave the old one mounted over the new screen: dimmed, half
+     covered, and its backdrop eating the taps meant for the tab bar. Leaving a
+     screen closes everything that was floating over it. */
+  function closeOverlays() {
+    Array.prototype.forEach.call(document.querySelectorAll('.sheet-backdrop'), function (n) { n.remove(); });
     state.selected = null;
     Array.prototype.forEach.call(document.querySelectorAll('.ayah.selected'), function (n) {
       n.classList.remove('selected');
@@ -2068,13 +2075,34 @@
     loadTrans(s, a);
   }
 
+  var TRANS_FALLBACK = {
+    'en.sahih': 'الإنجليزية — Saheeh International',
+    'en.pickthall': 'الإنجليزية — Pickthall',
+    'en.yusufali': 'الإنجليزية — Yusuf Ali',
+    'tr.diyanet': 'التركية — Diyanet',
+    'fr.hamidullah': 'الفرنسية — Hamidullah',
+    'de.aburida': 'الألمانية — Abu Rida',
+    'ru.kuliev': 'الروسية — Kuliev',
+    'ur.jalandhry': 'الأردية — Jalandhry',
+    'id.indonesian': 'الإندونيسية — وزارة الشؤون الدينية'
+  };
+
+  /* The identifier the source uses is not a name: it reads «en.sahih». It is
+     only ever shown when nothing better is known, and then as its language
+     with a plain word beside it, never as the id itself. */
   function translationLabel(id) {
     if (state.editions) {
       var e = state.editions.filter(function (x) { return x.identifier === id; })[0];
       if (e) return (LANG_AR[e.language] || e.language) + ' — ' + e.name;
     }
-    var fallback = { 'en.sahih': 'الإنجليزية — Saheeh International', 'tr.diyanet': 'التركية — Diyanet' };
-    return fallback[id] || id;
+    if (TRANS_FALLBACK[id]) return TRANS_FALLBACK[id];
+    var lang = String(id || '').split('.')[0];
+    return LANG_AR[lang] ? 'ترجمة ' + LANG_AR[lang] : 'ترجمة أخرى';
+  }
+
+  function tafsirLabel(id) {
+    var t = TAFSIRS.filter(function (x) { return String(x.id) === String(id); })[0];
+    return t ? t.name : 'تفسير آخر';
   }
 
   function loadTrans(s, a) {
@@ -2480,6 +2508,7 @@
 
   function route() {
     var internal = internalNav; internalNav = false;
+    closeOverlays();   // nothing from the screen we are leaving stays on top of the next one
     stopCompass();
     if (prayerTick) { clearInterval(prayerTick); prayerTick = null; }
     var h = location.hash.replace(/^#/, '') || '/surahs';
@@ -3776,46 +3805,51 @@
     var box = document.getElementById('device-panel');
     if (!box) return;
     if (typeof caches === 'undefined') { box.innerHTML = '<p class="hint">هذا المتصفح لا يخزّن نصًا على الجهاز.</p>'; return; }
-    caches.open(TEXT_CACHE).then(function (c) {
+    // The names come from the editions list, and this screen can be opened
+    // without ever visiting the translation screen, so ask for it here rather
+    // than print an identifier because the list happened to be empty.
+    getEditions().catch(function () { return null; }).then(function () {
+      return caches.open(TEXT_CACHE);
+    }).then(function (c) {
       return c.keys().then(function (reqs) {
-        var groups = {};
-        var total = 0;
+        var groups = {}, order = [];
         return reqs.reduce(function (p, req) {
           return p.then(function () {
-            var key = decodeURIComponent(req.url.split('/__text/')[1] || '');
-            var parts = key.split('-');
-            var kind = parts[0] === 'surah' ? parts[1] : parts[0];
-            var id = parts[0] === 'surah' ? parts[2] : parts[1];
-            var gk = kind + '-' + id;
-            if (!groups[gk]) groups[gk] = { kind: kind, id: id, n: 0, bytes: 0 };
+            var key = '';
+            try { key = decodeURIComponent(req.url.split('/__text/')[1] || ''); } catch (e) { key = ''; }
+            // Only the reading packs belong on this list: surah-<kind>-<id>-<s>
+            // and <kind>-<id>-<s>-<a>. Anything else in the cache is
+            // bookkeeping (the editions list itself), not text he stored to read.
+            var m = key.match(/^(?:surah-)?(tafsir|trans)-(.+?)-(\d+)(?:-\d+)?$/);
+            if (!m) return null;
+            var kind = m[1], id = m[2], sn = m[3];
+            var gk = kind + '|' + id;
+            if (!groups[gk]) { groups[gk] = { kind: kind, id: id, bytes: 0, surahs: {} }; order.push(gk); }
+            var g = groups[gk];
             return c.match(req).then(function (res) { return res ? res.clone().blob() : null; })
               .then(function (b) {
-                var sz = b ? b.size : 0;
-                groups[gk].n++;
-                groups[gk].bytes += sz;
-                total += sz;
+                g.bytes += b ? b.size : 0;
+                g.surahs[sn] = 1;
               }).catch(function () {});
           });
         }, Promise.resolve()).then(function () {
-          var keys = Object.keys(groups);
+          var keys = order.filter(function (k) { return Object.keys(groups[k].surahs).length > 0; });
           if (!keys.length) {
             box.innerHTML = '<p class="hint">لا شيء محفوظ بعد. الترجمة والتفسير يُخزَّنان تلقائيًا عند أول قراءة، وتبقى أسبوعًا ثم تُحذف.</p>';
             return;
           }
+          // The total is the sum of the rows printed under it, so the two can
+          // never tell him different things.
+          var total = 0;
+          keys.forEach(function (k) { total += groups[k].bytes; });
           var out = '';
           keys.sort().forEach(function (k) {
             var g = groups[k];
-            var label = g.kind === 'tafsir' ? 'تفسير' : 'ترجمة';
-            var name = g.id;
-            if (g.kind === 'tafsir') {
-              var tf = TAFSIRS.filter(function (x) { return String(x.id) === String(g.id); })[0];
-              if (tf) name = tf.name;
-            } else {
-              var ed = (state.editions || []).filter(function (x) { return x.identifier === g.id; })[0];
-              if (ed) name = (LANG_AR[ed.language] || ed.language) + ' — ' + ed.name;
-            }
-            out += '<div class="row"><span>' + label + ' · ' + esc(name) + '</span>' +
-              '<span class="row-sub">' + ar(g.n) + ' سورة · ' + fmtSize(g.bytes) + '</span></div>';
+            var n = Object.keys(g.surahs).length;
+            var name = g.kind === 'tafsir' ? tafsirLabel(g.id) : translationLabel(g.id);
+            var label = (g.kind === 'tafsir' ? 'تفسير · ' : 'ترجمة · ') + name;
+            out += '<div class="row"><span>' + esc(label) + '</span>' +
+              '<span class="row-sub">' + arCountPhrase(n, 'سورة واحدة', 'سورتان', 'سور', 'سورة') + ' · ' + fmtSize(g.bytes) + '</span></div>';
           });
           out += '<div class="row"><span>المجموع</span><span class="row-sub">' + fmtSize(total) + '</span></div>';
           box.innerHTML = out;
