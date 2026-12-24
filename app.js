@@ -277,7 +277,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v39.0';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v40.0';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -3968,15 +3968,6 @@
       .catch(function () { state.tfData = null; });
   }
 
-  // علامات الوقف: ملف مستقل يُحمَّل مرة واحدة، ويُعلَّق على الكلمة التي عندنا
-  // بلا أن يتغير حرف من رسمها
-  function loadWaqf(then) {
-    if (state.wq) { if (then) then(); return; }
-    fetch('data/waqf.json').then(function (r) { return r.json(); })
-      .then(function (d) { state.wq = d; if (then) then(); })
-      .catch(function () { state.wq = null; });
-  }
-
   function loadTajweed(then) {
     if (state.tjData) { if (then) then(); return; }
     var p = window.__TAJWEED__
@@ -4262,13 +4253,10 @@
         var id = seen[vs + ':' + va] ? '' : ' id="a' + va + '"';
         seen[vs + ':' + va] = 1;
         parts.push('<span class="ayah ayah-inline vwrap"' + id + ' data-s="' + vs + '" data-a="' + va + '" data-w0="' + w0 + '">');
-        var marks = state.wq && state.wq[pn] && state.wq[pn][li] ? state.wq[pn][li] : null;
+        // لا تُضاف أي علامة من خارج النص: علامات الوقف والسجدة التي تراها
+        // هي حروف النص نفسه كما جاء من مصدره، فلا طبقة زائدة ولا احتمال خطأ.
         for (var i = w0; i <= w1 && i <= words.length; i++) {
-          var mk = marks ? marks[i] : '';
-          // النص المُعلَّم يحمل العلامة في كلمته أصلًا؛ فلا تُضاف مرة ثانية
-          if (mk && String(words[i - 1]).indexOf(mk) >= 0) mk = '';
-          parts.push('<span class="w">' + words[i - 1] +
-            (mk ? '<span class="wq">' + mk + '</span>' : '') + '</span>');
+          parts.push('<span class="w">' + words[i - 1] + '</span>');
         }
         parts.push('</span>');
         if (w1 >= words.length) parts.push(medallion(va));
@@ -5122,9 +5110,6 @@
     if (!state.pages) loadPages(function () { if (state.view === 'read' && state.s === keepS) renderRead(); });
     if (!state.tfData) {
       loadTafkhim(function () { if (state.view === 'read' && state.s === keepS) renderRead(); });
-    }
-    if (!state.wq) {
-      loadWaqf(function () { if (state.view === 'read' && state.s === keepS) renderRead(); });
     }
     if (!state.mushaf) {
       loadMushaf(function () { if (state.view === 'read' && state.s === keepS) renderRead(); });
