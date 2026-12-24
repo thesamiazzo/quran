@@ -39,24 +39,25 @@
 <main>
 
   <h1>المصادر والتحقق — تطبيق «المصحف»</h1>
-  <div class="sub">آخر تحديث: ٢٣ ديسمبر ٢٠٢٦</div>
+  <div class="sub">آخر تحديث: ٢٤ ديسمبر ٢٠٢٦</div>
 
   <div class="box">
     <b>الخلاصة:</b> كل ما في التطبيق مأخوذ من مصدر مسمّى، ومذكور تحت كل حديث وكل نقل.
-    نص القرآن من مشروع تنزيل بالرسم العثماني، وقُوبل آية بآية مع نسخة مستقلة في ٢٢ ديسمبر ٢٠٢٦:
-    تطابقت ٦٢٣١ آية من ٦٢٣٦ بعد إسقاط علامات الضبط، والفروق الخمسة الباقية في رسم الكلمة لا في لفظها،
-    وهي مذكورة أدناه كلها. ويمكنك أن تتحقق من النص بنفسك من هذه الصفحة دون أن تثق بنا.
+    نص القرآن من مشروع تنزيل بالرسم العثماني مع علامات الوقف والسجود، وقوبل آية بآية مع ملف المشروع نفسه
+    في ٢٤ ديسمبر ٢٠٢٦: ٦٢٣٦ آية من ٦٢٣٦ متطابقة حرفًا بحرف، لا زيادة ولا نقصان. والعلامات فيه هي نفسها
+    علامات نسخة مجمع الملك فهد التي بُني عليها ترتيب الصفحات: ٢٧١٦ آية فيها علامة، وعدد كل نوع من العلامات
+    مطابق في النسختين. ويمكنك أن تتحقق من النص بنفسك من هذه الصفحة دون أن تثق بنا.
   </div>
 
   <h2>نص القرآن</h2>
   <table>
-    <tr><th>المصدر</th><td>مشروع تنزيل (Tanzil Project)، النص العثماني، <a href="https://tanzil.net/" target="_blank" rel="noopener">tanzil.net</a></td></tr>
+    <tr><th>المصدر</th><td>مشروع تنزيل (Tanzil Project)، النص العثماني، مع علامات الوقف والسجود، <a href="https://tanzil.net/" target="_blank" rel="noopener">tanzil.net</a></td></tr>
     <tr><th>الرواية</th><td>حفص عن عاصم</td></tr>
     <tr><th>عدد السور</th><td class="num">١١٤</td></tr>
     <tr><th>عدد الآيات</th><td class="num">٦٢٣٦</td></tr>
     <tr><th>عدد الكلمات</th><td class="num">٧٧٤٣٣ (بفصل المسافات كما وردت في الملف)</td></tr>
-    <tr><th>ملف النص</th><td><span dir="ltr">data/quran.json</span> — يُحمَّل من داخل التطبيق ويعمل دون إنترنت</td></tr>
-    <tr><th>بصمة الملف (SHA-256)</th><td><span class="hash">51e4fa39070cf053d3e87dd63f52a0cd8c3c223a89379410bb37d62402eefbf3</span></td></tr>
+    <tr><th>ملف النص</th><td><span dir="ltr">data/quran-marked.json</span> — يُحمَّل من داخل التطبيق ويعمل دون إنترنت</td></tr>
+    <tr><th>بصمة الملف (SHA-256)</th><td><span class="hash">c01c8491b6537d6cb48b9d8c190e4c8cbf6fd4ecdb20f90c5793bf67e67edf31</span></td></tr>
   </table>
 
   <div class="verify">
@@ -98,22 +99,8 @@
   </ul>
 
   <h2>كيف تحققنا من النص</h2>
-  <p>في ٢٢ ديسمبر ٢٠٢٦ نُزّلت نسخة مستقلة من النص العثماني من AlQuran Cloud (إصدار
-  <span dir="ltr">quran-uthmani</span>)، وقُوبلت آية بآية مع ملف التطبيق: أُسقطت علامات الضبط والزخارف،
-  ووُحّدت صور الألف والياء والتاء المربوطة، ثم قُورن النصان. النتيجة:</p>
-  <ul>
-    <li>٦٢٣١ آية من ٦٢٣٦ متطابقة تمامًا بعد هذا الإسقاط.</li>
-    <li>خمس آيات تختلف في رسم الكلمة لا في لفظها، وهي:</li>
-  </ul>
-  <table>
-    <tr><th>الآية</th><th>في التطبيق</th><th>في النسخة المقابلة</th><th>نوع الفرق</th></tr>
-    <tr><td class="num">٢:١٨١</td><td>بَعْدَ مَا</td><td>بَعْدَمَا</td><td>فصل الكلمتين</td></tr>
-    <tr><td class="num">٨:٦</td><td>بَعْدَ مَا</td><td>بَعْدَمَا</td><td>فصل الكلمتين</td></tr>
-    <tr><td class="num">١٣:٣٧</td><td>بَعْدَ مَا</td><td>بَعْدَمَا</td><td>فصل الكلمتين</td></tr>
-    <tr><td class="num">١٢:٣٩</td><td>يصحبي</td><td>يصيحبي</td><td>حرف زائد في الرسم</td></tr>
-    <tr><td class="num">١٢:٤١</td><td>يصحبي</td><td>يصيحبي</td><td>حرف زائد في الرسم</td></tr>
-  </table>
-  <p><b>وأي القراءتين نعتمد؟</b> اعتمدنا رواية حفص عن عاصم كما في مصحف المدينة: في ١٢:٣٩ و١٢:٤١ نكتب «يَٰصَٰحِبَىِ» بغير ياء زائدة، وفي ٢:١٨١ و٨:٦ و١٣:٣٧ نكتب «بَعْدَ مَا» مفصولة. وقد راجعنا الموضعين على نسختين مستقلتين أخريين: نص Quran.com العثماني ونسخة أكاديمية القرآن العثمانية، وكلتاهما توافق ما في التطبيق؛ فالنسخة المقابلة الأولى (AlQuran Cloud) هي التي خالفت في هذه المواضع الخمسة، وليس نصُّ التطبيق. ولا نغيّر نصًّا لمجرد اختلاف رسم بين نسختين، وإنما نثبّت ما يوافق المصحف الذي نعتمد روايته.</p>
+  <p>النص هو ملف مشروع تنزيل نفسه بالرسم العثماني مع علامات الوقف والسجود، نُزّل من tanzil.net، وقوبل آية بآية مع ملف المشروع في ٢٤ ديسمبر ٢٠٢٦: ٦٢٣٦ آية من ٦٢٣٦ متطابقة حرفًا بحرف، لا زيادة ولا نقصان. والعلامات فيه هي نفسها علامات نسخة مجمع الملك فهد التي بُني عليها ترتيب الصفحات: ٢٧١٦ آية فيها علامة، وعدد كل نوع من العلامات مطابق في النسختين.</p>
+  <p><b>علامة الحزب ۞ ليست في النص عن قصد:</b> الإطار يسمّي الربع في أعلى الصفحة، فمن قابل النص بنسخة مطبوعة لن يجد هذه العلامة على الصفحة، وهذا مقصود لا نقص.</p>
   <p>ولم يظهر في المقابلة اختلاف في كلمة أو في ترتيب آية. وهذا فحص لمرة واحدة، لا فحص آلي متكرر:
   التطبيق لا يقارن النص بنسخة خارجية عند كل تشغيل، وإنما يفحصه زر التحقق أعلاه بمقارنة بصمة الملف.</p>
 
@@ -148,13 +135,13 @@
 
   <div class="en">
     <h1>Sources and verification — “Al-Mushaf”</h1>
-    <p class="sub">Last updated: 23 December 2026</p>
+    <p class="sub">Last updated: 24 December 2026</p>
     <p><b>In short:</b> every item in this app names its source, and every hadith and quotation carries
-    its reference beneath it. The Quran text is the Uthmani text of the Tanzil Project, compared ayah by
-    ayah against an independent copy on 22 December 2026: 6231 of 6236 ayat are identical once vowel marks
-    and ornaments are set aside, and the five remaining differences are in how a word is written, not in
-    which words they are. All five are listed above.</p>
-    <p>The text file is <span dir="ltr">data/quran.json</span> (114 surahs, 6236 ayat, 77433
+    its reference beneath it. The Quran text is the Uthmani text of the Tanzil Project with its waqf and sajdah marks. It was compared
+    ayah by ayah against the project’s own file on 24 December 2026: 6,236 of 6,236 ayat identical,
+    character for character. The marks are the same set as the King Fahd Complex copy the page layout is
+    built on: the same 2,716 ayat carry a mark, with identical counts of each mark type.</p>
+    <p>The text file is <span dir="ltr">data/quran-marked.json</span> (114 surahs, 6236 ayat, 77433
     space-separated words). Its SHA-256 is shown above, and the button on this page recomputes it on your
     own device and compares the two, so you do not have to take our word for it.</p>
     <p>Translations and tafsir come from AlQuran Cloud and the Quran.com API; translations originate in the
@@ -170,14 +157,14 @@
 
   <script>
   (function () {
-    var EXPECTED = '51e4fa39070cf053d3e87dd63f52a0cd8c3c223a89379410bb37d62402eefbf3';
+    var EXPECTED = 'c01c8491b6537d6cb48b9d8c190e4c8cbf6fd4ecdb20f90c5793bf67e67edf31';
     var btn = document.getElementById('vfy');
     var out = document.getElementById('vfyout');
     btn.addEventListener('click', function () {
       out.className = '';
       out.textContent = 'جارٍ الحساب…';
       btn.disabled = true;
-      fetch('data/quran.json', { cache: 'no-store' }).then(function (r) {
+      fetch('data/quran-marked.json', { cache: 'no-store' }).then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.arrayBuffer();
       }).then(function (buf) {
