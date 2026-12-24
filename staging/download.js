@@ -125,6 +125,12 @@
 
   function pad3(n) { return ('00' + n).slice(-3); }
   function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
+  function cntPhrase(n, one, two, few, many) {
+    if (n === 1) return one;
+    if (n === 2) return two;
+    return ar(n) + ' ' + (n >= 3 && n <= 10 ? few : many);
+  }
+
 
   function reciterId() {
     try {
@@ -284,7 +290,7 @@
     var total = 0, count = 0;
     for (var s in have) { if (sizes[s]) total += sizes[s]; count++; }
     var meta = document.getElementById('dl-meta');
-    var line = 'القارئ: ' + REC[id][0] + ' · على جهازك: ' + ar(count) + ' سورة، ' + fmt(total);
+    var line = 'القارئ: ' + REC[id][0] + ' · على جهازك: ' + cntPhrase(count, 'سورة واحدة', 'سورتان', 'سور', 'سورة') + '، ' + fmt(total);
     meta.textContent = line;
     if (window.navigator.storage && navigator.storage.estimate) {
       navigator.storage.estimate().then(function (e) {
