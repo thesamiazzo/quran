@@ -479,18 +479,21 @@ html[data-theme="dark"] .pg-wrap .ftla { background: linear-gradient(to bottom, 
    re-set for this paper. The grey of idgham sat a hair under the ink before,
    so a silent letter could not be told from a read one; it is dimmer here and
    clearly a second tone.
-   Measured on the night paper #191813: ink 14.7:1, gold 7.9:1, lazim 7.2,
-   wajib 8.7, ja'iz 9.3, tabi'i 12.8, ikhfa 9.2, idgham 5.3, tafkhim 8.5,
-   qalqalah 11.3, and no colour comes within 34 of the ink in Lab. */
+   Measured on the night paper #191813: ink 14.7:1, gold 7.9:1, lazim 5.4,
+   wajib 8.7, ja'iz 9.3, tabi'i 12.8, ikhfa 9.2, idgham 5.3, tafkhim 6.2,
+   qalqalah 11.3, and no colour comes within 34 of the ink in Lab. The two
+   magentas and the two blues were also pulled apart from each other: on the
+   first pass lazim sat 6.7 from wajib and tafkhim 10.3 from qalqalah, closer
+   than they are on paper (18.3 and 24.7), so the key could be misread. */
 html[data-theme="dark"] {
-  --tj-lazim: #f07fbe;
+  --tj-lazim: #e05fa5;
   --tj-wajib: #ff92cd;
   --tj-jais: #ffa763;
   --tj-tabii: #ffd75e;
   --tj-ikhfa: #5cd094;
   --tj-idgham: #8d8d86;
   --tj-silent: #8d8d86;
-  --tj-tafkhim: #5cbfe0;
+  --tj-tafkhim: #3fa3c8;
   --tj-qalqalah: #6fdcff;
 }
 /* the page carries its own night palette, so nothing outside it moves */
