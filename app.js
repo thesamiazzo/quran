@@ -4215,7 +4215,9 @@
     watchPrint();
     var box = document.querySelector('.m-lines');
     if (!box) return;
-    if (document.querySelector('.m-print')) { fitPrint(); return; }
+    // الصفحتان ١ و٢ على مقاس واحد ثابت من الورقة (٢٫١٨٪ من عرض الصفحة)،
+    // فلا يتغيّر حجم النص بينهما ولا يتغيّر مع كل رسم
+    if (document.querySelector('.m-print')) return;
     fitLines(box);
   }
 
