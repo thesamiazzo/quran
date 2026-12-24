@@ -4204,29 +4204,60 @@
   function fitPage() {
     var box = document.querySelector('.m-lines');
     if (!box) return;
+    if (document.querySelector('.m-print')) { fitPrint(); return; }
     fitLines(box);
   }
 
-  // صفحة الفاتحة: لوحة واحدة، زخرفة واحدة، ونصّ في كتلة محدّدة
-  function fatihaHTML() {
-    var sb = surah(1);
-    var lines = '';
-    for (var a = 1; a <= 7; a++) {
-      var words = verseWords(1, a);
-      lines += '<div class="m-ln">';
-      for (var i = 0; i < words.length; i++) lines += '<span class="w">' + words[i] + '</span>';
-      lines += medallion(a);
-      lines += '</div>';
-    }
-    return '<div class="m-page m-fatiha">' +
-      '<div class="print-circle" aria-hidden="true"></div>' +
-      '<div class="fat-band">' +
-        '<span class="fat-mk">' + esc(sb.type) + '</span>' +
-        '<span class="fat-ttl">سُورَةُ ' + esc(sb.name) + '</span>' +
-        '<span class="fat-cnt">' + ar(sb.verses.length) + ' آية</span>' +
+  // الصفحتان ١ و٢ على إطار المطبوع نفسه (صفحة ١ ورقم ٢ من المصحف المطبوع)
+  function openingHTML(pn) {
+    var page = (state.mushaf || {})[pn]; if (!page) return '<div class="empty">لا توجد هذه الصفحة.</div>';
+    var sb = surah(pn === 1 ? 1 : 2);
+    var body = '';
+    page.l.forEach(function (line, idx) {
+      if (typeof line[0] === 'string') {
+        if (line[0] === 'b') body += '<div class="m-ln m-bas">' + (surah(line[1]).basmalaText || BASMALA) + '</div>';
+        return; // شريط السورة مرسوم في إطار المطبوع
+      }
+      var parts = [];
+      if (line[0] && line[0][0] === 'n') { parts.push(medallion(line[0][1])); line = line.slice(1); }
+      var nxt = page.l[idx + 1], lead = (nxt && nxt[0] && nxt[0][0] === 'n') ? nxt[0][1] : 0;
+      line.forEach(function (run) {
+        var vs = run[0], va = run[1], w0 = run[2], w1 = run[3];
+        var ex = state.mushaf._x && state.mushaf._x[vs + ':' + va];
+        var words = ex ? ex.map(esc) : verseWords(vs, va);
+        parts.push('<span class="ayah ayah-inline vwrap" data-s="' + vs + '" data-a="' + va + '" data-w0="' + w0 + '">');
+        for (var i = w0; i <= w1 && i <= words.length; i++) parts.push('<span class="w">' + words[i - 1] + '</span>');
+        parts.push('</span>');
+        if (w1 >= words.length && lead !== va) parts.push(medallion(va));
+      });
+      body += '<div class="m-ln">' + parts.join('') + '</div>';
+    });
+    return '<div class="m-page m-print p' + pn + '">' +
+      '<img class="pg-art" src="page' + pn + '-frame.svg" alt="" aria-hidden="true">' +
+      '<div class="pr-plaque">' +
+        (pn === 1 ? '<span class="pr-mk">' + esc(sb.type) + '</span>' : '') +
+        '<span class="pr-ttl">سُورَةُ ' + esc(sb.name) + '</span>' +
+        (pn === 1 ? '<span class="pr-cnt">' + ar(sb.verses.length) + ' آية</span>' : '') +
       '</div>' +
-      '<div class="m-lines fat-lines">' + lines + '</div>' +
+      '<div class="pr-block">' + body + '</div>' +
       '</div>';
+  }
+
+  // يُقاس على كتلة المطبوع: ١٦٠٫٣ × ١٤٥٫٣ نقطة، والخط أصغر ما يلزم ليدخل النص كله
+  function fitPrint() {
+    var box = document.querySelector('.m-print .pr-block');
+    if (!box) return;
+    var avail = box.clientHeight, wide = box.clientWidth;
+    var fs = parseFloat(getComputedStyle(box).fontSize) || 12;
+    for (var k = 0; k < 30; k++) {
+      var need = 0, mx = 0, lns = box.children;
+      for (var i = 0; i < lns.length; i++) {
+        need += lns[i].getBoundingClientRect().height;
+        mx = Math.max(mx, lns[i].scrollWidth);
+      }
+      if (need <= avail + 0.5 && mx <= wide + 0.5) break;
+      fs *= 0.97; box.style.fontSize = fs + 'px';
+    }
   }
 
   function pageHTML(pn) {
@@ -4234,7 +4265,7 @@
     if (!page) return '<div class="empty">لا توجد هذه الصفحة.</div>';
     // الصفحة الأولى تُرسم على لوحة ٣٩٠×٨٤٤ كما في ورقة التركيب: الزخرفة خلف النص،
     // وإطارنا وشريطنا لا يُرسمان عليها. الصفحات ٢–٦٠٤ كما هي بلا تغيير.
-    if (pn === 1) return fatihaHTML();
+    if (pn <= 2) return openingHTML(pn);
     var startSurah = null, firstSurah = null;
     page.l.forEach(function (l) {
       if (l && typeof l[0] === 'string') { if (l[0] === 's' && !startSurah) startSurah = l[1]; }
@@ -4302,6 +4333,8 @@
         line = line.slice(1);
         if (!line.length) { html += '<div class="m-ln">' + parts.join('') + '</div>'; return; }
       }
+      var nxtLine = page.l[page.l.indexOf(line) + 1];
+      var leadA = (nxtLine && nxtLine[0] && nxtLine[0][0] === 'n') ? nxtLine[0][1] : 0;
       line.forEach(function (run) {
         var vs = run[0], va = run[1], w0 = run[2], w1 = run[3];
         var ex = m._x && m._x[vs + ':' + va];
@@ -4315,7 +4348,7 @@
           parts.push('<span class="w">' + words[i - 1] + '</span>');
         }
         parts.push('</span>');
-        if (w1 >= words.length) parts.push(medallion(va));
+        if (w1 >= words.length && leadA !== va) parts.push(medallion(va));
       });
       html += '<div class="m-ln" data-s="' + lineSurah + '">' + parts.join('') + '</div>';
     });

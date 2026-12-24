@@ -588,66 +588,57 @@ html[data-theme="dark"] .keybtn { background: #201f18; border-color: #3a3626; }
 
 
 
-/* ---------- هندسة المطبوع (١٤٢١هـ) ----------
-   كل النسب من قياسات صفحة المطبوع بالنقاط: ٣٨٢٫٦٧٧ × ٥٤٧٫٠٨٦.
-   الحقل ٢١٣×٣٠٠ نقطة = ٥٥٫٦٦١٪ × ٥٤٫٨٣٦٪، وأصله ٣٠ نقطة في الوجه و١٣٧٫٧ في الظهر.
-   الميدالية دائرة قطرها ١٧٥٫٤ نقطة = ٤٥٫٨٣٥٪، وكتلة النص داخلها ١٦٠٫٣×١٤٥٫٣ نقطة. */
-.m-page {
+
+
+/* ---------- الصفحتان ١ و٢ على إطار المطبوع (١٤٢١هـ) ----------
+   الإطار صورة المطبوع نفسها بالنقاط ٣٨٢٫٦٧٧×٥٤٧٫٠٨٦، والنص يُركَّب في
+   كتلة الميدالية المقيسة: ١٦٠٫٣×١٤٥٫٣ نقطة. */
+.m-page.m-print {
   aspect-ratio: 382.677 / 547.086;
-  padding: 0;
+  position: relative;
+  background: #fffdf5;
+  overflow: hidden;
 }
-.m-page .m-lines {
-  position: absolute;
-  left: 7.84%;
-  top: 22.666%;
-  width: 55.661%;
-  height: 54.836%;
-  font-size: calc(var(--pgw) * .0340);   /* نسبة حبر المطبوع ٠٫٠٨٨ على حقل ٥٥٫٦٦٪ */
-  padding: 0;
-}
-.m-page.m-verso .m-lines { left: 35.983%; }
+.m-page.m-print .pg-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+html[data-theme="dark"] .m-page.m-print { background: #14120e; }
+html[data-theme="dark"] .m-page.m-print .pg-art { filter: invert(.88) hue-rotate(180deg) saturate(.55) brightness(1.05); }
 
-/* صفحة الفاتحة: دائرة المطبوع، والنص في كتلة في وسطها */
-.m-page.m-fatiha { position: relative; }
-.m-page.m-fatiha .print-circle {
+.m-page.m-print .pr-block {
   position: absolute;
-  width: 45.835%; aspect-ratio: 1 / 1;
-  left: 36.114%; top: 50.321%;
-  transform: translate(-50%, -50%);
-  border: 1px solid var(--gold);
-  border-radius: 50%;
-}
-.m-page.m-fatiha .fat-band { position: absolute; inset: 0; pointer-events: none; color: var(--gold); }
-.m-page.m-fatiha .fat-ttl {
-  position: absolute; left: 36.271%; top: 24.512%;
-  transform: translate(-50%, 0);
-  font-size: calc(var(--pgw) * .0296);
-  white-space: nowrap;
-}
-.m-page.m-fatiha .fat-mk, .m-page.m-fatiha .fat-cnt {
-  position: absolute; top: 24.512%;
-  font-size: calc(var(--pgw) * .0132);
-  white-space: nowrap;
-}
-.m-page.m-fatiha .fat-mk { left: 26.5%; }
-.m-page.m-fatiha .fat-cnt { left: 45.5%; }
-.m-page.m-fatiha .fat-lines {
-  position: absolute;
-  left: 36.114%; top: 50.321%;
   width: 41.889%; height: 26.559%;
-  transform: translate(-50%, -50%);
+  top: 50.321%;
   display: flex; flex-direction: column; justify-content: center;
-  font-size: calc(var(--pgw) * .0290);
+  font-size: calc(var(--pgw) * .0320);
+  line-height: 1.55;
   padding: 0;
 }
-.m-page.m-fatiha .fat-lines .m-ln { justify-content: center; height: auto; flex: 0 0 auto; line-height: 1.9; padding: 0; white-space: nowrap; }
-.m-page.m-fatiha .fat-lines .w { margin: 0 .06em; }
+.m-page.m-print.p1 .pr-block { left: 36.114%; transform: translate(-50%, -50%); }
+.m-page.m-print.p2 .pr-block { left: 63.836%; transform: translate(-50%, -50%); }
+.m-page.m-print .pr-block .m-ln {
+  flex: 0 0 auto; height: auto; white-space: nowrap;
+  display: flex; justify-content: center; align-items: baseline;
+  padding: 0; margin: 0;
+}
+.m-page.m-print .pr-block .w { margin: 0 .05em; }
+.m-page.m-print .pr-block .m-bas { margin-bottom: .1em; }
 
-/* دائرة رقم الآية: حلقة رقيقة والرقم داخلها */
+.m-page.m-print .pr-plaque {
+  position: absolute; top: 24.512%;
+  display: flex; align-items: baseline; gap: .35em;
+  font-size: calc(var(--pgw) * .0300);
+  color: #1d1a14; white-space: nowrap;
+}
+.m-page.m-print.p1 .pr-plaque { left: 36.271%; transform: translate(-50%, 0); }
+.m-page.m-print.p2 .pr-plaque { left: 63.793%; transform: translate(-50%, 0); }
+.m-page.m-print .pr-mk, .m-page.m-print .pr-cnt { font-size: .46em; opacity: .85; }
+.m-page.m-print .pr-ttl { font-family: 'KFGQPC Hafs', var(--quran, serif); }
+html[data-theme="dark"] .m-page.m-print .pr-plaque { color: #e8dfc8; }
+
+/* دائرة رقم الآية: حلقة رقيقة والرقم داخلها، كما في المطبوع */
 .m-end {
-  width: 1.35em; height: 1.35em;
+  width: 1.45em; height: 1.45em;
   border: 1px solid currentColor; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
-  margin: 0 .08em;
+  margin: 0 .1em; flex: 0 0 auto;
 }
-.m-end b { font-size: .62em; line-height: 1; }
+.m-end b { font-size: .58em; line-height: 1; }
