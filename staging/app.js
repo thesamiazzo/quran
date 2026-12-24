@@ -4199,11 +4199,9 @@
         if (line[0] === 's') {
           var sb = surah(line[1]);
           html += '<div class="m-ln m-band">' +
-            '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
             '<span class="m-rnd">' + ar(sb.verses.length) + ' آية</span>' +
             '<span class="m-carte">سُورَةُ ' + esc(sb.name) + '</span>' +
             '<span class="m-word">' + esc(sb.type) + '</span>' +
-            '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
             '</div>';
         } else {
           html += '<div class="m-ln m-bas">' + (surah(line[1]).basmalaText || BASMALA) + '</div>';
@@ -4379,11 +4377,9 @@
       '<p class="adh-note">الحلقات تُشاهد من القناة الرسمية لفضيلة الشيخ محمد متولي الشعراوي على يوتيوب. ' +
       'التسجيلات ملكٌ لورثة الشيخ ولجهة الإنتاج، وليست ملكًا لنا، فلا ننسخها ولا نستضيفها.</p>';
     html += '<div class="idx-band">' +
-      '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
       '<span class="m-rnd">' + ar(list.length) + (list.length >= 3 && list.length <= 10 ? ' أذكار' : ' ذكرًا') + '</span>' +
       '<span class="m-carte">الأذكار</span>' +
       '<span class="m-word">' + (set === 'm' ? 'صباح' : 'مساء') + '</span>' +
-      '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
       '</div>';
     html += '<div class="adh-seg">' +
       '<button type="button" data-act="adh-set" data-v="m" aria-pressed="' + (set === 'm') + '">الصباح</button>' +
@@ -4976,11 +4972,9 @@
     });
     var html = pageDefs() + '<div class="idx">';
     html += '<div class="idx-band">' +
-      '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
       '<span class="m-rnd">' + ({ surahs: '١١٤ سورة', juz: '٣٠ جزءًا', hizb: '٦٠ حزبًا', rub: '٢٤٠ ربعًا' }[tab]) + '</span>' +
       '<span class="m-carte">' + TITLE[tab] + '</span>' +
       '<span class="m-rnd">٦٠٤ صفحة</span>' +
-      '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
       '</div>';
     html += '<div class="seg" role="group" aria-label="فهرس" style="margin:0 0 12px">' +
       [['surahs', 'السور'], ['juz', 'الأجزاء'], ['hizb', 'الأحزاب'], ['rub', 'الأرباع']].map(function (o) {
