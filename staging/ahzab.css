@@ -1,0 +1,7 @@
+/* فهرس الأحزاب والأرباع — rows under a hizb */
+.idx-sub {
+  padding-inline-start: 34px;
+  background: color-mix(in srgb, var(--paper) 55%, transparent);
+}
+.idx-sub .idx-ring { width: 26px; height: 26px; font-size: 11px; }
+.idx-half { color: var(--gold); font-weight: 700; }
