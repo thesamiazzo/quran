@@ -450,6 +450,23 @@
     });
   }
 
+  /* The tafsir arrives hard-wrapped: the source puts every paragraph on its
+     own line, and الكهف ١ alone carries 38 line ends. Rendered one <br> per
+     line the text never runs, so the lines come out short and uneven and the
+     punctuation falls where the print happened to break. Join the lines of a
+     paragraph into running text and keep only the breaks the source means,
+     the blank ones between paragraphs. */
+  function reflow(text) {
+    var paras = [], para = [];
+    String(text || '').replace(/\r/g, '').split('\n').forEach(function (line) {
+      var l = line.replace(/[ \t\u00a0]+/g, ' ').trim();
+      if (!l) { if (para.length) { paras.push(para.join(' ')); para = []; } return; }
+      para.push(l);
+    });
+    if (para.length) paras.push(para.join(' '));
+    return paras;
+  }
+
   function tafsirText(id, s, a) {
     return fetchSurahText('tafsir', id, s).then(function (map) {
       var t = map[a] ? htmlToText(map[a]) : '';
@@ -1905,7 +1922,9 @@
     doc.innerHTML = '<div class="loading">جارٍ تحميل التفسير…</div>';
     tafsirText(id, s, a)
       .then(function (t) {
-        doc.innerHTML = '<div class="doc-body">' + esc(t).replace(/\n/g, '<br>') + '</div>';
+        doc.innerHTML = '<div class="doc-body">' + reflow(t).map(function (p) {
+          return '<p>' + esc(p) + '</p>';
+        }).join('') + '</div>';
       })
       .catch(function () {
         showEmpty('tafsir', id, s, a, 'تعذّر تحميل التفسير. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.');

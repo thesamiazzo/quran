@@ -413,3 +413,21 @@ html[data-theme="dark"] .sheet .seg button[aria-pressed="true"] { color: #10231c
 .pg-wrap .ftla.drag { box-shadow: 0 2px 7px rgba(58, 38, 18, .34); }
 .pg-wrap .ftla.gone { opacity: 0; transition: opacity .14s; }
 html[data-theme="dark"] .pg-wrap .ftla { background: linear-gradient(to bottom, #a04a3c, #7a3128); }
+
+/* ---------- the tajweed yellow, deepened ----------
+   The print's yellow (#f9b902) sits at 1.61 contrast on this paper while the
+   body text sits at 11.87, so the rule it marks is all but invisible. The hue
+   he approved is kept exactly; only the lightness comes down until the letter
+   reads. This overrides the shared palette for the staging build only, so the
+   live app keeps the colour it has until he chooses this one. */
+:root { --tj-tabii: #8d6901; }
+
+/* ---------- the tafsir reads as running text ----------
+   One paragraph per block the source actually has, justified and wrapped by
+   the page rather than by the source's own line ends. */
+.doc-body p {
+  margin: 0 0 .8em;
+  text-align: justify;
+  text-justify: inter-word;
+}
+.doc-body p:last-child { margin-bottom: 0; }
