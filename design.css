@@ -651,3 +651,13 @@ html[data-theme="dark"] .keybtn { background: #201f18; border-color: #3a3626; }
 }
 .m-page.m-fatiha .fat-lines .m-end svg { display: none; }
 .m-page.m-fatiha .fat-lines .m-end b { font-size: .52em; color: var(--ink); }
+
+/* خط مجمع الملك فهد لطباعة المصحف الشريف — رواية حفص، النسخة ٣٫٠ (V30)
+   يُستعمل كما أُنزل من المجمع بلا تعديل ولا تحويل ولا تقطيع، كما يشترط ترخيصه،
+   ويُذكر المجمع مصدرًا للرسم في صفحة المصادر وفي «عن التطبيق». */
+@font-face {
+  font-family: 'KFGQPC Hafs';
+  src: url(kfgqpc-hafs.ttf) format('truetype');
+  font-display: swap;
+}
+.m-page.m-fatiha .fat-lines { font-family: 'KFGQPC Hafs', var(--quran, serif); }
