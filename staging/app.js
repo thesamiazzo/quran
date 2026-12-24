@@ -11,6 +11,12 @@
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var ar = function (n) { return String(n).replace(/\d/g, function (d) { return AR[+d]; }); };
+  function arCountPhrase(n, one, two, few, many) {
+    if (n === 1) return one;
+    if (n === 2) return two;
+    return ar(n) + ' ' + (n >= 3 && n <= 10 ? few : many);
+  }
+
   var pad3 = function (n) { return String(n).padStart(3, '0'); };
 
   var RECITERS = [
@@ -651,7 +657,7 @@
         '<span class="surah-meta">' + s.type + ' · ' + ar(s.verses.length) + ' ' + ayahWord(s.verses.length) + '</span></span>' +
         '</button></li>';
     });
-    if (!out) out = '<li><div class="empty">لا توجد سورة بهذا الاسم</div></li>';
+    if (!out) out = '<li><div class="empty">لا توجد سورة بهذا الاسم.</div></li>';
     return out;
   }
 
@@ -791,7 +797,7 @@
       '<div class="section-label">ابدأ الاستماع من سورة</div>' +
       '<p class="hint">يبدأ التشغيل من أول آية في السورة، ثم يكمل وحده حتى نهايتها. ' +
       'للتشغيل من آية معيّنة، افتح السورة واضغط على الآية. ' +
-      'أثناء التلاوة يُضاء موضع الكلمة المقروءة، ويُضاء الآية كاملة حين لا يكون التوقيت دقيقًا.</p>' +
+      'أثناء التلاوة يُضاء موضع الكلمة المقروءة، وتُضاء الآية كاملة حين لا يكون التوقيت دقيقًا.</p>' +
       '<div class="chips">';
     state.data.surahs.forEach(function (s) {
       html += '<button class="chip" type="button" data-act="playsurah" data-s="' + s.n + '">' +
@@ -858,7 +864,7 @@
         '<p>لا إعلانات، ولا تحليلات، ولا حساب، ولا نجمع أي بيانات عنك. ' +
         'آخر موضع قراءة، والعلامات، واختيار القارئ وحجم الخط تُحفظ على جهازك وحده، ' +
         'ولا تُرسل إلى أي جهة.</p>' +
-        '<p>لا يوجد حساب ولا مزامنة سحابية: المزامنة تحتاج حساباً وخادماً وتتبّعاً، وقد وعدناك بلا حساب ولا تتبع. ' +
+        '<p>لا يوجد حساب ولا مزامنة سحابية: المزامنة تحتاج حسابًا وخادمًا وتتبّعًا، وقد وعدناك بلا حساب ولا تتبع. ' +
         'لذلك تُحفظ العلامات على جهازك، ويمكنك تصديرها واستعادتها من الإعدادات.</p>' +
         '<p>الاتصال بالإنترنت يُستخدم للمحتوى وحده: صوت التلاوة من mp3quran.net، ' +
         'والتفسير من Quran.com، والترجمة وقائمة اللغات من AlQuran Cloud، وتوقيتات الكلمات من huggingface.co. ' +
@@ -873,8 +879,8 @@
         '<h2>التفسير والترجمة</h2>' +
         '<p>اضغط على أي آية ثم «التفسير» أو «الترجمة». التفاسير المتاحة: ' +
         TAFSIRS.map(function (t) { return t.name; }).join('، ') + '.</p>' +
-        '<p>الترجمات تُقدَّم من AlQuran Cloud، ويشمل ما يخدمه فعلاً ' +
-        (state.editions ? ar(state.editions.length) + ' ترجمة في ' + ar(Object.keys(state.editions.reduce(function (o, e) { o[e.language] = 1; return o; }, {})).length) + ' لغة' : 'أكثر من مئة ترجمة في عشرات اللغات') +
+        '<p>الترجمات تُقدَّم من AlQuran Cloud، ويعرض الآن ' +
+        (state.editions ? arCountPhrase(state.editions.length, 'ترجمة واحدة', 'ترجمتان', 'ترجمات', 'ترجمة') + ' في ' + arCountPhrase(Object.keys(state.editions.reduce(function (o, e) { o[e.language] = 1; return o; }, {})).length, 'لغة واحدة', 'لغتان', 'لغات', 'لغة') : 'أكثر من مئة ترجمة في عشرات اللغات') +
         '. اختر اللغة من داخل شاشة الترجمة.</p>' +
       '</div>' +
 
@@ -934,7 +940,7 @@
         'يرجى متابعة التحديثات على tanzil.net/updates.</p>' +
         '<p style="font-size:12.5px">نص القرآن هنا هو نص تنزيل بالرسم العثماني، ' +
         'وهو نص مُراجع ومُدقّق ومطابق لمصحف المدينة النبوية، وعدد آياته ٦٢٣٦ آية. ' +
-        'لذلك يبقى النص صحيحاً كاملاً حتى لو لم تكن تلاوة قارئ معيّن متوفرة.</p>' +
+        'لذلك يبقى النص صحيحًا كاملًا حتى لو لم تكن تلاوة قارئ معيّن متوفرة.</p>' +
       '</div>' +
 
       '<div class="about-card">' +
@@ -1509,7 +1515,7 @@
           moreRow('مواقيت الصلاة والقبلة', '', 'prayer') +
           moreGroup('المكتبة والعلامات') +
           moreRow('المكتبة', 'أذكار وحصن وسيرة', 'lib') +
-          moreRow('العلامات', ar(state.marks.length) + ' علامة', 'marks') +
+          moreRow('العلامات', arCountPhrase(state.marks.length, 'علامة واحدة', 'علامتان', 'علامات', 'علامة'), 'marks') +
           moreRow('الإعدادات الكاملة', '', 'settings') +
           moreGroup('عن التطبيق') +
           moreRow('مجاني · بلا إعلانات · بلا حساب', 'الإصدار ' + ar(BUILD.replace('v', '')), 'about') +
@@ -1812,7 +1818,7 @@
         [30, 60, 90, 180].map(function (d) {
           return '<button class="radio-row" type="button" data-act="kh-start" data-days="' + d + '">' +
             '<span class="tick">' + ICON.bookmark + '</span>' +
-            '<span>ختمة في ' + ar(d) + ' يومًا · ' + ar(Math.ceil(PAGES_TOTAL / d)) + ' صفحة كل يوم</span></button>';
+            '<span>ختمة في ' + ar(d) + ' يومًا · ' + arCountPhrase(Math.ceil(PAGES_TOTAL / d), 'صفحة واحدة', 'صفحتان', 'صفحات', 'صفحة') + ' كل يوم</span></button>';
         }).join('') + '</div>';
     } else {
       var per = khatmaPerDay(k);
@@ -1836,7 +1842,7 @@
           : '<div class="row"><span>الصفحات</span><span class="row-sub">' + ar(from) + ' – ' + ar(to) +
               (catchingUp ? ' · تشمل ما فات' : '') + '</span></div>' +
             (catchingUp
-              ? '<p class="hint">فاتك ' + ar(Math.max(0, behindBy - 1)) + ' صفحة عن الجدول، فالورد اليوم أطول ليصل بك إلى موضع اليوم.</p>'
+              ? '<p class="hint">فاتك ' + arCountPhrase(Math.max(0, behindBy - 1), 'صفحة واحدة', 'صفحتان', 'صفحات', 'صفحة') + ' عن الجدول، فسيصير ورد اليوم أطول ليصل بك إلى موضع اليوم.</p>'
               : '') +
             '<button class="link-btn" type="button" data-act="kh-open">افتح ورد اليوم</button>' +
             (already
@@ -1990,7 +1996,7 @@
   function searchOut(q) {
     if (normSearch(q).length < 2) {
       return '<div class="empty">اكتب حرفين على الأقل. البحث يتجاهل التشكيل وصور الألف، ' +
-        'فتجد «الرحمن» بكتابة «الرحمن» أو «الرحمان» أو «رحمن».</div>';
+        'فتجد «ٱلرَّحْمَٰنُ» بكتابة «الرحمن» أو «الرحمان» أو «رحمن».</div>';
     }
     var res = searchQuran(q, 80);
     if (!res.length) return '<div class="empty">لا آية بهذه الكلمة. جرّب جذرًا أقصر منها.</div>';
@@ -2637,9 +2643,9 @@
   var KAABA = { lat: 21.4225, lng: 39.8262 };
 
   var METHODS = [
-    { id: 'diyanet', name: 'ديانة تركيا (Diyanet)', fajr: 18, isha: 17,
+    { id: 'diyanet', name: 'ديانت تركيا (Diyanet)', fajr: 18, isha: 17,
       tamkin: { fajr: 0, sunrise: -7, dhuhr: 3, asr: 4, maghrib: 7, isha: 0 },
-      note: 'مطابق لتقويم ديانة المنشور، باحتياطاته في الشروق والظهر والعصر والمغرب؛ وقد تختلف دقيقة أو دقيقتين عن مسجدك.' },
+      note: 'مطابق لتقويم ديانت المنشور، باحتياطاته في الشروق والظهر والعصر والمغرب؛ وقد تختلف دقيقة أو دقيقتين عن مسجدك.' },
     { id: 'mwl', name: 'رابطة العالم الإسلامي', fajr: 18, isha: 17 },
     { id: 'egypt', name: 'الهيئة المصرية العامة للمساحة', fajr: 19.5, isha: 17.5 },
     { id: 'makkah', name: 'أم القرى — مكة المكرمة', fajr: 18.5, isha: 90 },
@@ -2857,9 +2863,11 @@
     var h = Math.floor(seconds / 3600);
     var m = Math.floor((seconds % 3600) / 60);
     var s = seconds % 60;
-    if (h > 0) return ar(h) + ' ساعة و' + ar(m) + ' دقيقة';
-    if (m > 0) return ar(m) + ' دقيقة و' + ar(s) + ' ثانية';
-    return ar(s) + ' ثانية';
+    var parts = [];
+    if (h) parts.push(arCountPhrase(h, 'ساعة واحدة', 'ساعتان', 'ساعات', 'ساعة'));
+    if (m) parts.push(arCountPhrase(m, 'دقيقة واحدة', 'دقيقتان', 'دقائق', 'دقيقة'));
+    if (s || !parts.length) parts.push(arCountPhrase(s, 'ثانية واحدة', 'ثانيتان', 'ثوانٍ', 'ثانية'));
+    return parts.join(' و');
   }
 
   /* ---------- prayer view ---------- */
@@ -2888,7 +2896,7 @@
     var html = '<div class="prayer-next">' +
       '<div class="pn-label">الصلاة القادمة</div>' +
       '<div class="pn-name">' + esc(npName) + '</div>' +
-      '<div class="pn-time">' + fmtTime(target) + (np.tomorrow ? ' (غداً)' : '') + '</div>' +
+      '<div class="pn-time">' + fmtTime(target) + (np.tomorrow ? ' (غدًا)' : '') + '</div>' +
       '<div class="pn-count" id="pn-count"></div>' +
       '</div>';
 
@@ -2980,7 +2988,7 @@
     var dist = distanceToKaaba(loc.lat, loc.lng);
 
     el.view.innerHTML =
-      '<p class="hint">القبلة من موقعك هي ' + ar(bearing.toFixed(0)) + '° عن الشمال، والمسافة إلى الكعبة نحو ' +
+      '<p class="hint">القبلة من موقعك على ' + ar(bearing.toFixed(0)) + '° من الشمال، والمسافة إلى الكعبة نحو ' +
       ar(dist.toLocaleString('en-US').replace(/,/g, '٬')) + ' كم.</p>' +
       '<div class="compass-wrap"><div class="compass" id="compass">' +
         '<div class="c-ring"></div>' +
@@ -2991,11 +2999,11 @@
       '</div></div>' +
       '<div class="qibla-fig"><span id="q-deg">' + ar(bearing.toFixed(0)) + '°</span></div>' +
       '<p class="hint" id="q-note">وجّه أعلى الشاشة إلى الشمال، ثم اتّبع السهم. ' +
-      'إذا كان هاتفك يدعم البوصلة فسيدور السهم تلقائياً مع حركتك.</p>' +
+      'إذا كان هاتفك يدعم البوصلة فسيدور السهم تلقائيًا مع حركتك.</p>' +
       '<div class="card"><div class="card-head">الموقع المستخدم</div>' +
         '<p class="hint">' + esc(loc.label) + ' · ' + loc.lat.toFixed(3) + '، ' + loc.lng.toFixed(3) + '</p>' +
         '<button class="link-btn" type="button" data-act="gps">استخدام موقعي الحالي</button>' +
-        '<button class="link-btn" type="button" data-act="city">اختيار مدينة يدوياً</button>' +
+        '<button class="link-btn" type="button" data-act="city">اختيار مدينة يدويًا</button>' +
       '</div>';
 
     paintCompass(bearing);
@@ -3157,7 +3165,7 @@
   function fillDevicePanel() {
     var box = document.getElementById('device-panel');
     if (!box) return;
-    if (typeof caches === 'undefined') { box.innerHTML = '<p class="hint">هذا المتصفح لا يخزّن نصاً على الجهاز.</p>'; return; }
+    if (typeof caches === 'undefined') { box.innerHTML = '<p class="hint">هذا المتصفح لا يخزّن نصًا على الجهاز.</p>'; return; }
     caches.open(TEXT_CACHE).then(function (c) {
       return c.keys().then(function (reqs) {
         var groups = {};
@@ -3181,7 +3189,7 @@
         }, Promise.resolve()).then(function () {
           var keys = Object.keys(groups);
           if (!keys.length) {
-            box.innerHTML = '<p class="hint">لا شيء محفوظ بعد. الترجمة والتفسير يُخزَّنان تلقائياً عند أول قراءة، وتبقى أسبوعاً ثم تُحذف.</p>';
+            box.innerHTML = '<p class="hint">لا شيء محفوظ بعد. الترجمة والتفسير يُخزَّنان تلقائيًا عند أول قراءة، وتبقى أسبوعًا ثم تُحذف.</p>';
             return;
           }
           var out = '';
@@ -3240,7 +3248,7 @@
       '<div class="row"><span>' + esc(loc.label) + '</span>' +
       '<span class="row-sub">' + loc.lat.toFixed(3) + '، ' + loc.lng.toFixed(3) + '</span></div>' +
       '<button class="link-btn" type="button" data-act="gps">استخدام موقعي الحالي</button>' +
-      '<button class="link-btn" type="button" data-act="city">اختيار مدينة يدوياً</button></div>';
+      '<button class="link-btn" type="button" data-act="city">اختيار مدينة يدويًا</button></div>';
 
     html += '<div class="card"><div class="card-head">طريقة حساب المواقيت</div>' +
       METHODS.map(function (m) {
@@ -3248,7 +3256,7 @@
           '" data-act="method" data-id="' + m.id + '"><span class="tick">' + ICON.tick + '</span>' +
           '<span>' + esc(m.name) + '</span></button>';
       }).join('') +
-      '<p class="hint" style="margin-top:8px">الافتراضي ديانة تركيا لأنك في إسطنبول، وهي الجهة الرسمية هناك. ' + esc((METHODS.filter(function (m) { return m.id === state.method; })[0] || {}).note || '') + '</p></div>';
+      '<p class="hint" style="margin-top:8px">الافتراضي ديانت تركيا لأنك في إسطنبول، وهي الجهة الرسمية هناك. ' + esc((METHODS.filter(function (m) { return m.id === state.method; })[0] || {}).note || '') + '</p></div>';
 
     html += '<div class="card"><div class="card-head">الأذان</div>' +
       PRAYER_NAMES.filter(function (p) { return p.id !== 'sunrise'; }).map(function (p) {
@@ -3274,7 +3282,7 @@
       (('Notification' in window) && Notification.permission === 'granted'
         ? 'التنبيهات مسموحة. تعمل والتطبيق مفتوح أو مثبَّت ويعمل في الخلفية.'
         : 'التنبيهات غير مسموحة بعد. في المتصفح يعمل التنبيه فقط والتطبيق مفتوح أو مثبَّت ويعمل؛ ' +
-          'الأذان في الخلفية دائماً يحتاج نسخة المتجر.') +
+          'الأذان في الخلفية دائمًا يحتاج نسخة المتجر.') +
       '</p></div>';
 
     html += '<div class="card"><div class="card-head">القراءة</div>' +
@@ -3299,7 +3307,7 @@
 
     html += '<div class="card"><div class="card-head">العلامات والنسخ الاحتياطي</div>' +
       '<p class="hint">العلامات وآخر موضع قراءة محفوظة على جهازك وحده. لا يوجد حساب ولا مزامنة سحابية، ' +
-      'لأن ذلك يحتاج حساباً وتتبّعاً، وقد وعدناك بلا حساب ولا تتبع. يمكنك تصديرها في ملف واستعادتها.</p>' +
+      'لأن ذلك يحتاج حسابًا وتتبّعًا، وقد وعدناك بلا حساب ولا تتبع. يمكنك تصديرها في ملف واستعادتها.</p>' +
       '<button class="link-btn" type="button" data-act="export">تصدير العلامات والموضع</button>' +
       '<button class="link-btn" type="button" data-act="import">استعادة من ملف</button>' +
       '<input type="file" id="import-file" accept="application/json,.json" style="display:none"></div>';
@@ -3366,7 +3374,7 @@
           if (d.settings.location) { state.location = d.settings.location; store.set('location', state.location); }
           if (d.settings.tajweed) { state.tajweed = true; store.set('tajweed', true); }
         }
-        alert('تمت الاستعادة: ' + state.marks.length + ' علامة.');
+        alert('تمت الاستعادة: ' + arCountPhrase(state.marks.length, 'علامة واحدة', 'علامتان', 'علامات', 'علامة') + '.');
         renderSettings();
       } catch (err) {
         alert('الملف غير صالح.');
@@ -3799,7 +3807,7 @@
       'التسجيلات ملكٌ لورثة الشيخ ولجهة الإنتاج، وليست ملكًا لنا، فلا ننسخها ولا نستضيفها.</p>';
     html += '<div class="idx-band">' +
       '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
-      '<span class="m-rnd">' + ar(list.length) + (list.length >= 3 && list.length <= 10 ? ' أذكار' : ' ذكر') + '</span>' +
+      '<span class="m-rnd">' + ar(list.length) + (list.length >= 3 && list.length <= 10 ? ' أذكار' : ' ذكرًا') + '</span>' +
       '<span class="m-carte">الأذكار</span>' +
       '<span class="m-word">' + (set === 'm' ? 'صباح' : 'مساء') + '</span>' +
       '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
@@ -4085,7 +4093,7 @@
         '<span class="hs-grade ' + gradeCls(c.g) + '"' + gradeStyle(c.g) + '>' + esc(c.g) + '</span>' +
         '</button></li>';
     });
-    return out || '<li><div class="empty">لا يوجد باب بهذا الاسم</div></li>';
+    return out || '<li><div class="empty">لا يوجد باب بهذا الاسم.</div></li>';
   }
 
   function renderHisnChapter(n) {
@@ -4210,7 +4218,7 @@
         '<span class="cc-arrow">' + ICON.back + '</span>' +
         '</button></li>';
     }
-    return out || '<li><div class="empty">لا يوجد حدث بهذا الاسم</div></li>';
+    return out || '<li><div class="empty">لا يوجد حدث بهذا الاسم.</div></li>';
   }
 
   function renderSiraChapter(n) {
@@ -4380,9 +4388,9 @@
     var TITLE = { surahs: 'فهرس السور', juz: 'فهرس الأجزاء', hizb: 'فهرس الأحزاب', rub: 'فهرس الأرباع' };
     var SUB = {
       surahs: 'مائة وأربع عشرة سورة · اضغط سورةً لتفتح صفحتها',
-      juz: 'ثلاثون جزءاً · اضغط جزءاً لتفتح أول صفحة فيه',
-      hizb: 'ستون حزباً · اضغط حزباً لترى أرباعه',
-      rub: 'مائتان وأربعون ربعاً · كل أربعة أرباع حزب'
+      juz: 'ثلاثون جزءًا · اضغط جزءًا لتفتح أول صفحة فيه',
+      hizb: 'ستون حزبًا · اضغط حزبًا لترى أرباعه',
+      rub: 'مائتان وأربعون ربعًا · كل أربعة أرباع تُكوّن حزبًا'
     };
     setTopbar({
       title: TITLE[tab],
@@ -4396,7 +4404,7 @@
     var html = pageDefs() + '<div class="idx">';
     html += '<div class="idx-band">' +
       '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
-      '<span class="m-rnd">' + ({ surahs: '١١٤ سورة', juz: '٣٠ جزءاً', hizb: '٦٠ حزباً', rub: '٢٤٠ ربعاً' }[tab]) + '</span>' +
+      '<span class="m-rnd">' + ({ surahs: '١١٤ سورة', juz: '٣٠ جزءًا', hizb: '٦٠ حزبًا', rub: '٢٤٠ ربعًا' }[tab]) + '</span>' +
       '<span class="m-carte">' + TITLE[tab] + '</span>' +
       '<span class="m-rnd">٦٠٤ صفحة</span>' +
       '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
@@ -4565,7 +4573,7 @@
       text: 'إدخال حرف في حرف. مع حروف (ينمو) تبقى غنّة حركتين، ومع اللام والراء يُدغم بلا غنّة. ' +
         'وفي هذا الرمادي نفسه همزة الوصل ولام (ال) الشمسية وحروف تُكتب ولا تُنطق في الوصل.' },
     { family: 'tafkhim', name: 'تفخيم', count: 'بلا عدد',
-      text: 'كل حرف يُنطق مفخّماً: حروف الاستعلاء السبعة (خص ضغط قظ) دائماً، ' +
+      text: 'كل حرف يُنطق مفخّمًا: حروف الاستعلاء السبعة (خص ضغط قظ) دائمًا، ' +
         'والراء بحسب حركتها وما قبلها، واللام في لفظ الجلالة بعد الفتح أو الضم. ' +
         'اللون على الحرف نفسه، وحيث اجتمع حكم آخر مع التفخيم بقي لون الحكم الآخر كما في المصحف المطبوع.' },
     { family: 'qalqalah', name: 'قلقلة', count: 'بلا عدد',
