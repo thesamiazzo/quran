@@ -2671,7 +2671,7 @@
     var b = e.target.closest && e.target.closest('.ps-arrow');
     if (!b) return;
     psShow();
-    turnPage(+b.getAttribute('data-d'));
+    turnFlip(+b.getAttribute('data-d'));
   });
 
   // the rail under the page: the label follows the thumb, the page follows the release
@@ -2874,9 +2874,15 @@
       // one the swipe asked for: the paper lifts, what is under it is next
       pack = { target: target, front: p.cloneNode(true), under: sizePage(pageNode(target), fs) };
     }
+    // going forward the leaf is the page he is on and the next page lies
+    // under it; going back the leaf carries the previous page and the page he
+    // is on is what lies under it, so the paper always comes toward the hand
+    var underNode = pack.under.cloneNode(true);
+    var frontNode = pack.front.cloneNode(true);
+    if (dir < 0) { var sw = frontNode; frontNode = underNode; underNode = sw; }
     var under = document.createElement('div');
     under.className = 'pg-under ' + (dir > 0 ? 'u-next' : 'u-prev');
-    under.appendChild(pack.under.cloneNode(true));
+    under.appendChild(underNode);
     var edge = document.createElement('div'); edge.className = 'pg-edge';
     var dim = document.createElement('div'); dim.className = 'pg-dim';
     under.appendChild(edge); under.appendChild(dim);
@@ -2884,7 +2890,7 @@
     var leaf = document.createElement('div');
     leaf.className = 'pg-leaf ' + (dir > 0 ? 'leaf-next' : 'leaf-prev');
     var front = document.createElement('div'); front.className = 'lf-front';
-    front.appendChild(pack.front.cloneNode(true));
+    front.appendChild(frontNode);
     var shade = document.createElement('div'); shade.className = 'lf-shade';
     front.appendChild(shade);
     var back = document.createElement('div'); back.className = 'lf-back';
@@ -2896,8 +2902,8 @@
     w.appendChild(leaf);
 
     turn = { dir: dir, target: target, wrap: w, leaf: leaf, shade: shade,
-             dim: dim, edge: edge, w: w.clientWidth, t: 0, raf: 0 };
-    turnSet(0);
+             dim: dim, edge: edge, w: w.clientWidth, t: dir > 0 ? 0 : 1, raf: 0 };
+    turnSet(turn.t);
     return true;
   }
 
@@ -2950,7 +2956,7 @@
     renderRead();
   }
 
-  function turnAnimate(to) {
+  function turnAnimate(to, commit) {
     var tr = turn;
     if (!tr) return;
     var from = tr.t, dur = 170 + 130 * Math.abs(to - from), t0 = 0;
@@ -2961,9 +2967,16 @@
       var e = 1 - Math.pow(1 - k, 3);
       turnSet(from + (to - from) * e);
       if (k < 1) turn.raf = requestAnimationFrame(step);
-      else if (to >= 1) turnCommit(); else turnClear();
+      else if (commit) turnCommit(); else turnClear();
     }
     tr.raf = requestAnimationFrame(step);
+  }
+
+  // the arrows in the position line turn the same paper the hand turns:
+  // next always carries the leaf to the right, back always brings it left
+  function turnFlip(dir) {
+    if (!turnAllowed() || !turnStart(dir)) { turnPage(dir); return; }
+    turnAnimate(dir > 0 ? 1 : 0, true);
   }
 
   el.view.addEventListener('touchstart', function (e) {
@@ -3013,13 +3026,18 @@
       var mx = e.touches[0].clientX - gt.x0, my = e.touches[0].clientY - gt.y0;
       if (Math.abs(mx) > 7 && Math.abs(mx) > Math.abs(my) * 1.2) {
         // the finger has chosen the page's edge over the page's column
-        gt.kind = turnStart(mx < 0 ? 1 : -1) ? 'turn' : 'still';
+        // the spine is on the right and the free edge on the left, so
+        // carrying the paper rightward is what advances the page
+        gt.kind = turnStart(mx > 0 ? 1 : -1) ? 'turn' : 'still';
       } else if (Math.abs(my) > 9) {
         gt.kind = 'still';                  // a vertical drag belongs to the scroll
       }
     }
     if (gt.kind === 'turn' && e.touches.length === 1 && turn) {
-      turnSet(Math.abs(e.touches[0].clientX - gt.x0) / turn.w);
+      // the free edge sits under his finger: forward the leaf opens as the
+      // hand goes right, back it closes as the hand goes left
+      var d = (e.touches[0].clientX - gt.x0) / turn.w;
+      turnSet(turn.dir > 0 ? d : 1 + d);
       if (e.cancelable) e.preventDefault();
     }
   }, { passive: false });
@@ -3051,8 +3069,12 @@
       var tr = turn;
       if (!tr) return;
       var t3 = e.changedTouches && e.changedTouches[0];
-      var far = t3 ? Math.abs(t3.clientX - g.x0) > tr.w * 0.4 : false;
-      turnAnimate(tr.t > 0.28 || far ? 1 : 0);
+      var dx = t3 ? t3.clientX - g.x0 : 0;
+      var v = dx / Math.max(1, Date.now() - g.at);        // pixels per ms
+      var far = Math.abs(dx) > tr.w * 0.4;
+      var flick = Math.abs(v) > 0.35 && Math.abs(dx) > tr.w * 0.12 &&
+                  (tr.dir > 0 ? v > 0 : v < 0);
+      turnAnimate(tr.dir > 0 ? 1 : 0, far || flick);
       return;
     }
     if (g.kind === 'maybe') {
@@ -5280,8 +5302,8 @@
       t.textContent = aleft > 0 ? ar(aleft) : '✓';
       return true;
     }
-    if (act === 'pnext') { turnPage(1); return true; }
-    if (act === 'pprev') { turnPage(-1); return true; }
+    if (act === 'pnext') { turnFlip(1); return true; }
+    if (act === 'pprev') { turnFlip(-1); return true; }
     if (act === 'gps') {
       askLocation(function (ok) {
         if (!ok) { openCitySheet(); return; }
