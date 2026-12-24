@@ -1756,7 +1756,7 @@
       if (!b) { if (e.target === back) closeSheet(); return; }
       var act = b.dataset.sheet;
       if (act === 'play') { playAyah(s, a); closeSheet(); }
-      else if (act === 'tafsir') { closeSheet(); go('#/tafsir/' + s + '/' + a); }
+      else if (act === 'tafsir') { closeSheet(); openTafsirOverlay(s, a); }
       else if (act === 'trans') { closeSheet(); go('#/trans/' + s + '/' + a); }
       else if (act === 'copy') {
         var text = surah(s).verses[a - 1] + ' — سورة ' + surah(s).name + '، الآية ' + ar(a);
@@ -1780,6 +1780,85 @@
         closeSheet();
         if (state.view === 'marks') renderMarks();
       } else closeSheet();
+    });
+  }
+
+  /* ---------------- the tafsir over the page ----------------
+     Opening the tafsir used to leave the page and come back to the top of it.
+     Now it opens in a sheet over the page he is on: the page stays mounted
+     underneath, untouched, so closing the sheet puts him back on the very
+     line he was reading. From inside the sheet he can ask for the tafsir
+     under the ayah itself instead, which is how a printed tafsir sits. */
+  function openTafsirOverlay(s, a) {
+    var back = document.createElement('div');
+    back.className = 'sheet-backdrop tf-back';
+    back.innerHTML =
+      '<div class="sheet sheet-tafsir" role="dialog" aria-modal="true">' +
+        '<div class="sheet-handle"></div>' +
+        '<div class="tf-head">' +
+          '<div class="sheet-title">التفسير · الآية ' + ar(a) + '</div>' +
+          '<button class="tf-x" type="button" data-tf="close" aria-label="إغلاق">✕</button>' +
+        '</div>' +
+        '<div class="seg tf-mode" role="group" aria-label="موضع التفسير">' +
+          '<button type="button" data-tf="sheet" aria-pressed="true">في اللوح</button>' +
+          '<button type="button" data-tf="inline" aria-pressed="false">تحت الآية</button>' +
+        '</div>' +
+        '<div class="tf-doc"><div class="doc-body"><div class="loading">جارٍ تحميل التفسير…</div></div></div>' +
+      '</div>';
+    document.body.appendChild(back);
+    var doc = back.querySelector('.doc-body');
+    tafsirText(state.tafsir, s, a).then(function (t) {
+      doc.innerHTML = reflow(t).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
+    }).catch(function () {
+      doc.innerHTML = '<p class="tf-empty">تعذّر تحميل التفسير. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.</p>';
+    });
+    back.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-tf]');
+      if (!b) { if (e.target === back) back.remove(); return; }
+      var act = b.getAttribute('data-tf');
+      if (act === 'close') { back.remove(); return; }
+      if (act === 'inline') { back.remove(); tafsirUnderAyah(s, a); }
+    });
+  }
+
+  // the tafsir under the ayah itself, on the reading surface
+  function clearTafsirUnder() {
+    Array.prototype.forEach.call(document.querySelectorAll('.tf-inline'), function (n) { n.remove(); });
+  }
+
+  function tafsirUnderAyah(s, a) {
+    clearTafsirUnder();
+    // the drawn page has no room between its printed lines, so the verse view
+    // is the surface that can carry a tafsir under a single ayah
+    if (state.mode !== 'verses') {
+      state.mode = 'verses';
+      store.set('mode', 'verses');
+      state.s = s;
+      if (state.view !== 'read') { go('#/read/' + s + '/a/' + a); return; }
+      renderRead();
+      requestAnimationFrame(function () { placeTafsirUnder(s, a); });
+      return;
+    }
+    placeTafsirUnder(s, a);
+  }
+
+  function placeTafsirUnder(s, a) {
+    var node = document.getElementById('a' + a);
+    if (!node) return;
+    var box = document.createElement('div');
+    box.className = 'tf-inline';
+    box.innerHTML =
+      '<div class="tf-h"><span>تفسير الآية ' + ar(a) + '</span>' +
+        '<button type="button" class="tf-x" aria-label="إغلاق التفسير">✕</button></div>' +
+      '<div class="doc-body"><div class="loading">جارٍ تحميل التفسير…</div></div>';
+    node.parentNode.insertBefore(box, node.nextSibling);
+    box.querySelector('.tf-x').addEventListener('click', function () { box.remove(); });
+    var doc = box.querySelector('.doc-body');
+    tafsirText(state.tafsir, s, a).then(function (t) {
+      doc.innerHTML = reflow(t).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
+      box.scrollIntoView({ block: 'nearest' });
+    }).catch(function () {
+      doc.innerHTML = '<p class="tf-empty">تعذّر تحميل التفسير. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.</p>';
     });
   }
 

@@ -442,3 +442,34 @@ html[data-theme="dark"] .pg-wrap .ftla { background: linear-gradient(to bottom, 
   color: var(--ink-faint);
 }
 .sheet .sheet-note.nudge { color: var(--ink); transition: color .2s; }
+
+/* ---------- the tafsir, over the page and under the ayah ----------
+   The sheet sits over the page without unmounting it, so closing it returns
+   the reader to the line he was on. Under the ayah it is a quiet block on the
+   reading surface, not a second screen. */
+.sheet.sheet-tafsir { max-height: 82vh; display: flex; flex-direction: column; }
+.sheet-tafsir .tf-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sheet-tafsir .tf-x {
+  border: 0; background: transparent; color: var(--ink-faint);
+  font-size: 15px; line-height: 1; padding: 8px 6px; cursor: pointer;
+}
+.sheet-tafsir .tf-mode { margin: 6px 0 4px; }
+.sheet-tafsir .tf-doc { overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 10px; }
+.sheet-tafsir .tf-doc .doc-body { font-size: 16px; line-height: 2; }
+.tf-inline {
+  margin: 12px 0 18px;
+  padding: 12px 12px 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper-2);
+}
+.tf-inline .tf-h {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 13px; color: var(--ink-faint); margin-bottom: 4px;
+}
+.tf-inline .tf-x {
+  border: 0; background: transparent; color: var(--ink-faint);
+  font-size: 15px; line-height: 1; padding: 4px 6px; cursor: pointer;
+}
+.tf-inline .doc-body { font-size: 16px; line-height: 2; }
+.tf-empty { color: var(--ink-faint); }
