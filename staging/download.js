@@ -35,7 +35,7 @@
     'Abdurrahmaan_As-Sudais_192kbps': ['عبد الرحمن السديس', 'https://cdn.mp3quran.net/audio/abdulrahman-sudais/r1/'],
     'Abdullah_Matroud_128kbps': ['عبد الله المطرود', 'https://cdn.mp3quran.net/audio/abdullah-matrood/r1/'],
     'Abdullaah_3awwaad_Al-Juhaynee_128kbps': ['عبد الله عواد الجهني', 'https://cdn.mp3quran.net/audio/abdullah-juhani/r1/'],
-    'Muhsin_Al_Qasim_192kbps': ['محسن القاسم', 'https://cdn.mp3quran.net/audio/abdulmohsen-qasim/r1/'],
+    'Muhsin_Al_Qasim_192kbps': ['عبدالمحسن القاسم', 'https://cdn.mp3quran.net/audio/abdulmohsen-qasim/r1/'],
     'Hudhaify_128kbps': ['علي بن عبد الرحمن الحذيفي', 'https://cdn.mp3quran.net/audio/ali-hudhaifi/r1/'],
     'Ali_Jaber_64kbps': ['علي جابر', 'https://cdn.mp3quran.net/audio/ali-jaber/r1/'],
     'Fares_Abbad_64kbps': ['فارس عباد', 'https://cdn.mp3quran.net/audio/fares-abbad/r1/'],
