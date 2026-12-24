@@ -289,7 +289,15 @@
     playing: null,       // { s: surahNumber, a: ayahNumber }
     selected: null,      // ayah number selected in reading view
     reciter: store.get('reciter', 'Alafasy_128kbps'),
-    fontSize: store.get('fontSize', 1),
+    // the app shipped its text a step too small for him, so the default is the
+    // large step, and a copy that saved a smaller one is raised to it once.
+    // a later choice of his own is kept as he left it.
+    fontSize: (function () {
+      var f = store.get('fontSize', 2);
+      if (!store.get('fsLarge', false) && f < 2) { f = 2; store.set('fontSize', f); }
+      store.set('fsLarge', true);
+      return f;
+    })(),
     theme: store.get('theme', 'light'),
     marks: store.get('marks', []),
     query: '',
@@ -3269,7 +3277,10 @@
     var box = document.querySelector('.m-lines');
     if (!box) return;
     box.style.fontSize = '';
-    var cur = parseFloat(getComputedStyle(box).fontSize) || 18;
+    // the size setting moves the printed page too, as far as the page's own
+    // width allows: the fit below still wins when a line would overflow
+    var STEP = [0.92, 0.96, 1, 1.04];
+    var cur = (parseFloat(getComputedStyle(box).fontSize) || 18) * (STEP[state.fontSize] || 1);
     for (var it = 0; it < 7; it++) {
       var ratio = 0;
       Array.prototype.forEach.call(box.querySelectorAll('.m-ln'), function (l) {
