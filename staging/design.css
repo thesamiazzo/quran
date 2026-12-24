@@ -359,3 +359,13 @@ html[data-theme="dark"] .sheet .seg button[aria-pressed="true"] { color: #10231c
 /* a sheet that fills most of the screen and scrolls inside itself */
 .sheet-tall { max-height: 84vh; display: flex; flex-direction: column; }
 .sheet-tall .sheet-scroll { flex: 1 1 auto; min-height: 0; }
+
+/* ---------- one transport ----------
+   The reader bar is the only place to press play. While it is on, the floating
+   player keeps the line that says what is playing and the progress line, and
+   gives up its five buttons. */
+#player.slim { padding: 5px 12px 6px; }
+#player.slim .pl-controls { display: none; }
+#player.slim .pl-sub { display: none; }
+#player.slim .pl-title { font-size: 13px; }
+#player.slim .pl-bar { margin-top: 4px; }
