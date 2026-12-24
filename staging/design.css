@@ -56,12 +56,27 @@
 /* ---------- the position line and its rail ---------- */
 .pg-status {
   position: relative;
-  display: flex; align-items: flex-end; justify-content: space-between;
+  display: flex; align-items: flex-end; justify-content: center;
   gap: 8px;
   padding: 8px 14px 16px;
   font-size: 14px;
   color: var(--ink-soft);
 }
+/* the stepper: the printed page number, and two arrows that wait for a hand */
+.pg-status .ps-step {
+  display: flex; align-items: center; justify-content: center;
+  gap: 10px; height: 30px;
+}
+.pg-status .ps-arrow {
+  width: 34px; height: 30px; padding: 0; margin: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; border: 0; color: var(--ink-soft);
+  opacity: 0; transform: scale(.92);
+  transition: opacity .18s ease, transform .18s ease;
+  pointer-events: none; cursor: pointer;
+}
+.pg-status .ps-arrow svg { width: 21px; height: 21px; display: block; }
+.pg-status.show .ps-arrow { opacity: .9; transform: none; pointer-events: auto; }
 .pg-status > span { white-space: nowrap; min-width: 0; }
 .pg-status .ps-c { color: var(--ink-faint); }
 .pg-rail {

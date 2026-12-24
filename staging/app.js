@@ -2531,6 +2531,40 @@
     else go('#/' + tab);
   });
 
+  /* the page number is the control. Touch it, or the foot of the page around
+     it, and the two arrows come out either side of the number; they fade on
+     their own a moment after the hand goes away, so the page at rest prints
+     only what a page prints. */
+  var psTimer = null;
+  function psShow() {
+    var st = document.querySelector('.pg-status');
+    if (!st) return;
+    st.classList.add('show');
+    if (psTimer) clearTimeout(psTimer);
+    psTimer = setTimeout(psHide, 1900);
+  }
+  function psHide() {
+    var st = document.querySelector('.pg-status');
+    if (st) st.classList.remove('show');
+    psTimer = null;
+  }
+  el.view.addEventListener('touchstart', function (e) {
+    if (state.view !== 'read' || state.mode !== 'mushaf' || !e.touches.length) return;
+    var inStatus = e.target.closest && e.target.closest('.pg-status');
+    var w = pgWrap(), inFoot = false;
+    if (w) {
+      var r = w.getBoundingClientRect(), y = e.touches[0].clientY;
+      inFoot = y > r.bottom - 76 && y < r.bottom + 6;
+    }
+    if (inStatus || inFoot) psShow();
+  }, { passive: true });
+  el.view.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.ps-arrow');
+    if (!b) return;
+    psShow();
+    turnPage(+b.getAttribute('data-d'));
+  });
+
   // the rail under the page: the label follows the thumb, the page follows the release
   el.view.addEventListener('input', function (e) {
     var r = e.target.closest && e.target.closest('.pg-rail');
@@ -4857,10 +4891,20 @@
     var pn = state.page || 1;
     var page = (state.mushaf || {})[pn] || {};
     var rp = rubOfPage(pn);
+    // the frame above already names the juz, the hizb and the quarter, so the
+    // line under the page says one thing only: the page, and the way to turn it.
     return '<div class="pg-status">' +
-      '<span class="ps-a">الجزء ' + ar(page.j || 1) + ' · الحزب ' + ar(rp.h) + '</span>' +
-      '<span class="ps-b">الربع ' + RUB_AR[rp.q - 1] + '</span>' +
-      '<span class="ps-c">صفحة ' + ar(pn) + '</span>' +
+      '<div class="ps-step">' +
+        '<button class="ps-arrow" data-d="-1" aria-label="الصفحة السابقة">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+            '<path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.7" ' +
+              'stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+        '<span class="ps-c">صفحة ' + ar(pn) + '</span>' +
+        '<button class="ps-arrow" data-d="1" aria-label="الصفحة التالية">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+            '<path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.7" ' +
+              'stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+      '</div>' +
       '<input class="pg-rail" type="range" min="1" max="604" step="1" value="' + pn + '" ' +
         'aria-label="انتقال إلى صفحة" data-pg="' + pn + '">' +
       '</div>';
