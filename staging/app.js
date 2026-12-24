@@ -2668,7 +2668,7 @@
   if (window.__QURAN__) {
     boot(window.__QURAN__);
   } else {
-    fetch('data/quran.json')
+    fetch('data/quran-marked.json')
       .then(function (r) { return r.json(); })
       .then(boot)
       .catch(function () {
@@ -3428,7 +3428,7 @@
     if (state.tfData) { if (then) then(); return; }
     var p = window.__TAFKHIM__
       ? Promise.resolve(window.__TAFKHIM__)
-      : fetch('data/tafkhim.json').then(function (r) { return r.json(); });
+      : fetch('data/tafkhim-marked.json').then(function (r) { return r.json(); });
     p.then(function (d) { state.tfData = d; if (then) then(); })
       .catch(function () { state.tfData = null; });
   }
@@ -3437,7 +3437,7 @@
     if (state.tjData) { if (then) then(); return; }
     var p = window.__TAJWEED__
       ? Promise.resolve(window.__TAJWEED__)
-      : fetch('data/tajweed.json').then(function (r) { return r.json(); });
+      : fetch('data/tajweed-marked.json').then(function (r) { return r.json(); });
     p.then(function (d) {
       state.tjData = d;
       if (then) then();
