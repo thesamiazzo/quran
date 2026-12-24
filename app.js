@@ -4297,7 +4297,7 @@
     if (!box) return;
     var page = box.closest('.m-page'); if (!page) return;
     var pr = page.getBoundingClientRect(); if (!pr.width) return;
-    var disc = 86 * (pr.width / 382.677) - 2;
+    var disc = 86 * (pr.width / 382.677) - 6;   // كل سطر يبقى ٦px على الأقل عن الحلقة
     var cx = pr.left + pr.width * (page.className.indexOf('p2') >= 0 ? 0.63836 : 0.36114);
     var cy = pr.top + pr.height * 0.50321;
     box.style.fontSize = '';
