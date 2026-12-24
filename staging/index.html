@@ -84,12 +84,6 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/quran/staging/sw.js", { scope: "/quran/staging/", updateViaCache: "none" })
     .then(function (reg) { try { reg.update(); } catch (e) {} })
     .catch(function () {});
-  var swReloaded = false;
-  navigator.serviceWorker.addEventListener("controllerchange", function () {
-    if (swReloaded) return;
-    swReloaded = true;
-    location.reload();
-  });
 }
 </script>
 </body>
