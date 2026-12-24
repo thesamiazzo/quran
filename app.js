@@ -2424,7 +2424,7 @@
       (res.length >= 80 ? ' آية، وأول ٨٠ منها هنا' : ' آية') + '</div><ul class="sres">';
     res.forEach(function (r) {
       var su = surah(r.s);
-      html += '<li><button class="sres-row" type="button" data-act="go" data-to="#/read/' + r.s + '/a' + r.a + '">' +
+      html += '<li><button class="sres-row" type="button" data-act="go" data-to="#/read/' + r.s + '/a/' + r.a + '">' +
         '<span class="sres-head"><span class="sres-name">سورة ' + esc(su.name) + '</span>' +
         '<span class="sres-ayah">الآية ' + ar(r.a) + '</span></span>' +
         '<span class="sres-text">' + highlightVerse(r.raw, qw) + '</span></button></li>';
@@ -5035,6 +5035,31 @@
       .then(function (d) { state.ruqya = d; if (then) then(); })
       .catch(function () { state.ruqya = null; });
   }
+
+
+  // النسخ من صفحة المصحف: الكلمات تُجمع بمسافات ورقم الآية بين قوسين
+  document.addEventListener('copy', function (e) {
+    var sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+    var node = sel.anchorNode;
+    var host = node && (node.nodeType === 1 ? node : node.parentElement);
+    if (!host || !host.closest || !host.closest('.m-lines, .pr-block')) return;
+    var range = sel.getRangeAt(0), out = [];
+    Array.prototype.forEach.call(document.querySelectorAll('.m-ln'), function (ln) {
+      if (!ln.querySelector('.w') || !range.intersectsNode(ln)) return;
+      var parts = [];
+      Array.prototype.forEach.call(ln.querySelectorAll('.w'), function (w) {
+        if (range.intersectsNode(w)) parts.push(w.textContent);
+      });
+      if (!parts.length) return;
+      var mk = ln.querySelector('.m-end b');
+      out.push(parts.join(' ') + (mk ? ' \uFDFA' + mk.textContent + '\uFDFB' : ''));
+    });
+    if (out.length && e.clipboardData) {
+      e.clipboardData.setData('text/plain', out.join('\n'));
+      e.preventDefault();
+    }
+  });
 
   // ---------- برنامج الاستغفار اليومي ----------
   // عدّاد محلي يعمل بلا اتصال، وتذكير في وقت يختاره المستخدم.
