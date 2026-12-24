@@ -3178,11 +3178,15 @@
       '<svg class="m-corner m-corner-br" viewBox="0 0 60 60"><use href="#m-corner"/></svg>' +
       '</div><div class="m-inner">';
     html += '<div class="m-top">' +
-      '<span class="m-cart">الجزء ' + (JUZ_AR[page.j] || ar(page.j)) + '</span>' +
-      '<span class="m-cart">الحزب ' + ar(rp.h) + '</span>' +
-      '<span class="m-cart">الربع ' + RUB_AR[rp.q - 1] +
-        (rp.q === 3 ? '<i class="m-half">النصف</i>' : '') + '</span>' +
-      '<span class="m-cart">سورة ' + esc(shown.name) + ' ' + ar(shown.n) + '</span></div>';
+      '<span class="m-grp" style="display:flex;gap:6px;align-items:center">' +
+        '<span class="m-cart">الجزء ' + (JUZ_AR[page.j] || ar(page.j)) + '</span>' +
+        '<span class="m-cart">سورة ' + esc(shown.name) + ' ' + ar(shown.n) + '</span>' +
+      '</span>' +
+      '<span class="m-grp" style="display:flex;gap:6px;align-items:center">' +
+        '<span class="m-cart">الحزب ' + ar(rp.h) + '</span>' +
+        '<span class="m-cart">الربع ' + RUB_AR[rp.q - 1] +
+          (rp.q === 3 ? '<i class="m-half">النصف</i>' : '') + '</span>' +
+      '</span></div>';
     // the print's two opening pages carry fewer lines and spread them over the
     // whole page; a page that is genuinely sparse does the same here
     var filled = page.l.filter(function (l) { return !!l; }).length;
