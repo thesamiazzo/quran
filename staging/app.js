@@ -2900,6 +2900,10 @@
     w.style.height = p.offsetHeight + 'px';
     w.appendChild(under);
     w.appendChild(leaf);
+    // the page under the leaf is measured at its own size here, before it is
+    // ever painted, so the turn arrives at its final size with no change at all
+    var uLines = under.querySelector('.m-lines');
+    if (uLines) fitLines(uLines);
 
     turn = { dir: dir, target: target, wrap: w, leaf: leaf, shade: shade,
              dim: dim, edge: edge, w: w.clientWidth, t: dir > 0 ? 0 : 1, raf: 0 };
@@ -4101,9 +4105,8 @@
     return pg[s + ':' + a] || null;
   }
 
-  function fitPage() {
-    var box = document.querySelector('.m-lines');
-    if (!box) return;
+  function fitLines(box) {
+    if (!box) return 0;
     box.style.fontSize = '';
     // the size setting moves the printed page too, as far as the page's own
     // width allows: the fit below still wins when a line would overflow
@@ -4129,6 +4132,13 @@
         cur = cur * 1.06;
       }
     }
+    return cur;
+  }
+
+  function fitPage() {
+    var box = document.querySelector('.m-lines');
+    if (!box) return;
+    fitLines(box);
   }
 
   function pageHTML(pn) {
