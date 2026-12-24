@@ -4139,6 +4139,16 @@
     var pgw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pgw')) || 340;
     var cap = pgw * 0.0427;
     if (cur > cap) { cur = cap; box.style.fontSize = cur + 'px'; }
+    // short pages fill by line spacing, never by glyph size: the lines share the
+    // full height of the page instead of bunching at the top of it
+    var lns = box.querySelectorAll('.m-ln');
+    if (lns.length && lns.length < 15) {
+      var basis = (100 / lns.length).toFixed(3) + '%';
+      Array.prototype.forEach.call(lns, function (l) {
+        l.style.flex = '0 0 ' + basis;
+        l.style.height = 'auto';
+      });
+    }
     return cur;
   }
 
