@@ -4262,7 +4262,7 @@
   function watchPrint() {
     if (printWatch) return;
     var t = null;
-    function soon() { clearTimeout(t); t = setTimeout(fitPrint, 40); }
+    function soon() { clearTimeout(t); t = setTimeout(function () { fitPrint(); fitPrintEdge(); }, 40); }
     printWatch = new MutationObserver(soon);
     printWatch.observe(document.body, { childList: true, subtree: true });
     window.addEventListener('resize', soon);
