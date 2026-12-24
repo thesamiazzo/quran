@@ -4191,6 +4191,18 @@
     // whole page; a page that is genuinely sparse does the same here
     var filled = page.l.filter(function (l) { return !!l; }).length;
     var lines = filled <= 11 ? page.l.filter(function (l) { return !!l; }) : page.l;
+    // a page whose surah begins at its top carries the name band in the space
+    // above the first line, as the printed page does; it takes no line of the
+    // fifteen, so the page map and the text are untouched
+    var bandS = (page.l[0] && typeof page.l[0][0] === 'string' && page.l[0][0] === 'b') ? page.l[0][1] : null;
+    if (bandS) {
+      var sb0 = surah(bandS);
+      html += '<div class="m-band m-band-top">' +
+        '<span class="m-rnd">' + ar(sb0.verses.length) + ' آية</span>' +
+        '<span class="m-carte">سُورَةُ ' + esc(sb0.name) + '</span>' +
+        '<span class="m-word">' + esc(sb0.type) + '</span>' +
+        '</div>';
+    }
     html += '<div class="m-lines' + (filled <= 11 ? ' m-sparse' : '') + '">';
     var seen = {};
     lines.forEach(function (line) {
