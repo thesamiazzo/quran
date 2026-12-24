@@ -657,14 +657,16 @@ html[data-theme="dark"] .m-page.m-print .pr-plaque { color: #e8dfc8; }
    وأصله ٣٠ نقطة في الوجه و١٣٧٫٧ في الظهر. النص يُقاس داخل هذا الحقل. */
 .m-page:not(.m-print) .m-lines {
   position: absolute;
-  /* الحقل كما في المطبوع: ٢١٣ من ٣٢٥ نقطة داخل الإطار = ٦٥٫٥٪، من حافة الإطار */
-  left: 0;
+  /* الحقل بعرض المطبوع (٢١٣ من ٣٢٥ = ٦٥٫٥٪) وموسَّط في الإطار،
+     فلا يبقى فراغ على يمين السطور حيث يبدأ كل سطر */
+  left: 50%;
+  transform: translateX(-50%);
   top: 22.666%;
   width: 65.5%;
   height: 54.836%;
   padding: 0;
 }
-.m-page.m-verso:not(.m-print) .m-lines { left: 33.1%; }
+.m-page.m-verso:not(.m-print) .m-lines { left: 50%; }
 
 
 /* ---------- برنامج الاستغفار اليومي ---------- */

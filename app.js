@@ -325,6 +325,7 @@
     hisn: null,
     hisnQuery: '',
     nawawi: null,
+    istighfar: null,
     nawawiQuery: '',
     ruqya: null,
     ruqyaQuery: '',
@@ -2535,7 +2536,15 @@
       if (parts[1]) { var wn = parseInt(parts[1], 10); if (wn >= 1) { renderNawawiChapter(wn); return; } }
       renderNawawi(); return;
     }
-    if (parts[0] === 'istighfar') { renderIstighfar(); return; }
+    if (parts[0] === 'istighfar') {
+      if (!state.istighfar) {
+        fetch('data/istighfar.json').then(function (r) { return r.json(); })
+          .then(function (d) { state.istighfar = d; renderIstighfar(); })
+          .catch(function () { state.istighfar = {}; renderIstighfar(); });
+        return;
+      }
+      renderIstighfar(); return;
+    }
     if (parts[0] === 'ruqya') {
       if (parts[1]) { var rn = parseInt(parts[1], 10); if (rn >= 1) { renderRuqyaChapter(rn); return; } }
       renderRuqya(); return;
@@ -4163,9 +4172,11 @@
     var STEP = [0.92, 0.96, 1, 1.04];
     var cur = (parseFloat(getComputedStyle(box).fontSize) || 18) * (STEP[state.fontSize] || 1);
     for (var it = 0; it < 7; it++) {
-      var ratio = 0;
+      var ratio = 0, bw = box.clientWidth;
       Array.prototype.forEach.call(box.querySelectorAll('.m-ln'), function (l) {
-        if (l.scrollWidth > l.clientWidth + 1) ratio = Math.max(ratio, l.scrollWidth / l.clientWidth);
+        var r = document.createRange(); r.selectNodeContents(l);
+        var w = r.getBoundingClientRect().width;
+        if (w > bw + 1) ratio = Math.max(ratio, w / bw);
       });
       if (ratio <= 1) break;
       cur = cur / ratio * 0.995;
@@ -4176,7 +4187,8 @@
         var over = 0;
         box.style.fontSize = (cur * 1.06) + 'px';
         Array.prototype.forEach.call(box.querySelectorAll('.m-ln'), function (l) {
-          if (l.scrollWidth > l.clientWidth + 1) over++;
+          var r = document.createRange(); r.selectNodeContents(l);
+          if (r.getBoundingClientRect().width > box.clientWidth + 1) over++;
         });
         if (over) { box.style.fontSize = cur + 'px'; break; }
         cur = cur * 1.06;
@@ -5044,8 +5056,9 @@
 
   function renderIstighfar() {
     var d = istigLoad(), data = state.istighfar || {};
-    var forms = (data.forms || []).filter(function (f) { return f && f.x; });
-    var links = (data.links || []).filter(function (l) { return l && l.u && l.t; });
+    var q = (data.quran || []).filter(function (f) { return f && f.text; });
+    var pr = (data.prophetic || []).filter(function (f) { return f && f.text; });
+    var daily = data.daily || {};
     var html = pageDefs() + '<div class="idx ist">' +
       '<div class="ist-head">' +
         '<button class="ist-count" type="button" data-act="istig-add" aria-label="أضف استغفارًا">' +
@@ -5057,36 +5070,47 @@
           '<button class="ist-mini" type="button" data-act="istig-reset">تصفير اليوم</button>' +
         '</div>' +
       '</div>' +
-      '<p class="ist-hint">اضغط الدائرة عند كل استغفار. العدّاد محفوظ في جهازك ويعمل بلا اتصال، ولا يُرسل إلى أي جهة.</p>';
+      '<p class="ist-hint">اضغط الدائرة عند كل استغفار. العدّاد محفوظ في جهازك ويعمل بلا اتصال، ولا يُرسل إلى أي جهة. ولا عدد مطلوب عليك في اليوم.</p>';
 
-    html += '<div class="ist-card">' +
-      '<div class="ist-card-t">التذكير</div>' +
+    if (daily.principle_ar) {
+      html += '<div class="ist-card"><div class="ist-card-t">الأصل</div><p class="ist-empty">' + esc(daily.principle_ar) + '</p></div>';
+    }
+
+    html += '<div class="ist-card"><div class="ist-card-t">التذكير</div>' +
       '<div class="ist-rem">' +
         '<input type="time" id="istTime" value="' + esc(istigHhMm(d)) + '" aria-label="وقت التذكير">' +
         '<label class="ist-sw"><input type="checkbox" id="istOn"' + (d.on ? ' checked' : '') + '>' +
         '<span>تذكير يومي في هذا الوقت</span></label>' +
       '</div>' +
-      '<p class="ist-hint" id="istNote">التذكير يعمل والتطبيق مفتوح. التطبيق لا يرسل إشعارات في الخلفية.</p>' +
+      '<p class="ist-hint" id="istNote">الوقت اختيارك، ولا ساعة محددة في النص. التذكير يعمل والتطبيق مفتوح.</p>' +
       '</div>';
 
-    html += '<div class="ist-card">' +
-      '<div class="ist-card-t">صيغ الاستغفار</div>';
-    if (forms.length) {
-      forms.forEach(function (f) {
-        html += '<div class="ist-form"><p class="ist-x">' + esc(f.x) + '</p>' +
-          (f.src ? '<p class="ist-src">' + esc(f.src) + (f.grade ? ' — ' + esc(f.grade) : '') + '</p>' : '') + '</div>';
-      });
-    } else {
-      html += '<p class="ist-empty">لم تُضف صيغ الاستغفار بعد. تُنشر هنا بلفظها ومصدرها تحت كل صيغة، ولا يُكتب منها شيء من الذاكرة.</p>';
-    }
-    html += '</div>';
-
-    if (links.length) {
-      html += '<div class="ist-card"><div class="ist-card-t">حساب الاستغفار</div>';
-      links.forEach(function (l) {
-        html += '<a class="ist-link" href="' + esc(l.u) + '" target="_blank" rel="noopener noreferrer">' + esc(l.t) + '</a>';
+    if (q.length) {
+      html += '<div class="ist-card"><div class="ist-card-t">من القرآن</div>';
+      q.forEach(function (f) {
+        var sb = surah(f.s);
+        html += '<div class="ist-form"><p class="ist-x">' + esc(f.text) + '</p>' +
+          '<p class="ist-src">' + esc(sb.name) + ' ' + ar(f.a) +
+          (f.why_ar ? ' — ' + esc(f.why_ar) : '') + '</p></div>';
       });
       html += '</div>';
+    }
+    if (pr.length) {
+      html += '<div class="ist-card"><div class="ist-card-t">من السنة</div>';
+      pr.forEach(function (f) {
+        html += '<div class="ist-form">' +
+          (f.title_ar ? '<p class="ist-title">' + esc(f.title_ar) + '</p>' : '') +
+          '<p class="ist-x">' + esc(f.text) + '</p>' +
+          (f.takhrij ? '<p class="ist-src">' + esc(f.takhrij) + '</p>' : '') +
+          (f.count_ar ? '<p class="ist-src">' + esc(f.count_ar) + '</p>' : '') +
+          (f.when_ar ? '<p class="ist-src">' + esc(f.when_ar) + '</p>' : '') +
+          (f.wording_notes_ar ? '<p class="ist-src">' + esc(f.wording_notes_ar) + '</p>' : '') +
+          '</div>';
+      });
+      html += '</div>';
+    }
+    if (!q.length && !pr.length) {
+      html += '<div class="ist-card"><p class="ist-empty">لم تُحمَّل صيغ الاستغفار بعد. تُنشر هنا بلفظها ومصدرها تحت كل صيغة.</p></div>';
     }
     html += '</div>';
     el.view.innerHTML = html;
