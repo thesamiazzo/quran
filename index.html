@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="/quran/styles.css">
 <link rel="stylesheet" href="/quran/size.css">
 <link rel="stylesheet" href="/quran/ahzab.css">
-<link rel="stylesheet" href="/quran/design.css?v=69">
+<link rel="stylesheet" href="/quran/design.css?v=70">
 
 </head>
 <body>
@@ -71,7 +71,7 @@
 
 <audio id="audio" preload="metadata"></audio>
 
-<script src="/quran/app.js?v=69"></script>
+<script src="/quran/app.js?v=70"></script>
 <script src="/quran/download.js?v=4"></script>
 <script>
 /* The staging page must show the staging build on the first visit, even when
@@ -85,6 +85,26 @@ if ("serviceWorker" in navigator) {
     .then(function (reg) { try { reg.update(); } catch (e) {} })
     .catch(function () {});
 }
+</script>
+<script>
+/* رقم الصفحة تحت الورقة: يُصحَّح عند كل تنقّل داخل التطبيق، لأن الشريط
+   يُبنى أحيانًا قبل أن يُعرف رقم الصفحة فيقرأ صفرًا */
+(function () {
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function fix() {
+    var m = (location.hash || '').match(/page\/(\d+)/);
+    if (!m) return;
+    var el = document.querySelector('.ps-c');
+    if (!el) return;
+    var want = 'صفحة ' + ar(+m[1]);
+    if (el.textContent !== want) el.textContent = want;
+    var rail = document.querySelector('.pg-rail');
+    if (rail && +rail.value !== +m[1]) rail.value = +m[1];
+  }
+  setInterval(fix, 400);
+  window.addEventListener('hashchange', function () { setTimeout(fix, 60); });
+  document.addEventListener('DOMContentLoaded', fix);
+})();
 </script>
 </body>
 </html>
