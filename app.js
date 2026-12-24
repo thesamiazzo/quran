@@ -277,7 +277,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v41.0';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v42.0';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -324,6 +324,8 @@
     page: store.get('page', null),
     hisn: null,
     hisnQuery: '',
+    nawawi: null,
+    nawawiQuery: '',
     searchQuery: '',
     khatma: null,       // {days, start, page, lastDone} or null
     repeat: (function () { var r = store.get('repeat', 'off'); return ['off', 'one', 'all', 'shuffle'].indexOf(r) >= 0 ? r : 'off'; })(),
@@ -2521,6 +2523,10 @@
       if (parts[1]) { var hn = parseInt(parts[1], 10); if (hn >= 1) { renderHisnChapter(hn); return; } }
       renderHisn(); return;
     }
+    if (parts[0] === 'nawawi') {
+      if (parts[1]) { var wn = parseInt(parts[1], 10); if (wn >= 1) { renderNawawiChapter(wn); return; } }
+      renderNawawi(); return;
+    }
     if (parts[0] === 'sira') {
       if (parts[1] === 'about') { renderSiraAbout(); return; }
       if (parts[1] === 'append') { renderSiraAppendix(); return; }
@@ -2574,6 +2580,10 @@
       go('#/hisn');
     } else if (act === 'hisn-open') {
       go('#/hisn/' + t.dataset.n);
+    } else if (act === 'nawawi-open-list') {
+      go('#/nawawi');
+    } else if (act === 'nawawi-open') {
+      go('#/nawawi/' + t.dataset.n);
     } else if (act === 'sira-open-list') {
       go('#/sira');
     } else if (act === 'sira-open') {
@@ -4408,6 +4418,7 @@
         libTile('#/answers', 'أسئلة وأجوبة', 'بلا مواربة') +
         libTile('#/sira', 'السيرة النبوية', 'من المولد إلى الوفاة') +
         libTile('#/hisn', 'حصن المسلم', 'أذكار الكتاب والسنة، مع التخريج والدرجة', true) +
+        libTile('#/nawawi', 'الأربعون النووية', '٤٢ حديثًا، مع التخريج والدرجة تحت كل حديث', true) +
         '<a class="lib-tile wide" style="text-decoration:none;color:inherit"' +
           ' href="https://www.youtube.com/channel/UCijSEIUA72pyzSNOf_lx5ng"' +
           ' target="_blank" rel="noopener noreferrer">' +
@@ -4754,6 +4765,116 @@
     window.scrollTo(0, 0);
   }
 
+
+  // ---- الأربعون النووية ------------------------------------------------
+  // النص والتخريج والدرجة من نسخة الشاملة (الكتاب 12836)، وكل حديث تحته
+  // تخريج النووي نفسه ثم سطر الدرجة ثم الصفحة. لا شيء مكتوب من الذاكرة.
+  function loadNawawi(then) {
+    if (state.nawawi) { if (then) then(); return; }
+    fetch('data/nawawi.json').then(function (r) { return r.json(); })
+      .then(function (d) { state.nawawi = d; if (then) then(); })
+      .catch(function () { state.nawawi = null; });
+  }
+
+  function hadithWord(n) {
+    if (n === 1) return 'حديث واحد';
+    if (n === 2) return 'حديثان';
+    if (n >= 3 && n <= 10) return ar(n) + ' أحاديث';
+    return ar(n) + ' حديثًا';
+  }
+
+  function renderNawawi() {
+    state.view = 'nawawi';
+    setTab('adhkar');
+    if (!state.nawawi) {
+      loadNawawi(function () { if (state.view === 'nawawi') renderNawawi(); });
+      el.view.className = '';
+      el.view.innerHTML = '<div class="empty">جارٍ فتح الأربعين النووية…</div>';
+      return;
+    }
+    var d = state.nawawi;
+    setTopbar({
+      title: 'الأربعون النووية',
+      sub: ar(d.total_chapters) + ' بابًا · ' + hadithWord(d.total_hadiths),
+      lead: true,
+      actions: [{ label: 'رجوع', icon: ICON.back, onClick: function () { go('#/adhkar'); } }]
+    });
+    var html = '<div class="search">' + ICON.search +
+      '<input id="nq" type="search" inputmode="search" placeholder="ابحث في أبواب الأربعين النووية" value="' +
+      esc(state.nawawiQuery || '') + '" autocomplete="off"></div>' +
+      '<ul class="surah-list hisn-list" id="nawawi-list">' + nawawiRows(state.nawawiQuery) + '</ul>';
+    el.view.className = '';
+    el.view.innerHTML = html;
+    var q = $('#nq');
+    q.addEventListener('input', function () {
+      state.nawawiQuery = q.value.trim();
+      $('#nawawi-list').innerHTML = nawawiRows(state.nawawiQuery);
+    });
+  }
+
+  function nawawiRows(query) {
+    var q = (query || '').trim();
+    var out = '';
+    state.nawawi.chapters.forEach(function (c) {
+      if (q && c.t.indexOf(q) === -1 && String(c.n) !== q && ar(c.n) !== q) return;
+      out += '<li><button class="surah-row hisn-row" type="button" data-act="nawawi-open" data-n="' + c.n + '">' +
+        '<span class="hs-num">' + ar(c.n) + '</span>' +
+        '<span class="hs-main"><span class="hs-title">' + esc(c.t) + '</span>' +
+        '<span class="hs-meta">' + hadithWord(c.d.length) + '</span></span>' +
+        '<span class="hs-grade ' + gradeCls(c.g) + '"' + gradeStyle(c.g) + '>' + esc(c.g) + '</span>' +
+        '</button></li>';
+    });
+    return out || '<li><div class="empty">لا يوجد باب بهذا الاسم.</div></li>';
+  }
+
+  function renderNawawiChapter(n) {
+    state.view = 'nawawi';
+    setTab('adhkar');
+    if (!state.nawawi) {
+      loadNawawi(function () { if (state.view === 'nawawi') renderNawawiChapter(n); });
+      el.view.className = '';
+      el.view.innerHTML = '<div class="empty">جارٍ فتح الباب…</div>';
+      return;
+    }
+    var list = state.nawawi.chapters;
+    var c = null;
+    for (var i = 0; i < list.length; i++) if (list[i].n === n) { c = list[i]; break; }
+    if (!c) { renderNawawi(); return; }
+    setTopbar({
+      title: c.t,
+      sub: 'الباب ' + ar(c.n) + ' من ' + ar(state.nawawi.total_chapters),
+      actions: [{ label: 'رجوع', icon: ICON.back, onClick: function () { go('#/nawawi'); } }]
+    });
+    var html = '<div class="hisn-chapter">';
+    html += '<div class="hisn-head">' +
+      '<div class="hh-num">' + ar(c.n) + '</div>' +
+      '<div class="hh-main"><div class="hh-title">' + esc(c.t) + '</div>' +
+      '<div class="hh-meta">' + hadithWord(c.d.length) + '</div></div>' +
+      '<div class="hs-grade ' + gradeCls(c.g) + '"' + gradeStyle(c.g) + '>' + esc(c.g) + '</div>' +
+      '</div>';
+    c.d.forEach(function (x) {
+      html += '<div class="hisn-card">' +
+        '<div class="hisn-text' + (x.v ? ' is-vocalised' : '') + '">' + esc(x.x) + '</div>' +
+        '<div class="hisn-foot">' +
+          '<span class="hisn-by">' + esc(c.g) + ' · ' + esc(c.a) + '</span>' +
+        '</div>' +
+      '</div>';
+    });
+    if (c.notes && c.notes.length) {
+      html += '<div class="hisn-notes"><div class="hn-title">التخريج والحواشي</div><ol>';
+      c.notes.forEach(function (t) { html += '<li>' + esc(t) + '</li>'; });
+      html += '</ol></div>';
+    }
+    html += '<div class="adh-note">النص والتخريج من «الأربعون النووية» للإمام يحيى بن شرف النووي، ' +
+      'عن نسخة المكتبة الشاملة (الكتاب ١٢٨٣٦)، وكل حديث تحته تخريجه وصفحته. ' +
+      'وفي هذه النسخة عشرة مواضع صُحّحت على أصلها: خمسة أخطاء في الأسماء واللفظ ' +
+      '(منها «الخشبي» ← «الخشني»، و«اسكترهوا» ← «استكرهوا»)، وخمسة فروق في الرسم لا تغيّر كلمة ' +
+      '(منها «شئ» ← «شيء»، و«الموطإ» ← «الموطأ»). وما كان في الحديث شاهدان فدرجتهما مذكورة كلٌّ على حِدة.</div>';
+    html += '</div>';
+    el.view.className = 'reading';
+    el.view.innerHTML = html;
+    window.scrollTo(0, 0);
+  }
 
   // ---- السيرة النبوية ---------------------------------------------------
   function loadSira(then) {
