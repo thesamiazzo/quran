@@ -864,6 +864,10 @@ html[data-theme="dark"] .m-frame {
 html[data-theme="dark"] .m-bord { opacity: .75; }
 html[data-theme="dark"] .m-cart,
 html[data-theme="dark"] .m-carte { background: #131a16; }
+/* في الليل كانت البطاقة داخل شريط السورة تُرسم بلوح داكن فوق أرضية الشريط،
+   فيصير اسم السورة داكنًا على داكن. نُعيدها شفافة كما هي في النهار،
+   فيظهر اسم السورة بلون --cream على أرضية الشريط نفسها. */
+html[data-theme="dark"] .m-band .m-carte { background: transparent; }
 .m-page-nav {
   display: flex; align-items: center; justify-content: space-between;
   gap: 10px; margin: 0 0 10px;
