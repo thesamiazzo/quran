@@ -677,8 +677,23 @@
     return d;
   }
 
+  // the first ayah of a surah that falls on this page or the next one after it
+  function firstAyahOnPage(s, pg) {
+    var pages = state.pages || {}, n = surah(s).verses.length, a, p;
+    for (a = 1; a <= n; a++) {
+      p = pages[s + ':' + a];
+      if (p && p >= pg) return a;
+    }
+    return 1;
+  }
+
   function readerPlay() {
-    if (!state.playing) { playAyah(state.s, 1); return; }
+    if (!state.playing) {
+      var s0 = state.s, a0 = 1;
+      if (state.mode === 'mushaf' && state.page) a0 = firstAyahOnPage(s0, state.page);
+      playAyah(s0, a0);
+      return;
+    }
     if (el.audio.paused) el.audio.play(); else el.audio.pause();
   }
 
@@ -1410,7 +1425,7 @@
     if (p.a !== cur) { p.a = cur; store.set('last', { s: p.s, a: cur }); markPlaying(cur); updatePlayer(); }
     if (state.mode === 'mushaf' && state.view === 'read' && !el.audio.paused) {
       var want = pageOfVerse(p.s, cur);
-      if (want && state.page && want !== state.page) {
+      if (want && state.page && want > state.page) {
         state.page = want;
         state.pageSurah = p.s;
         store.set('page', want);
