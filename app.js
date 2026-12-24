@@ -277,7 +277,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v45.0';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v46.0';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -4202,9 +4202,34 @@
     fitLines(box);
   }
 
+  // صفحة الفاتحة: لوحة واحدة، زخرفة واحدة، ونصّ في كتلة محدّدة
+  function fatihaHTML() {
+    var sb = surah(1);
+    var lines = '';
+    for (var a = 1; a <= 7; a++) {
+      var words = verseWords(1, a);
+      lines += '<div class="m-ln">';
+      for (var i = 0; i < words.length; i++) lines += '<span class="w">' + words[i] + '</span>';
+      lines += medallion(a);
+      lines += '</div>';
+    }
+    return '<div class="m-page m-fatiha">' +
+      '<img class="fat-orn" src="fatiha-06.svg" alt="" aria-hidden="true">' +
+      '<div class="fat-band">' +
+        '<span class="fat-mk">' + esc(sb.type) + '</span>' +
+        '<span class="fat-ttl">سُورَةُ ' + esc(sb.name) + '</span>' +
+        '<span class="fat-cnt">' + ar(sb.verses.length) + ' آية</span>' +
+      '</div>' +
+      '<div class="m-lines fat-lines">' + lines + '</div>' +
+      '</div>';
+  }
+
   function pageHTML(pn) {
     var m = state.mushaf || {}, page = m[pn];
     if (!page) return '<div class="empty">لا توجد هذه الصفحة.</div>';
+    // الصفحة الأولى تُرسم على لوحة ٣٩٠×٨٤٤ كما في ورقة التركيب: الزخرفة خلف النص،
+    // وإطارنا وشريطنا لا يُرسمان عليها. الصفحات ٢–٦٠٤ كما هي بلا تغيير.
+    if (pn === 1) return fatihaHTML();
     var startSurah = null, firstSurah = null;
     page.l.forEach(function (l) {
       if (l && typeof l[0] === 'string') { if (l[0] === 's' && !startSurah) startSurah = l[1]; }
