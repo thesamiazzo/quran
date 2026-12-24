@@ -277,7 +277,7 @@
     ce: 'الشيشانية'
   };
 
-  var BUILD = 'v44.0';   // shown in About so a device can be told which build it is running
+  var BUILD = 'v45.0';   // shown in About so a device can be told which build it is running
 
   var store = {
     get: function (k, d) {
@@ -326,6 +326,8 @@
     hisnQuery: '',
     nawawi: null,
     nawawiQuery: '',
+    ruqya: null,
+    ruqyaQuery: '',
     searchQuery: '',
     khatma: null,       // {days, start, page, lastDone} or null
     repeat: (function () { var r = store.get('repeat', 'off'); return ['off', 'one', 'all', 'shuffle'].indexOf(r) >= 0 ? r : 'off'; })(),
@@ -2527,6 +2529,10 @@
       if (parts[1]) { var wn = parseInt(parts[1], 10); if (wn >= 1) { renderNawawiChapter(wn); return; } }
       renderNawawi(); return;
     }
+    if (parts[0] === 'ruqya') {
+      if (parts[1]) { var rn = parseInt(parts[1], 10); if (rn >= 1) { renderRuqyaChapter(rn); return; } }
+      renderRuqya(); return;
+    }
     if (parts[0] === 'sira') {
       if (parts[1] === 'about') { renderSiraAbout(); return; }
       if (parts[1] === 'append') { renderSiraAppendix(); return; }
@@ -2584,6 +2590,10 @@
       go('#/nawawi');
     } else if (act === 'nawawi-open') {
       go('#/nawawi/' + t.dataset.n);
+    } else if (act === 'ruqya-open-list') {
+      go('#/ruqya');
+    } else if (act === 'ruqya-open') {
+      go('#/ruqya/' + t.dataset.n);
     } else if (act === 'sira-open-list') {
       go('#/sira');
     } else if (act === 'sira-open') {
@@ -4419,6 +4429,7 @@
         libTile('#/sira', 'السيرة النبوية', 'من المولد إلى الوفاة') +
         libTile('#/hisn', 'حصن المسلم', 'أذكار الكتاب والسنة، مع التخريج والدرجة', true) +
         libTile('#/nawawi', 'الأربعون النووية', '٤٢ حديثًا، مع التخريج والدرجة تحت كل حديث', true) +
+        libTile('#/ruqya', 'الرقية الشرعية', 'من القرآن والسنة، وكل ذكر تحته دليله ودرجته', true) +
         '<a class="lib-tile wide" style="text-decoration:none;color:inherit"' +
           ' href="https://www.youtube.com/channel/UCijSEIUA72pyzSNOf_lx5ng"' +
           ' target="_blank" rel="noopener noreferrer">' +
@@ -4870,6 +4881,105 @@
       'وفي هذه النسخة عشرة مواضع صُحّحت على أصلها: خمسة أخطاء في الأسماء واللفظ ' +
       '(منها «الخشبي» ← «الخشني»، و«اسكترهوا» ← «استكرهوا»)، وخمسة فروق في الرسم لا تغيّر كلمة ' +
       '(منها «شئ» ← «شيء»، و«الموطإ» ← «الموطأ»). وما كان في الحديث شاهدان فدرجتهما مذكورة كلٌّ على حِدة.</div>';
+    html += '</div>';
+    el.view.className = 'reading';
+    el.view.innerHTML = html;
+    window.scrollTo(0, 0);
+  }
+
+  // ---- الرقية الشرعية ------------------------------------------------
+  // كل ذكر تحته دليله: الآية بسورتها، والحديث بكتابه ورقمه ودرجته.
+  function loadRuqya(then) {
+    if (state.ruqya) { if (then) then(); return; }
+    fetch('data/ruqya.json').then(function (r) { return r.json(); })
+      .then(function (d) { state.ruqya = d; if (then) then(); })
+      .catch(function () { state.ruqya = null; });
+  }
+
+  function renderRuqya() {
+    state.view = 'ruqya';
+    setTab('adhkar');
+    if (!state.ruqya) {
+      loadRuqya(function () { if (state.view === 'ruqya') renderRuqya(); });
+      el.view.className = '';
+      el.view.innerHTML = '<div class="empty">جارٍ فتح الرقية الشرعية…</div>';
+      return;
+    }
+    var d = state.ruqya;
+    setTopbar({
+      title: 'الرقية الشرعية',
+      sub: ar(d.total_chapters) + ' بابًا · ' + ar(d.total_duas) + ' ذكرًا',
+      lead: true,
+      actions: [{ label: 'رجوع', icon: ICON.back, onClick: function () { go('#/adhkar'); } }]
+    });
+    var html = '<div class="search">' + ICON.search +
+      '<input id="rq" type="search" inputmode="search" placeholder="ابحث في أبواب الرقية" value="' +
+      esc(state.ruqyaQuery || '') + '" autocomplete="off"></div>' +
+      '<ul class="surah-list hisn-list" id="ruqya-list">' + ruqyaRows(state.ruqyaQuery) + '</ul>';
+    el.view.className = '';
+    el.view.innerHTML = html;
+    var q = $('#rq');
+    q.addEventListener('input', function () {
+      state.ruqyaQuery = q.value.trim();
+      $('#ruqya-list').innerHTML = ruqyaRows(state.ruqyaQuery);
+    });
+  }
+
+  function ruqyaRows(query) {
+    var q = (query || '').trim();
+    var out = '';
+    state.ruqya.chapters.forEach(function (c) {
+      if (q && c.t.indexOf(q) === -1 && String(c.n) !== q && ar(c.n) !== q) return;
+      out += '<li><button class="surah-row hisn-row" type="button" data-act="ruqya-open" data-n="' + c.n + '">' +
+        '<span class="hs-num">' + ar(c.n) + '</span>' +
+        '<span class="hs-main"><span class="hs-title">' + esc(c.t) + '</span>' +
+        '<span class="hs-meta">' + esc(c.a) + '</span></span>' +
+        '<span class="hs-grade">' + esc(c.g) + '</span>' +
+        '</button></li>';
+    });
+    return out || '<li><div class="empty">لا يوجد باب بهذا الاسم.</div></li>';
+  }
+
+  function renderRuqyaChapter(n) {
+    state.view = 'ruqya';
+    setTab('adhkar');
+    if (!state.ruqya) {
+      loadRuqya(function () { if (state.view === 'ruqya') renderRuqyaChapter(n); });
+      el.view.className = '';
+      el.view.innerHTML = '<div class="empty">جارٍ فتح الباب…</div>';
+      return;
+    }
+    var list = state.ruqya.chapters;
+    var c = null;
+    for (var i = 0; i < list.length; i++) if (list[i].n === n) { c = list[i]; break; }
+    if (!c) { renderRuqya(); return; }
+    setTopbar({
+      title: c.t,
+      sub: 'الباب ' + ar(c.n) + ' من ' + ar(state.ruqya.total_chapters) + ' · ' + esc(c.a),
+      actions: [{ label: 'رجوع', icon: ICON.back, onClick: function () { go('#/ruqya'); } }]
+    });
+    var html = '<div class="hisn-chapter">';
+    html += '<div class="hisn-head">' +
+      '<div class="hh-num">' + ar(c.n) + '</div>' +
+      '<div class="hh-main"><div class="hh-title">' + esc(c.t) + '</div>' +
+      '<div class="hh-meta">' + esc(c.a) + '</div></div>' +
+      '<div class="hs-grade">' + esc(c.g) + '</div>' +
+      '</div>';
+    c.d.forEach(function (x) {
+      html += '<div class="hisn-card">' +
+        '<div class="hisn-text' + (x.v ? ' is-vocalised' : '') + '">' + esc(x.x) + '</div>' +
+        '<div class="hisn-foot">' +
+          '<span class="hisn-count">' + repText(x.c) + '</span>' +
+          '<span class="hisn-by">' + esc(c.g) + ' · ' + esc(c.a) + '</span>' +
+        '</div>' +
+      '</div>';
+    });
+    if (c.notes && c.notes.length) {
+      html += '<div class="hisn-notes"><div class="hn-title">التخريج والدليل</div><ol>';
+      c.notes.forEach(function (t) { html += '<li>' + esc(t) + '</li>'; });
+      html += '</ol></div>';
+    }
+    html += '<div class="adh-note">الرقية من القرآن الكريم والسنة النبوية، وكل ذكر تحته دليله من الكتاب أو الصحيحين أو حصن المسلم بدرجته.</div>';
     html += '</div>';
     el.view.className = 'reading';
     el.view.innerHTML = html;
