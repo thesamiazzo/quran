@@ -4212,6 +4212,7 @@
 
   function fitPage() {
     fixStatusLabel();
+    watchPrint();
     var box = document.querySelector('.m-lines');
     if (!box) return;
     if (document.querySelector('.m-print')) { fitPrint(); return; }
@@ -4253,13 +4254,24 @@
       '</div>';
   }
 
+  // القياس يتبع الكتلة نفسها في كل عرض: يُعاد كلما ظهرت الكتلة وكلما تغيّر العرض
+  var printWatch = null;
+  function watchPrint() {
+    if (printWatch) return;
+    printWatch = new MutationObserver(function () { fitPrint(); });
+    printWatch.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener('resize', function () { setTimeout(fitPrint, 60); });
+    window.addEventListener('orientationchange', function () { setTimeout(fitPrint, 200); });
+  }
+
   // يُقاس على كتلة المطبوع: ١٦٠٫٣ × ١٤٥٫٣ نقطة، والخط أصغر ما يلزم ليدخل النص كله
   function fitPrint() {
     var box = document.querySelector('.m-print .pr-block');
     if (!box) return;
     var wide = box.clientWidth;
+    if (!wide) return;
+    box.style.fontSize = '';
     var fs = parseFloat(getComputedStyle(box).fontSize) || 12;
-    box.style.fontSize = fs + 'px';
     for (var k = 0; k < 40; k++) {
       var mx = 0, lns = box.children;
       for (var i = 0; i < lns.length; i++) mx = Math.max(mx, lns[i].scrollWidth);
