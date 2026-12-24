@@ -40,7 +40,7 @@
     { id: 'Abdurrahmaan_As-Sudais_192kbps', slug: 'sudais', folder: 'https://cdn.mp3quran.net/audio/abdulrahman-sudais/r1/', name: 'عبد الرحمن السديس', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'Abdullah_Matroud_128kbps', slug: 'abdullah-matrood', folder: 'https://cdn.mp3quran.net/audio/abdullah-matrood/r1/', name: 'عبد الله المطرود', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'Abdullaah_3awwaad_Al-Juhaynee_128kbps', slug: 'juhani', folder: 'https://cdn.mp3quran.net/audio/abdullah-juhani/r1/', name: 'عبد الله عواد الجهني', riwayah: 'حفص عن عاصم', g: 'm' },
-    { id: 'Muhsin_Al_Qasim_192kbps', slug: 'abdulmohsen-qasim', folder: 'https://cdn.mp3quran.net/audio/abdulmohsen-qasim/r1/', name: 'محسن القاسم', riwayah: 'حفص عن عاصم', g: 'm' },
+    { id: 'Muhsin_Al_Qasim_192kbps', slug: 'abdulmohsen-qasim', folder: 'https://cdn.mp3quran.net/audio/abdulmohsen-qasim/r1/', name: 'عبدالمحسن القاسم', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'Hudhaify_128kbps', slug: 'ali-hudhaifi', folder: 'https://cdn.mp3quran.net/audio/ali-hudhaifi/r1/', name: 'علي بن عبد الرحمن الحذيفي', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'Ali_Jaber_64kbps', slug: 'ali-jaber', folder: 'https://cdn.mp3quran.net/audio/ali-jaber/r1/', name: 'علي جابر', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'Fares_Abbad_64kbps', slug: 'fares-abbad', folder: 'https://cdn.mp3quran.net/audio/fares-abbad/r1/', name: 'فارس عباد', riwayah: 'حفص عن عاصم', g: 'm' },
@@ -118,7 +118,7 @@
     { id: 'muhammad-zubaidi-r1', slug: null, folder: 'https://cdn.mp3quran.net/audio/muhammad-zubaidi/r1/', name: 'محمد الزبيدي', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'abdelmoujib-benkirane-r1', slug: 'abdelmoujib-benkirane-warsh', folder: 'https://cdn.mp3quran.net/audio/abdelmoujib-benkirane/r1/', name: 'عبد المجيب بنكيران — ورش عن نافع', riwayah: 'ورش عن نافع', g: 'o' },
     { id: 'tareq-daawob-r1', slug: 'tareq-daawob-qalun', folder: 'https://cdn.mp3quran.net/audio/tareq-daawob/r1/', name: 'طارق عبدالغني دعوب — قالون عن نافع', riwayah: 'قالون عن نافع', g: 'o' },
-    { id: 'asim-luhaidan-r1', slug: null, folder: 'https://cdn.mp3quran.net/audio/asim-luhaidan/r1/', name: 'عاصم اللحیدان', riwayah: 'حفص عن عاصم', g: 'm' },
+    { id: 'asim-luhaidan-r1', slug: null, folder: 'https://cdn.mp3quran.net/audio/asim-luhaidan/r1/', name: 'عاصم اللحيدان', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'mahmoud-harfoush-r1', slug: null, folder: 'https://cdn.mp3quran.net/audio/mahmoud-harfoush/r1/', name: 'محمود حرفوش', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'mustapha-gharbi-r1', slug: null, folder: 'https://cdn.mp3quran.net/audio/mustapha-gharbi/r1/', name: 'مصطفى غربي — ورش عن نافع', riwayah: 'ورش عن نافع', g: 'o' },
     { id: 'nour-al-din-al-maslati-r1', slug: null, folder: 'https://cdn.mp3quran.net/audio/nour-al-din-al-maslati/r1/', name: 'نور الدين المسلاتي — قالون عن نافع', riwayah: 'قالون عن نافع', g: 'o' },
@@ -150,7 +150,7 @@
     { id: 'ahmad-deeban-r5', slug: null, folder: 'https://cdn.mp3quran.net/audio/ahmad-deeban/r5/', name: 'أحمد ديبان — قالون عن نافع', riwayah: 'قالون عن نافع', g: 'o' },
     { id: 'ahmad-deeban-r4', slug: null, folder: 'https://cdn.mp3quran.net/audio/ahmad-deeban/r4/', name: 'أحمد ديبان — البزي عن ابن كثير', riwayah: 'البزي عن ابن كثير', g: 'o' },
     { id: 'ahmad-deeban-r3', slug: null, folder: 'https://cdn.mp3quran.net/audio/ahmad-deeban/r3/', name: 'أحمد ديبان — قنبل عن ابن كثير', riwayah: 'قنبل عن ابن كثير', g: 'o' },
-    { id: 'ahmad-deeban-r2', slug: null, folder: 'https://cdn.mp3quran.net/audio/ahmad-deeban/r2/', name: 'أحمد ديبان — شعبة  عن عاصم', riwayah: 'شعبة  عن عاصم', g: 'o' },
+    { id: 'ahmad-deeban-r2', slug: null, folder: 'https://cdn.mp3quran.net/audio/ahmad-deeban/r2/', name: 'أحمد ديبان — شعبة عن عاصم', riwayah: 'شعبة عن عاصم', g: 'o' },
     { id: 'ahmad-deeban-r1', slug: 'ahmad-deeban', folder: 'https://cdn.mp3quran.net/audio/ahmad-deeban/r1/', name: 'أحمد ديبان', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'abdullah-kamel-r1', slug: null, folder: 'https://cdn.mp3quran.net/audio/abdullah-kamel/r1/', name: 'عبدالله كامل', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'peshawa-kurdi-r1', slug: 'peshawa-kurdi', folder: 'https://cdn.mp3quran.net/audio/peshawa-kurdi/r1/', name: 'بيشه وا قادر الكردي', riwayah: 'حفص عن عاصم', g: 'm' },
@@ -185,8 +185,8 @@
     { id: 'saber-abdulhakam-r8', slug: null, folder: 'https://cdn.mp3quran.net/audio/saber-abdulhakam/r8/', name: 'صابر عبدالحكم — برواية الدوري عن أبي عمرو', riwayah: 'برواية الدوري عن أبي عمرو', g: 'o' },
     { id: 'saber-abdulhakam-r7', slug: null, folder: 'https://cdn.mp3quran.net/audio/saber-abdulhakam/r7/', name: 'صابر عبدالحكم — شعبة عن عاصم', riwayah: 'شعبة عن عاصم', g: 'o' },
     { id: 'saber-abdulhakam-r5', slug: null, folder: 'https://cdn.mp3quran.net/audio/saber-abdulhakam/r5/', name: 'صابر عبدالحكم (مجوّد)', riwayah: 'حفص عن عاصم', g: 'j' },
-    { id: 'saber-abdulhakam-r4', slug: null, folder: 'https://cdn.mp3quran.net/audio/saber-abdulhakam/r4/', name: 'صابر عبدالحكم — الدوري عن أبي عمرو -التوسط-', riwayah: 'الدوري عن أبي عمرو -التوسط-', g: 'o' },
-    { id: 'saber-abdulhakam-r3', slug: null, folder: 'https://cdn.mp3quran.net/audio/saber-abdulhakam/r3/', name: 'صابر عبدالحكم — قالون عن نافع -بالقصر مع السكون-', riwayah: 'قالون عن نافع -بالقصر مع السكون-', g: 'o' },
+    { id: 'saber-abdulhakam-r4', slug: null, folder: 'https://cdn.mp3quran.net/audio/saber-abdulhakam/r4/', name: 'صابر عبدالحكم — الدوري عن أبي عمرو (التوسط)', riwayah: 'الدوري عن أبي عمرو (التوسط)', g: 'o' },
+    { id: 'saber-abdulhakam-r3', slug: null, folder: 'https://cdn.mp3quran.net/audio/saber-abdulhakam/r3/', name: 'صابر عبدالحكم — قالون عن نافع (بالقصر مع السكون)', riwayah: 'قالون عن نافع (بالقصر مع السكون)', g: 'o' },
     { id: 'saber-abdulhakam-r2', slug: null, folder: 'https://cdn.mp3quran.net/audio/saber-abdulhakam/r2/', name: 'صابر عبدالحكم', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'saber-abdulhakam-r1', slug: 'saber-abdulhakam', folder: 'https://cdn.mp3quran.net/audio/saber-abdulhakam/r1/', name: 'صابر عبدالحكم', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'saleh-sahood-r1', slug: 'saleh-sahood', folder: 'https://cdn.mp3quran.net/audio/saleh-sahood/r1/', name: 'صالح الصاهود', riwayah: 'حفص عن عاصم', g: 'm' },
@@ -214,7 +214,7 @@
     { id: 'abdulhadi-kanakeri-r1', slug: 'abdulhadi-kanakeri', folder: 'https://cdn.mp3quran.net/audio/abdulhadi-kanakeri/r1/', name: 'عبدالهادي أحمد كناكري', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'abdulwadood-haneef-r1', slug: 'abdulwadood-haneef', folder: 'https://cdn.mp3quran.net/audio/abdulwadood-haneef/r1/', name: 'عبدالودود حنيف', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'abdulwali-arkani-r1', slug: 'abdulwali-arkani', folder: 'https://cdn.mp3quran.net/audio/abdulwali-arkani/r1/', name: 'عبدالولي الأركاني', riwayah: 'حفص عن عاصم', g: 'm' },
-    { id: 'ali-hudhaifi-r3', slug: null, folder: 'https://cdn.mp3quran.net/audio/ali-hudhaifi/r3/', name: 'علي بن عبدالرحمن الحذيفي — شعبة  عن عاصم', riwayah: 'شعبة  عن عاصم', g: 'o' },
+    { id: 'ali-hudhaifi-r3', slug: null, folder: 'https://cdn.mp3quran.net/audio/ali-hudhaifi/r3/', name: 'علي بن عبدالرحمن الحذيفي — شعبة عن عاصم', riwayah: 'شعبة عن عاصم', g: 'o' },
     { id: 'ali-hudhaifi-r2', slug: null, folder: 'https://cdn.mp3quran.net/audio/ali-hudhaifi/r2/', name: 'علي بن عبدالرحمن الحذيفي — قالون عن نافع', riwayah: 'قالون عن نافع', g: 'o' },
     { id: 'ali-souissi-r1', slug: 'ali-souissi', folder: 'https://cdn.mp3quran.net/audio/ali-souissi/r1/', name: 'علي حجاج السويسي', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'imad-hafez-r1', slug: 'imad-hafez', folder: 'https://cdn.mp3quran.net/audio/imad-hafez/r1/', name: 'عماد زهير حافظ', riwayah: 'حفص عن عاصم', g: 'm' },
@@ -226,7 +226,7 @@
     { id: 'ahmad-naina-r1', slug: 'ahmad-naina', folder: 'https://cdn.mp3quran.net/audio/ahmad-naina/r1/', name: 'أحمد نعينع', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'waleed-naehi-r1', slug: 'waleed-naehi-qalun', folder: 'https://cdn.mp3quran.net/audio/waleed-naehi/r1/', name: 'وليد النائحي — قالون عن نافع من طريق أبي نشيط', riwayah: 'قالون عن نافع من طريق أبي نشيط', g: 'o' },
     { id: 'yasser-qurashi-r1', slug: null, folder: 'https://cdn.mp3quran.net/audio/yasser-qurashi/r1/', name: 'ياسر القرشي', riwayah: 'حفص عن عاصم', g: 'm' },
-    { id: 'yasser-mazrouei-r1', slug: null, folder: 'https://cdn.mp3quran.net/audio/yasser-mazrouei/r1/', name: 'ياسر المزروعي  — قراءة يعقوب الحضرمي بروايتي رويس وروح', riwayah: 'قراءة يعقوب الحضرمي بروايتي رويس وروح', g: 'o' },
+    { id: 'yasser-mazrouei-r1', slug: null, folder: 'https://cdn.mp3quran.net/audio/yasser-mazrouei/r1/', name: 'ياسر المزروعي — قراءة يعقوب الحضرمي بروايتي رويس وروح', riwayah: 'قراءة يعقوب الحضرمي بروايتي رويس وروح', g: 'o' },
     { id: 'yahya-hawwa-r1', slug: null, folder: 'https://cdn.mp3quran.net/audio/yahya-hawwa/r1/', name: 'يحيى حوا', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'yousef-shoaey-r1', slug: null, folder: 'https://cdn.mp3quran.net/audio/yousef-shoaey/r1/', name: 'يوسف الشويعي', riwayah: 'حفص عن عاصم', g: 'm' },
     { id: 'abdullah-abdal-r1', slug: null, folder: 'https://cdn.mp3quran.net/audio/abdullah-abdal/r1/', name: 'عبدالله عبدل', riwayah: 'حفص عن عاصم', g: 'm' },
@@ -381,6 +381,42 @@
   // Order: memory, then Cache Storage, then the old localStorage path (so text
   // stored by an earlier build is still served), then the network.
   var surahMem = {};
+  /* The source itself holds no text for some ayahs. data/source-gaps.json
+     lists them per edition, so an empty answer can say so instead of blaming
+     the connection. The file carries how each entry was checked. */
+  var GAPS = null, gapsP = null;
+  var GAP_TAFSIR_MSG = 'هذه الطبعة لا تشمل هذه الآية. جرّب تفسيرًا آخر.';
+  var GAP_TRANS_MSG = 'هذه الترجمة لا تشمل هذه الآية. جرّب ترجمة أخرى.';
+  function loadGaps() {
+    if (GAPS) return Promise.resolve(GAPS);
+    if (!gapsP) {
+      gapsP = fetch('data/source-gaps.json').then(function (r) { return r.json(); })
+        .then(function (d) { GAPS = d || {}; return GAPS; })
+        .catch(function () { GAPS = {}; return GAPS; });
+    }
+    return gapsP;
+  }
+  function isSourceGap(kind, id, s, a) {
+    var d = GAPS && GAPS[kind];
+    if (!d || !d.editions) return false;
+    for (var i = 0; i < d.editions.length; i++) {
+      if (String(d.editions[i].id) === String(id)) {
+        return (d.editions[i].missing || []).indexOf(s + ':' + a) !== -1;
+      }
+    }
+    return false;
+  }
+  function showEmpty(kind, id, s, a, retryMsg) {
+    loadGaps().then(function () {
+      var doc = document.getElementById('doc');
+      if (!doc) return;
+      var msg = isSourceGap(kind, id, s, a)
+        ? (kind === 'tafsir' ? GAP_TAFSIR_MSG : GAP_TRANS_MSG)
+        : retryMsg;
+      doc.innerHTML = '<div class="loading">' + msg + '</div>';
+    });
+  }
+
   function fetchSurahText(kind, id, s) {
     var key = 'surah-' + kind + '-' + id + '-' + s;
     if (surahMem[key]) return Promise.resolve(surahMem[key]);
@@ -856,6 +892,9 @@
     state.view = 'about';
     setTab('settings');
     setTopbar({ title: 'عن التطبيق' });
+    if (!state.editions) {
+      getEditions().then(function () { if (state.view === 'about') renderAbout(); }).catch(function () {});
+    }
     el.view.className = '';
 
     el.view.innerHTML =
@@ -880,7 +919,7 @@
         '<p>اضغط على أي آية ثم «التفسير» أو «الترجمة». التفاسير المتاحة: ' +
         TAFSIRS.map(function (t) { return t.name; }).join('، ') + '.</p>' +
         '<p>الترجمات تُقدَّم من AlQuran Cloud، ويعرض الآن ' +
-        (state.editions ? arCountPhrase(state.editions.length, 'ترجمة واحدة', 'ترجمتان', 'ترجمات', 'ترجمة') + ' في ' + arCountPhrase(Object.keys(state.editions.reduce(function (o, e) { o[e.language] = 1; return o; }, {})).length, 'لغة واحدة', 'لغتان', 'لغات', 'لغة') : 'أكثر من مئة ترجمة في عشرات اللغات') +
+        (state.editions ? arCountPhrase(state.editions.length, 'ترجمة واحدة', 'ترجمتان', 'ترجمات', 'ترجمة') + ' في ' + arCountPhrase(Object.keys(state.editions.reduce(function (o, e) { o[e.language] = 1; return o; }, {})).length, 'لغة واحدة', 'لغتان', 'لغات', 'لغة') : 'ترجمات في عشرات اللغات') +
         '. اختر اللغة من داخل شاشة الترجمة.</p>' +
       '</div>' +
 
@@ -1621,7 +1660,7 @@
         doc.innerHTML = '<div class="doc-body">' + esc(t).replace(/\n/g, '<br>') + '</div>';
       })
       .catch(function () {
-        doc.innerHTML = '<div class="loading">تعذّر تحميل التفسير. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.</div>';
+        showEmpty('tafsir', id, s, a, 'تعذّر تحميل التفسير. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.');
       });
   }
 
@@ -1672,7 +1711,7 @@
           '<div class="doc-credit">' + esc(ed.name || '') + ' · ' + esc(LANG_AR[lang] || lang) + '</div>';
       })
       .catch(function () {
-        doc.innerHTML = '<div class="loading">تعذّرت الترجمة. تأكد من الاتصال ثم أعد المحاولة.</div>';
+        showEmpty('trans', id, s, a, 'تعذّرت الترجمة. تأكد من الاتصال ثم أعد المحاولة.');
       });
   }
 
