@@ -464,7 +464,9 @@
       para.push(l);
     });
     if (para.length) paras.push(para.join(' '));
-    return paras;
+    // the source sets a space before its punctuation, so the page reads
+    // «أولها وآخرها ،» where Arabic sets the comma against the word
+    return paras.map(function (t) { return t.replace(/[ \t]+([،:؛.؟!])/g, '$1'); });
   }
 
   function tafsirText(id, s, a) {
@@ -848,6 +850,10 @@
         '<div class="sheet-title">العرض</div>' +
         '<div class="section-label">حجم الخط</div>' +
         '<div class="seg" role="group" aria-label="حجم الخط" id="dsp-font">' + fonts + '</div>' +
+        (state.mode === 'mushaf'
+          ? '<p class="sheet-note" id="dsp-note">صفحة المصحف مرسومة بحجمها المطبوع، فلا تكبر ولا تصغر مع هذا الزر. ' +
+            'للحجم الحقيقي حوّل إلى «آية آية».</p>'
+          : '') +
         '<div class="section-label">وضع القراءة</div>' +
         '<div class="seg" role="group" aria-label="وضع القراءة" id="dsp-mode">' +
           '<button type="button" data-dsp="mode" data-v="mushaf" aria-pressed="' + (state.mode === 'mushaf') + '">صفحة مصحف</button>' +
@@ -872,6 +878,8 @@
         Array.prototype.forEach.call(back.querySelectorAll('#dsp-font button'), function (x) {
           x.setAttribute('aria-pressed', +x.getAttribute('data-i') === state.fontSize);
         });
+        var note = back.querySelector('#dsp-note');
+        if (note) { note.classList.add('nudge'); setTimeout(function () { note.classList.remove('nudge'); }, 700); }
         if (state.view === 'read') renderRead();
       } else if (kind === 'mode') {
         state.mode = b.getAttribute('data-v');

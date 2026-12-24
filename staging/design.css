@@ -431,3 +431,14 @@ html[data-theme="dark"] .pg-wrap .ftla { background: linear-gradient(to bottom, 
   text-justify: inter-word;
 }
 .doc-body p:last-child { margin-bottom: 0; }
+
+/* ---------- the display sheet says what the drawn page can and cannot do ----------
+   The printed page is sized to its longest line, so the size control cannot
+   move it. The sheet says so plainly instead of pretending the step is bigger. */
+.sheet .sheet-note {
+  margin: 10px 2px 2px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--ink-faint);
+}
+.sheet .sheet-note.nudge { color: var(--ink); transition: color .2s; }
