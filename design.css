@@ -644,7 +644,8 @@ html[data-theme="dark"] .m-page.m-print .pr-plaque { color: #e8dfc8; }
 .m-end b { font-size: .58em; line-height: 1; }
 
 /* النص داخل كتلة المطبوع يأخذ حجم الكتلة نفسه، لا حجم العرض العام */
-.m-page.m-print .pr-block { overflow: hidden; }
+.m-page.m-print .pr-block { overflow: hidden; justify-content: space-between; }
+.m-page.m-print .pr-block .m-ln { flex: 1 1 0; min-height: 0; align-items: center; }
 .m-page.m-print .pr-block .m-ln,
 .m-page.m-print .pr-block .ayah,
 .m-page.m-print .pr-block .w { font-size: 1em !important; line-height: inherit !important; }
