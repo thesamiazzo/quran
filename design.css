@@ -660,4 +660,6 @@ html[data-theme="dark"] .keybtn { background: #201f18; border-color: #3a3626; }
   src: url(kfgqpc-hafs.ttf) format('truetype');
   font-display: swap;
 }
-.m-page.m-fatiha .fat-lines { font-family: 'KFGQPC Hafs', var(--quran, serif); }
+.m-page.m-fatiha .fat-lines,
+.m-page.m-fatiha .fat-lines .m-ln,
+.m-page.m-fatiha .fat-lines .w { font-family: 'KFGQPC Hafs', var(--quran, serif) !important; }
