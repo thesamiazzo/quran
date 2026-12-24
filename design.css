@@ -605,7 +605,9 @@ html[data-theme="dark"] .m-page.m-print .pg-art { filter: invert(.88) hue-rotate
 
 .m-page.m-print .pr-block {
   position: absolute;
-  width: 41.889%; height: 26.559%;
+  /* النص لا يلتصق بحلقة الميدالية: الكتلة مُدخلة عن حافة القرص بمقدار
+     ما يتركه المطبوع نفسه (نحو ٦٬٧ نقطة)، فلا يلمس الحبر الزخرفة */
+  width: 37.70%; height: 24.40%;
   top: 50.321%;
   display: flex; flex-direction: column; justify-content: center;
   /* حجم واحد للصفحتين معًا: أصغر ما يلزم ليدخل أطول سطر في صفحة ٢ */
