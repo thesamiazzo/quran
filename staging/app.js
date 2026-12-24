@@ -4132,6 +4132,13 @@
         cur = cur * 1.06;
       }
     }
+    // (ج): one band for the whole book. No page may run larger than this cap,
+    // so the size cannot differ from one page to the next by more than the
+    // band. The lines already divide the page height equally, so a page held
+    // down to the cap still fills the page, with nothing overflowing.
+    var pgw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pgw')) || 340;
+    var cap = pgw * 0.0402;
+    if (cur > cap) { cur = cap; box.style.fontSize = cur + 'px'; }
     return cur;
   }
 
