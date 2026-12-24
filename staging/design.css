@@ -306,7 +306,8 @@ html[data-theme="dark"] .m-page .m-cart { background: #131a16; border-color: #2a
   border: 1px solid transparent; background: none; border-radius: 12px;
   padding: 5px 2px; min-height: 40px; cursor: pointer;
 }
-.rbar .rb-ico { font-size: 15px; line-height: 1; color: var(--ink); }
+.rbar .rb-ico { display: flex; align-items: center; justify-content: center; height: 26px; color: var(--ink); }
+.rbar .rb-ico svg { width: 26px; height: 26px; }
 .rbar .rb-lbl { font-size: 11px; line-height: 1.25; color: var(--ink-faint); }
 .rbar button[aria-pressed="true"] { background: var(--card); border-color: var(--gold-d); }
 .rbar button[aria-pressed="true"] .rb-lbl,
