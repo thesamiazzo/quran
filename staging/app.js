@@ -4029,7 +4029,7 @@
 
   function medallion(n) {
     return '<span class="m-end" aria-hidden="true">' +
-      '<svg viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
+      '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16.6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>' +
       '<b>' + ar(n) + '</b></span>';
   }
 
