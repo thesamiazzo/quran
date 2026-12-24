@@ -609,7 +609,7 @@ html[data-theme="dark"] .m-page.m-print .pg-art { filter: invert(.88) hue-rotate
   top: 50.321%;
   display: flex; flex-direction: column; justify-content: center;
   /* حجم واحد للصفحتين معًا: أصغر ما يلزم ليدخل أطول سطر في صفحة ٢ */
-  font-size: calc(var(--pgw) * .0198);
+  font-size: calc(var(--pgw) * .0192);
   line-height: 2.4;
   padding: 0;
 }
