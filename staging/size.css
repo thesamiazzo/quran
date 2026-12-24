@@ -1,23 +1,26 @@
-/* المصحف — larger controls on a phone.
-   Size only. The page, the type and the layout of the mushaf are untouched.
-   Measured before: toolbar icon 22px in a 40px button, bottom label 11px with a
-   21px icon, tajweed legend 11px. After: 27px in 46px, 13px with a 26px icon,
-   legend 13px with a 20px chip. */
+/* ---------- controls you can actually hit on a phone (24 Dec 2026) ----------
+   Second pass: the first one (22 -> 27) was a nudge, not a fix. Size only:
+   the page, the type inside it and the mushaf layout are untouched. */
+.icon-btn { width: 52px; height: 52px; border-radius: 14px; }
+.icon-btn svg { width: 32px; height: 32px; }
 
-/* top toolbar: play, Tt, qibla, book, menu */
-.icon-btn { width: 46px; height: 46px; border-radius: 13px; }
-.icon-btn svg { width: 27px; height: 27px; }
+.tab { font-size: 15px; padding: 8px 4px 8px; gap: 4px; }
+.tab svg { width: 30px; height: 30px; }
 
-/* bottom bar: icon and label */
-.tab { font-size: 13px; padding: 9px 4px 7px; gap: 4px; }
-.tab svg { width: 26px; height: 26px; }
+/* the colour key: bigger words, and chips that are really the size we ask for.
+   the old .chip rule carried padding 11px 12px, which with border-box held the
+   coloured square at 26x24 whatever width was set; padding goes to 0 here. */
+.legend-strip .strip-item { font-size: 15px; padding: 4px 3px; gap: 7px; }
+.legend-strip .strip-item .chip { width: 22px; height: 22px; padding: 0; border-radius: 6px; }
+.legend-row { font-size: 18px; padding: 15px 0 8px; }
+.legend-row .chip { width: 22px; height: 22px; padding: 0; border-radius: 6px; }
+.legend-count { font-size: 15px; padding: 4px 12px; }
+.legend-note { font-size: 15px; line-height: 1.95; }
 
-/* tajweed legend strip */
-.legend-strip .strip-item { font-size: 13px; padding: 3px 2px; }
-.legend-strip .strip-item .chip { width: 20px; height: 20px; }
-
-/* the full legend, when it is shown */
-.legend-row { font-size: 17px; padding: 13px 0 6px; }
-.legend-row .chip { width: 20px; height: 20px; }
-.legend-count { font-size: 14px; padding: 3px 11px; }
-.legend-note { font-size: 14px; line-height: 1.9; }
+/* settings and titles on a real scale, so the eye has somewhere to land */
+.tb-title { font-size: 19px; }
+.tb-sub { font-size: 13px; }
+.srow { min-height: 58px; }
+.srow .t { font-size: 17px; }
+.srow .v { font-size: 15px; }
+.group-label, .section-label { font-size: 13px; }
