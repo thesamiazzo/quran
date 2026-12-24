@@ -54,10 +54,10 @@
     <tr><th>الرواية</th><td>حفص عن عاصم</td></tr>
     <tr><th>عدد السور</th><td class="num">١١٤</td></tr>
     <tr><th>عدد الآيات</th><td class="num">٦٢٣٦</td></tr>
-    <tr><th>عدد الكلمات</th><td class="num">٧٧٤٣٣ (بفصل المسافات كما وردت في الملف)</td></tr>
+    <tr><th>عدد الكلمات</th><td class="num">٧٧٦٤١ (بفصل المسافات كما وردت في الملف)</td></tr>
     <tr><th>الخط</th><td><span dir="ltr">KFGQPC Hafs V30.ttf</span> — خط مجمع الملك فهد لطباعة المصحف الشريف، رواية حفص عن عاصم، النسخة ٣٫٠، يُستعمل كما أُنزل من المجمع بلا تعديل ولا تحويل. sha256: <span class="hash">c9dd7e71a454565b13d89e5e6f2663a918acb0a20a23eea31eccb32a3aeec47a</span></td></tr>
-    <tr><th>ملف النص</th><td><span dir="ltr">data/quran-marked.json</span> — يُحمَّل من داخل التطبيق ويعمل دون إنترنت</td></tr>
-    <tr><th>بصمة الملف (SHA-256)</th><td><span class="hash">2e98d441a132389a919e3652256983619d273f571d4ee402a1c91fc3b07efcdb</span></td></tr>
+    <tr><th>ملف النص</th><td><span dir="ltr">data/quran-print-1421.json</span> — يُحمَّل من داخل التطبيق ويعمل دون إنترنت</td></tr>
+    <tr><th>بصمة الملف (SHA-256)</th><td><span class="hash">2b14b599edfe28af21d8127cbb07495375ac873ca773b374da5714405e63dfa4</span></td></tr>
   </table>
 
   <div class="verify">
@@ -98,7 +98,11 @@
     <li>القصص والمدخل والأجوبة: تحت كل نقل موضعه من السورة أو من الكتاب المذكور، مع رقم الحديث وحكمه.</li>
   </ul>
 
+  <h2>نص الطبعة</h2>
+  <p>النص المنشور الآن هو نص طبعة مجمع الملك فهد لطباعة المصحف الشريف ١٤٢١هـ كما وردت، كلمة بكلمة: ترتيب الآيات وحدود الكلمات ورسم الحروف وعلامات الضبط كلها كما في الطبعة، بلا إضافة ولا حذف. والبصمة أعلاه تخصّ هذا الملف بعينه، وزر التحقق يحسبها على جهازك ويقارنها بها.</p>
+
   <h2>كيف تحققنا من النص</h2>
+  <p>هذا القسم يصف مقابلةً أُجريت في ٢٢ ديسمبر ٢٠٢٦ على نص تنزيل الذي كان منشورًا قبل ٢٥ ديسمبر ٢٠٢٦، وقد استُبدل ذلك الملف بنص الطبعة، فبقي القسم هنا سجلًّا لتلك المقابلة لا وصفًا للملف المنشور الآن.</p>
   <p>في ٢٢ ديسمبر ٢٠٢٦ نُزّلت نسخة مستقلة من النص العثماني من AlQuran Cloud (إصدار
   <span dir="ltr">quran-uthmani</span>)، وقُوبلت آية بآية مع ملف التطبيق: أُسقطت علامات الضبط والزخارف،
   ووُحّدت صور الألف والياء والتاء المربوطة، ثم قُورن النصان. النتيجة:</p>
@@ -151,11 +155,10 @@
     <h1>Sources and verification — “Al-Mushaf”</h1>
     <p class="sub">Last updated: 23 December 2026</p>
     <p><b>In short:</b> every item in this app names its source, and every hadith and quotation carries
-    its reference beneath it. The Quran text is the Uthmani text of the Tanzil Project, compared ayah by
-    ayah against an independent copy on 22 December 2026: 6231 of 6236 ayat are identical once vowel marks
-    and ornaments are set aside, and the five remaining differences are in how a word is written, not in
-    which words they are. All five are listed above.</p>
-    <p>The text file is <span dir="ltr">data/quran-marked.json</span> (114 surahs, 6236 ayat, 77433
+    its reference beneath it. The Quran text is the text of the King Fahd Complex print of 1421H, word for
+    word: the order of the ayat, the word boundaries, the spelling and the marks are the print's own, with
+    nothing added and nothing dropped.</p>
+    <p>The text file is <span dir="ltr">data/quran-print-1421.json</span> (114 surahs, 6236 ayat, 77641
     space-separated words). Its SHA-256 is shown above, and the button on this page recomputes it on your
     own device and compares the two, so you do not have to take our word for it.</p>
     <p>Translations and tafsir come from AlQuran Cloud and the Quran.com API; translations originate in the
@@ -171,14 +174,14 @@
 
   <script>
   (function () {
-    var EXPECTED = '2e98d441a132389a919e3652256983619d273f571d4ee402a1c91fc3b07efcdb';
+    var EXPECTED = '2b14b599edfe28af21d8127cbb07495375ac873ca773b374da5714405e63dfa4';
     var btn = document.getElementById('vfy');
     var out = document.getElementById('vfyout');
     btn.addEventListener('click', function () {
       out.className = '';
       out.textContent = 'جارٍ الحساب…';
       btn.disabled = true;
-      fetch('data/quran-marked.json', { cache: 'no-store' }).then(function (r) {
+      fetch('data/quran-print-1421.json', { cache: 'no-store' }).then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.arrayBuffer();
       }).then(function (buf) {
