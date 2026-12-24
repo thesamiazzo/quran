@@ -4584,8 +4584,99 @@
 
   function keyBtn(fixed) {
     return '<button class="keybtn' + (fixed ? ' keybtn-fixed' : '') + '" type="button" ' +
-      'data-act="go" data-to="#/tajweed-key" aria-label="مفتاح الألوان">' + ICON.palette + '</button>';
+      'data-act="keydrawer" aria-label="مفتاح الألوان" aria-expanded="false">' + ICON.palette + '</button>';
   }
+
+  /* the key does not sit on the page. The round button opens it as a panel
+     that slides down over the page from the top edge: it closes on a touch
+     anywhere on the page, closes itself after a few seconds, and carries a
+     pin for a reader who wants it to stay while he reads. */
+  var keyDrawerEl = null;
+  var keyDrawerTimer = null;
+  var keyDrawerPinned = false;
+
+  function keyDrawer() {
+    if (keyDrawerEl && keyDrawerEl.parentNode) return keyDrawerEl;
+    var box = document.createElement('div');
+    box.className = 'keydrawer';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', 'مفتاح الألوان');
+    var rows = '';
+    TJ_KEY.forEach(function (k) {
+      rows += '<div class="kd-row">' +
+        '<span class="chip f-' + k.family + (k.pending ? ' pending' : '') + '"></span>' +
+        '<span class="kd-name">' + k.name + '</span>' +
+        '<span class="kd-count' + (k.count === 'بلا عدد' ? ' none' : '') + '">' + k.count + '</span>' +
+        '</div>';
+    });
+    box.innerHTML =
+      '<div class="kd-head">' +
+        '<span class="kd-title">مفتاح الألوان</span>' +
+        '<button class="kd-pin" type="button" data-kd="pin" aria-pressed="false" aria-label="تثبيت المفتاح">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">' +
+          '<path d="M9 3h6l-.9 5.6 3.4 3.4v2.4H6.5V12l3.4-3.4z"/><path d="M12 14.4V21"/></svg>' +
+          '<span>تثبيت</span></button>' +
+        '<button class="kd-close" type="button" data-kd="close" aria-label="إغلاق">×</button>' +
+      '</div>' +
+      '<div class="kd-rows">' + rows + '</div>';
+    document.body.appendChild(box);
+    keyDrawerEl = box;
+    return box;
+  }
+
+  function openKeyDrawer() {
+    var box = keyDrawer();
+    box.classList.add('open');
+    var b = document.querySelector('.keybtn');
+    if (b) b.setAttribute('aria-expanded', 'true');
+    if (!keyDrawerPinned) {
+      clearTimeout(keyDrawerTimer);
+      keyDrawerTimer = setTimeout(closeKeyDrawer, 6000);
+    }
+  }
+
+  function closeKeyDrawer() {
+    clearTimeout(keyDrawerTimer);
+    keyDrawerTimer = null;
+    if (keyDrawerEl) keyDrawerEl.classList.remove('open');
+    var b = document.querySelector('.keybtn');
+    if (b) b.setAttribute('aria-expanded', 'false');
+  }
+
+  function toggleKeyDrawer() {
+    if (keyDrawerEl && keyDrawerEl.classList.contains('open')) closeKeyDrawer();
+    else openKeyDrawer();
+  }
+
+  function setKeyDrawerPinned(on) {
+    keyDrawerPinned = !!on;
+    if (keyDrawerEl) {
+      keyDrawerEl.classList.toggle('pinned', keyDrawerPinned);
+      var p = keyDrawerEl.querySelector('.kd-pin');
+      if (p) p.setAttribute('aria-pressed', keyDrawerPinned ? 'true' : 'false');
+    }
+    if (keyDrawerPinned) { clearTimeout(keyDrawerTimer); keyDrawerTimer = null; }
+    else if (keyDrawerEl && keyDrawerEl.classList.contains('open')) {
+      clearTimeout(keyDrawerTimer);
+      keyDrawerTimer = setTimeout(closeKeyDrawer, 6000);
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-kd]') : null;
+    if (!t) return;
+    e.preventDefault();
+    if (t.dataset.kd === 'pin') setKeyDrawerPinned(!keyDrawerPinned);
+    else closeKeyDrawer();
+  }, true);
+
+  // a touch on the page closes it, unless the reader has pinned it
+  document.addEventListener('touchstart', function (e) {
+    if (!keyDrawerEl || !keyDrawerEl.classList.contains('open')) return;
+    if (keyDrawerPinned) return;
+    if (keyDrawerEl.contains(e.target)) return;
+    closeKeyDrawer();
+  }, true);
 
   function renderTajweedKey() {
     state.view = 'tajweed-key';
@@ -4616,6 +4707,7 @@
 
   function handleNewAction(act, t) {
     if (act === 'go') { go(t.dataset.to); return true; }
+    if (act === 'keydrawer') { toggleKeyDrawer(); return true; }
     if (act === 'idxtab') { state.idxTab = t.dataset.v; renderIndex(); return true; }
     if (act === 'hizbtoggle') {
       var hn = parseInt(t.dataset.h, 10);

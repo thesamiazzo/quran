@@ -206,3 +206,90 @@ html[data-theme="dark"] .srow { border-bottom-color: #232c26; }
 }
 .pg-wrap.turning .keybtn { opacity: 0; transition: opacity .12s; }
 html[data-theme="dark"] .pg-wrap .lf-back { background: #131a16; border-color: #2a352e; }
+
+/* ---------- the ayah number: a plain ring, the number inside ----------
+   The rosette is gone from the printed page; the number is set in a thin
+   circle the colour of the frame, at a size that clears the line above and
+   below it. The surah index keeps its own rosette: it is a list, not a page. */
+.m-lines .m-end {
+  width: 1.42em; height: 1.42em;
+  margin: 0 .1em;
+  border: 1.2px solid var(--gold);
+  border-radius: 50%;
+  color: var(--gold);
+}
+.m-lines .m-end svg { display: none; }
+.m-lines .m-end b { font-size: .62em; color: var(--gold); }
+html[data-theme="dark"] .m-lines .m-end { border-color: #8a7748; }
+html[data-theme="dark"] .m-lines .m-end b { color: #c9b884; }
+
+/* ---------- the colour key lives in a drawer, not on the page ---------- */
+.keydrawer {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 70;
+  transform: translateY(-104%);
+  transition: transform .22s cubic-bezier(.22,.7,.3,1);
+  background: var(--card);
+  border-bottom: 1px solid var(--gold-line);
+  box-shadow: 0 12px 34px rgba(24, 20, 10, .20);
+  padding: calc(6px + env(safe-area-inset-top)) 14px 10px;
+}
+.keydrawer.open { transform: none; }
+.keydrawer .kd-head { display: flex; align-items: center; gap: 8px; }
+.keydrawer .kd-title { flex: 1; font-family: var(--ui); font-size: 15px; color: var(--ink); }
+.keydrawer .kd-pin, .keydrawer .kd-close {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 34px; padding: 0 10px;
+  border: 1px solid var(--line); border-radius: 9px;
+  background: transparent; color: var(--ink-soft);
+  font-family: var(--ui); font-size: 13px; cursor: pointer;
+}
+.keydrawer .kd-pin svg { width: 17px; height: 17px; }
+.keydrawer .kd-close { font-size: 19px; line-height: 1; padding: 0 12px; }
+.keydrawer .kd-pin[aria-pressed="true"] {
+  background: var(--accent); border-color: var(--accent); color: var(--cream);
+}
+.keydrawer .kd-rows {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 7px 12px;
+  padding: 10px 2px 2px;
+}
+.keydrawer .kd-row { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.keydrawer .kd-row .chip { flex: 0 0 auto; }
+.keydrawer .kd-name { font-family: var(--ui); font-size: 13px; color: var(--ink); white-space: nowrap; }
+.keydrawer .kd-count { font-size: 12px; color: var(--ink-soft); }
+.keydrawer .kd-count.none { color: var(--ink-faint); }
+html[data-theme="dark"] .keydrawer { background: #18211c; border-bottom-color: #2a352e; }
+html[data-theme="dark"] .keydrawer .kd-pin, html[data-theme="dark"] .keydrawer .kd-close { border-color: #2a352e; }
+
+/* ---------- the chosen frame: a thin double rule, the four labels above it ----------
+   The labels are not on the page: they sit in their own small boxes on one
+   line above the frame, and the page begins under them. The text keeps the
+   width it had, and the frame is the thin double rule he picked. */
+.m-page .m-frame {
+  inset: 5% 1.8% 1.8% 1.8%;
+  border: 2px solid var(--gold);
+}
+.m-page .m-frame::after { inset: 3px; border: 1px solid var(--gold-line); }
+.m-page .m-inner {
+  inset: 6.9% 7.2% 7.2% 7.2%;
+  border: 0;
+  padding: 0 1.2% .3%;
+}
+.m-page .m-top {
+  position: absolute;
+  top: -34px; left: -6px; right: -6px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.m-page .m-cart {
+  background: var(--paper);
+  border: 1px solid var(--gold-d);
+  border-radius: 2px;
+  color: var(--ink);
+  font-size: calc(var(--pgw) * .0205);
+  padding: 2px 7px;
+}
+html[data-theme="dark"] .m-page .m-cart { background: #131a16; border-color: #2a352e; color: #d8cfb4; }
