@@ -134,13 +134,13 @@
     if (a && a.src) {
       var m = a.src.match(/^(https:\/\/cdn\.mp3quran\.net\/audio\/[^\/]+\/[^\/]+\/)/);
       if (m) {
-        for (var k in REC) { if (REC[k][2] === m[1]) return k; }
+        for (var k in REC) { if (REC[k][1] === m[1]) return k; }
       }
     }
     return 'Alafasy_128kbps';
   }
 
-  function urlFor(id, s) { return REC[id][2] + pad3(s) + '.mp3'; }
+  function urlFor(id, s) { return REC[id][1] + pad3(s) + '.mp3'; }
 
   function fmt(b) {
     if (b == null) return '—';
@@ -282,7 +282,7 @@
     var total = 0, count = 0;
     for (var s in have) { if (sizes[s]) total += sizes[s]; count++; }
     var meta = document.getElementById('dl-meta');
-    var line = 'القارئ: ' + REC[id][1] + ' · على جهازك: ' + ar(count) + ' سورة، ' + fmt(total);
+    var line = 'القارئ: ' + REC[id][0] + ' · على جهازك: ' + ar(count) + ' سورة، ' + fmt(total);
     meta.textContent = line;
     if (window.navigator.storage && navigator.storage.estimate) {
       navigator.storage.estimate().then(function (e) {
@@ -302,7 +302,7 @@
       if (i >= missing.length) { saveSizes(id, sizes); refreshMeta(); return; }
       var s = missing[i++];
       fetch(urlFor(id, s), { method: 'HEAD', mode: 'cors', cache: 'no-store' })
-        .then(function (r) { var cl = r.headers.get('content-length'); if (cl) { sizes[s] = parseInt(cl, 10); } })
+        .then(function (r) { if (!r.ok) return; var cl = r.headers.get('content-length'); var n = cl ? parseInt(cl, 10) : 0; if (n > 0) sizes[s] = n; })
         .catch(function () {})
         .then(function () {
           var row = rowOf(s);
@@ -334,7 +334,7 @@
         have[s] = true;
         if (!sizes[s]) {
           return fetch(urlFor(id, s), { method: 'HEAD', mode: 'cors' })
-            .then(function (r) { var cl = r.headers.get('content-length'); if (cl) sizes[s] = parseInt(cl, 10); saveSizes(id, sizes); })
+            .then(function (r) { if (!r.ok) return; var cl = r.headers.get('content-length'); var n = cl ? parseInt(cl, 10) : 0; if (n > 0) sizes[s] = n; saveSizes(id, sizes); })
             .catch(function () {});
         }
       });
