@@ -701,3 +701,11 @@ html[data-theme="dark"] .m-page.m-print .pr-plaque { color: #e8dfc8; }
 
 /* the ayah a link named: a quiet gold wash under the line, then it goes */
 .m-page:not(.m-print) .m-ln.jump-mark { background: rgba(163,129,47,.14); border-radius: 4px; transition: background .9s ease; }
+
+/* ---------- landscape: the leaf is sized by the height of the screen --------
+   The print's proportion is fixed, so on a phone held sideways the page fits
+   the height and the whole leaf is visible at once, as the paper is. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .m-page { width: auto !important; height: calc(100vh - 132px); max-height: none; }
+  .m-page.m-print { width: auto !important; height: calc(100vh - 132px); }
+}
