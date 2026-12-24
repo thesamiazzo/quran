@@ -703,6 +703,7 @@
     var bar = readerBar();
     var on = state.view === 'read';
     bar.classList.toggle('on', on);
+    if (el.player) el.player.classList.toggle('slim', on);
     if (!on) return;
     var playing = !!state.playing && !el.audio.paused;
     var pb = bar.querySelector('[data-rb="play"]');
