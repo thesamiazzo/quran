@@ -651,3 +651,15 @@ html[data-theme="dark"] .m-page.m-print .pr-plaque { color: #e8dfc8; }
 .m-page.m-print .pr-block .w { font-size: 1em !important; line-height: inherit !important; }
 .m-page.m-print .pr-block .m-end { width: 1.4em; height: 1.4em; }
 .m-page.m-print .pr-block .m-end b { font-size: .58em !important; }
+
+/* حقل المطبوع للصفحات ٣–٦٠٤: ٢١٣×٣٠٠ نقطة = ٥٥٫٦٦١٪ × ٥٤٫٨٣٦٪ من الصفحة،
+   وأصله ٣٠ نقطة في الوجه و١٣٧٫٧ في الظهر. النص يُقاس داخل هذا الحقل. */
+.m-page:not(.m-print) .m-lines {
+  position: absolute;
+  left: 7.84%;
+  top: 22.666%;
+  width: 55.661%;
+  height: 54.836%;
+  padding: 0;
+}
+.m-page.m-verso:not(.m-print) .m-lines { left: 35.983%; }

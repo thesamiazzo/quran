@@ -4201,7 +4201,17 @@
     return cur;
   }
 
+  // رقم الصفحة تحت الورقة يقرأ الصفحة المعروضة فعلًا، لا القيمة الأولى قبل التحميل
+  function fixStatusLabel() {
+    var pn = state.page || 1;
+    var el = document.querySelector('.ps-c');
+    if (el) { var want = 'صفحة ' + ar(pn); if (el.textContent !== want) el.textContent = want; }
+    var rail = document.querySelector('.pg-rail');
+    if (rail && +rail.value !== pn) rail.value = pn;
+  }
+
   function fitPage() {
+    fixStatusLabel();
     var box = document.querySelector('.m-lines');
     if (!box) return;
     if (document.querySelector('.m-print')) { fitPrint(); return; }
