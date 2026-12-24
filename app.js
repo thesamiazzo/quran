@@ -4247,16 +4247,14 @@
   function fitPrint() {
     var box = document.querySelector('.m-print .pr-block');
     if (!box) return;
-    var avail = box.clientHeight, wide = box.clientWidth;
+    var wide = box.clientWidth;
     var fs = parseFloat(getComputedStyle(box).fontSize) || 12;
-    for (var k = 0; k < 30; k++) {
-      var need = 0, mx = 0, lns = box.children;
-      for (var i = 0; i < lns.length; i++) {
-        need += lns[i].getBoundingClientRect().height;
-        mx = Math.max(mx, lns[i].scrollWidth);
-      }
-      if (need <= avail + 0.5 && mx <= wide + 0.5) break;
-      fs *= 0.97; box.style.fontSize = fs + 'px';
+    box.style.fontSize = fs + 'px';
+    for (var k = 0; k < 40; k++) {
+      var mx = 0, lns = box.children;
+      for (var i = 0; i < lns.length; i++) mx = Math.max(mx, lns[i].scrollWidth);
+      if (mx <= wide + 0.5) break;
+      fs *= 0.98; box.style.fontSize = fs + 'px';
     }
   }
 
