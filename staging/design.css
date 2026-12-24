@@ -575,3 +575,13 @@ html[data-theme="dark"] .keybtn { background: #201f18; border-color: #3a3626; }
 .m-inner > .m-band-top .m-carte { font-size: calc(var(--pgw) * .036); }
 .m-inner > .m-band-top .m-rnd,
 .m-inner > .m-band-top .m-word { font-size: calc(var(--pgw) * .020); }
+
+/* ---------- علامات الوقف على الصفحة ----------
+   العلامة تُعلَّق على الكلمة التي عندنا، ولا يتغير حرف من رسمها. مسافة صغيرة
+   قبلها كما في المطبوع، وتأخذ لون الحبر لا لونًا آخر. */
+.m-ln .w .wq {
+  display: inline-block;
+  margin-inline-start: .1em;
+  color: var(--ink);
+  font-size: .92em;
+}
