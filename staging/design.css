@@ -1,0 +1,166 @@
+/* ---------- the «الإطار» treatment, built for a phone (24 Dec 2026) ----------
+   The reader loses its six-icon row. What is left: a slim top bar with the
+   surah's name and two written buttons, the page itself at full width, one
+   round colour-key button in the corner, the position line with its rail
+   under the page, and four tabs that each carry a written label.
+   Nothing here touches the page frame, the mushaf text or the type inside it. */
+
+/* ---------- the slim top bar ---------- */
+#topbar {
+  min-height: 44px;
+  padding: calc(4px + env(safe-area-inset-top)) 6px 4px;
+  gap: 4px;
+}
+.tb-title { font-size: 20px; font-weight: 600; line-height: 1.3; padding-inline-start: 10px; }
+.tb-sub { font-size: 13px; line-height: 1.35; margin-top: 1px; }
+.tb-sub:empty { display: none; }
+.tb-text {
+  height: 44px;
+  display: flex; align-items: center; gap: 7px;
+  padding: 0 12px;
+  border: 0; border-radius: 12px;
+  background: transparent;
+  font-family: var(--ui); font-size: 15px; color: var(--ink);
+  cursor: pointer; flex: 0 0 auto;
+}
+.tb-text svg { width: 24px; height: 24px; }
+.tb-text:active { background: var(--paper-2); }
+
+/* ---------- the page at full width: the mushaf text at its largest step ---------- */
+#view.reading.page-mode { padding: 2px 2px 96px; }
+#view.reading.page-mode .m-page { margin: 0; }
+.pg-wrap { position: relative; }
+
+/* ---------- the colour key: one round button in the corner ---------- */
+.keybtn {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 10px rgba(27, 42, 34, .18);
+  display: grid; place-items: center;
+  z-index: 22;
+  cursor: pointer;
+}
+.keybtn svg { width: 24px; height: 24px; color: var(--gold); }
+.keybtn.keybtn-fixed {
+  position: fixed;
+  left: 12px;
+  bottom: calc(64px + env(safe-area-inset-bottom) + 14px);
+}
+
+/* ---------- the position line and its rail ---------- */
+.pg-status {
+  position: relative;
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px 16px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.pg-status > span { white-space: nowrap; min-width: 0; }
+.pg-status .ps-c { color: var(--ink-faint); }
+.pg-rail {
+  -webkit-appearance: none; appearance: none;
+  position: absolute;
+  left: 14px; right: 14px; bottom: 6px;
+  width: calc(100% - 28px);
+  height: 3px;
+  margin: 0; padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.pg-rail::-webkit-slider-runnable-track {
+  height: 3px; border-radius: 2px; background: var(--line);
+}
+.pg-rail::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 18px; height: 8px; border-radius: 4px;
+  background: var(--accent); border: 0;
+  margin-top: -2.5px;
+}
+.pg-rail::-moz-range-track { height: 3px; border-radius: 2px; background: var(--line); }
+.pg-rail::-moz-range-thumb { width: 18px; height: 8px; border-radius: 4px; background: var(--accent); border: 0; }
+
+/* ---------- four tabs, each with its written label ---------- */
+#tabbar { padding: 0 4px calc(4px + env(safe-area-inset-bottom)); }
+.tab {
+  min-height: 58px;
+  padding: 5px 4px 4px;
+  gap: 4px;
+  font-size: 13px;
+}
+.tab svg { width: 28px; height: 28px; }
+.tab.active::before {
+  content: "";
+  position: absolute; top: 0; left: 30%; right: 30%;
+  width: auto; transform: none;
+  height: 3px; background: var(--accent); border-radius: 2px;
+}
+
+/* ---------- sheets: every row says what it is ---------- */
+.sheet { padding: 8px 0 calc(10px + env(safe-area-inset-bottom)); }
+.sheet-title { font-size: 15px; color: var(--ink-soft); padding: 0 0 4px; margin: 0; }
+.sheet-more { max-height: 84vh; display: flex; flex-direction: column; }
+.sheet-scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.glabel { font-size: 13px; color: var(--ink-faint); padding: 12px 20px 2px; }
+.srow {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; height: 56px;
+  padding: 0 20px;
+  border: 0; border-bottom: 1px solid var(--line);
+  background: transparent;
+  font-family: var(--ui);
+  text-align: start;
+  cursor: pointer;
+}
+.srow .t { flex: 1; font-size: 17px; color: var(--ink); }
+.srow .v { font-size: 15px; color: var(--ink-soft); }
+.srow .chev { display: flex; }
+.srow .chev svg { width: 18px; height: 18px; color: var(--ink-faint); }
+.srow:active { background: var(--paper-2); }
+
+/* ---------- the ayah sheet ---------- */
+.sheet-ayah .ayah-txt {
+  font-family: var(--quran);
+  direction: rtl; text-align: right;
+  font-size: 20px;
+  line-height: 2;
+  padding: 8px 22px 4px;
+  color: var(--ink);
+}
+.sheet-ayah .chips { display: flex; gap: 10px; padding: 12px 20px 6px; }
+.chip-btn {
+  flex: 1;
+  height: 52px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: transparent;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px;
+  font-family: var(--ui); font-size: 14px; color: var(--ink);
+  cursor: pointer;
+}
+.chip-btn svg { width: 22px; height: 22px; color: var(--accent); }
+.chip-btn:active { background: var(--paper-2); }
+.sheet-ayah .asrc { font-size: 13px; line-height: 1.7; color: var(--ink-soft); padding: 6px 22px 2px; }
+.sheet-ayah .astrip { display: flex; justify-content: center; gap: 4px; padding: 2px 20px 4px; }
+.sheet-ayah .astrip button {
+  border: 0; background: transparent;
+  font-family: var(--ui); font-size: 15px; color: var(--accent);
+  padding: 10px 14px; cursor: pointer;
+}
+
+/* ---------- dark theme keeps the same shapes ---------- */
+html[data-theme="dark"] .keybtn { background: #18211c; border-color: #2a352e; }
+html[data-theme="dark"] .pg-status { color: #b9c4bc; }
+html[data-theme="dark"] .pg-status .ps-c { color: #8e9a92; }
+html[data-theme="dark"] .pg-rail::-webkit-slider-thumb { background: #7fc2a4; }
+html[data-theme="dark"] .pg-rail::-moz-range-thumb { background: #7fc2a4; }
+html[data-theme="dark"] .sheet-ayah .ayah-txt { color: #e8ece8; }
+html[data-theme="dark"] .pg-rail::-webkit-slider-runnable-track { background: #2a352e; }
+html[data-theme="dark"] .pg-rail::-moz-range-track { background: #2a352e; }
+html[data-theme="dark"] .srow { border-bottom-color: #232c26; }
