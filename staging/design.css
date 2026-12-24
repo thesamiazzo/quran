@@ -379,3 +379,22 @@ html[data-theme="dark"] .sheet .seg button[aria-pressed="true"] { color: #10231c
 #player.slim .pl-sub { display: none; }
 #player.slim .pl-title { font-size: 13px; }
 #player.slim .pl-bar { margin-top: 4px; }
+
+/* ---------- the ribbon (فتلة) ----------
+   A ribbon lies on the page; it is not a badge and it carries no icon. It
+   hangs from the page's top edge into the margin above the frame, one quiet
+   colour, cut at the tail, and it stops above the first line of text. */
+.pg-wrap .ftla {
+  position: absolute; top: 0; z-index: 2;
+  width: 3.4%; height: 7.1%;
+  transform: translateX(-50%);
+  background: linear-gradient(to right, rgba(255, 255, 255, .10), rgba(0, 0, 0, .07)),
+              linear-gradient(to bottom, #8d3a30, #6d2a22);
+  box-shadow: 0 1px 2px rgba(58, 38, 18, .20);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+  -webkit-clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+  touch-action: none;
+}
+.pg-wrap .ftla.drag { box-shadow: 0 2px 7px rgba(58, 38, 18, .34); }
+.pg-wrap .ftla.gone { opacity: 0; transition: opacity .14s; }
+html[data-theme="dark"] .pg-wrap .ftla { background: linear-gradient(to bottom, #a04a3c, #7a3128); }

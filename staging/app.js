@@ -2562,6 +2562,93 @@
   function pgWrap() { return document.querySelector('.pg-wrap'); }
   function pgPage() { return document.querySelector('.pg-wrap .m-page'); }
 
+  /* ---------------- the ribbon (فتلة) ----------------
+     In a printed mushaf the فتلة is a ribbon sewn into the binding; it lies on
+     the page and it is where the reader left off. This one hangs from the
+     page's top edge, in the margin above the frame, and never over the text.
+     It marks the page he stopped on, so the page the app opens on is the page
+     that carries it. Drag it along the margin to move it, pull it up off the
+     page to take it away, and hold the empty margin to bring it back. */
+  function ftlaGet() {
+    var f = store.get('ftla', null);
+    if (!f || typeof f !== 'object') return { x: .5, off: false };
+    return { x: typeof f.x === 'number' ? f.x : .5, off: !!f.off };
+  }
+  function ftlaSet(o) { store.set('ftla', { x: Math.min(.70, Math.max(.30, o.x)), off: !!o.off }); }
+  function ftlaHTML() {
+    var f = ftlaGet();
+    if (f.off) return '';
+    return '<div class="ftla" style="left:' + (f.x * 100).toFixed(2) + '%"></div>';
+  }
+  function ftlaNode() { return document.querySelector('.pg-wrap .ftla'); }
+
+  (function () {
+    var fg = null;                     // the ribbon, or the wait for one
+    function band(t) {
+      var w = pgWrap();
+      if (!w) return null;
+      var r = w.getBoundingClientRect();
+      return { w: r.width, top: r.top,
+               x: Math.min(.70, Math.max(.30, (t.clientX - r.left) / r.width)) };
+    }
+    function cancelHold() { if (fg && fg.hold) { clearTimeout(fg.hold); fg = null; } }
+    el.view.addEventListener('touchstart', function (e) {
+      if (state.view !== 'read' || state.mode !== 'mushaf' || e.touches.length !== 1) return;
+      var t = e.touches[0], node = e.target.closest && e.target.closest('.ftla');
+      if (node) {
+        var b = band(t);
+        if (!b) return;
+        fg = { node: node, x0: ftlaGet().x, cx: t.clientX, w: b.w, top: b.top, off: false };
+        node.classList.add('drag');
+        e.stopPropagation();
+        if (e.cancelable) e.preventDefault();
+        return;
+      }
+      // nothing on the page but the paper: a press held on the empty margin
+      // above the frame is what puts a ribbon back
+      if (ftlaGet().off && e.target.closest && e.target.closest('.pg-wrap')) {
+        var b2 = band(t);
+        if (b2 && t.clientY - b2.top >= 0 && t.clientY - b2.top <= 34) {
+          var x0 = b2.x, cx0 = t.clientX;
+          fg = { hold: setTimeout(function () {
+            if (!fg || fg.cx !== cx0) return;
+            fg = null;
+            ftlaSet({ x: x0, off: false });
+            renderRead();
+          }, 520), cx: cx0 };
+          e.stopPropagation();
+        }
+      }
+    }, true);
+    el.view.addEventListener('touchmove', function (e) {
+      if (!fg) return;
+      if (fg.hold) {
+        if (Math.abs(e.touches[0].clientX - fg.cx) > 8) cancelHold();
+        return;
+      }
+      if (!fg.node) return;
+      var dx = e.touches[0].clientX - fg.cx;
+      var x = Math.min(.70, Math.max(.30, fg.x0 + dx / fg.w));
+      fg.node.style.left = (x * 100).toFixed(2) + '%';
+      fg.x = x;
+      fg.off = (e.touches[0].clientY - fg.top) < -26;
+      fg.node.classList.toggle('gone', fg.off);
+      e.stopPropagation();
+      if (e.cancelable) e.preventDefault();
+    }, true);
+    el.view.addEventListener('touchend', function (e) {
+      if (!fg) return;
+      if (fg.hold) { cancelHold(); return; }
+      var n = fg.node, x = fg.x === undefined ? fg.x0 : fg.x, off = fg.off;
+      fg = null;
+      if (n) n.classList.remove('drag');
+      if (off) { ftlaSet({ x: x, off: true }); renderRead(); }
+      else ftlaSet({ x: x, off: false });
+      e.stopPropagation();
+    }, true);
+    el.view.addEventListener('touchcancel', function () { cancelHold(); fg = null; }, true);
+  })();
+
   function applyZoom() {
     var p = pgPage();
     if (!p) return;
@@ -4803,7 +4890,7 @@
     el.view.className = 'reading page-mode' + (state.tajweed ? ' tj-on' : '');
     zg = { k: 1, tx: 0, ty: 0 };
     turn = null; prepared = null;
-    el.view.innerHTML = '<div class="pg-wrap">' + pageHTML(state.page) + keyBtn() + '</div>' + pgStatus();
+    el.view.innerHTML = '<div class="pg-wrap">' + pageHTML(state.page) + keyBtn() + ftlaHTML() + '</div>' + pgStatus();
 
     var pgw = el.view.clientWidth || 340;
     document.documentElement.style.setProperty('--pgw', pgw + 'px');
