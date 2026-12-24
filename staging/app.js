@@ -2626,8 +2626,7 @@
     [1, -1].forEach(function (d) {
       var target = pn + d;
       if (!m[target]) return;
-      if (d > 0) out[d] = { target: target, front: p.cloneNode(true), under: sizePage(pageNode(target), fs) };
-      else out[d] = { target: target, front: sizePage(pageNode(target), fs), under: p.cloneNode(true) };
+      out[d] = { target: target, front: p.cloneNode(true), under: sizePage(pageNode(target), fs) };
     });
     prepared = out;
   }
@@ -2641,8 +2640,9 @@
     if (!pack || pack.target !== target) {
       var lines = p.querySelector('.m-lines');
       var fs = lines ? getComputedStyle(lines).fontSize : '';
-      if (dir > 0) pack = { target: target, front: p.cloneNode(true), under: sizePage(pageNode(target), fs) };
-      else pack = { target: target, front: sizePage(pageNode(target), fs), under: p.cloneNode(true) };
+      // either way the leaf is the page he is on and the page beneath is the
+      // one the swipe asked for: the paper lifts, what is under it is next
+      pack = { target: target, front: p.cloneNode(true), under: sizePage(pageNode(target), fs) };
     }
     var under = document.createElement('div');
     under.className = 'pg-under ' + (dir > 0 ? 'u-next' : 'u-prev');
@@ -2679,14 +2679,21 @@
     // the sweep the eye can see is the quarter turn from flat to edge-on;
     // mapping the whole drag onto it means every pixel of the finger's
     // travel moves paper
-    var a = tr.dir > 0 ? -90 * tr.t : -90 * (1 - tr.t);
+    // one motion for both directions: the leaf that is on the page lifts its
+    // free left edge and swings over the spine, and the page underneath is the
+    // one the swipe asked for. The hinge is on the right, so a positive turn
+    // about Y brings the free edge toward the reader.
+    var a = 90 * tr.t;
     tr.leaf.style.transform = 'rotateY(' + a.toFixed(2) + 'deg)';
     var rad = Math.abs(a) * Math.PI / 180;
     var s = Math.sin(rad);
     tr.shade.style.opacity = (0.34 * s).toFixed(3);
     tr.dim.style.opacity = (0.10 * s).toFixed(3);
     // the shadow under the leaf sits exactly on the leaf's free edge
-    tr.edge.style.transform = 'translateX(' + (Math.cos(rad) * tr.w).toFixed(1) + 'px)';
+    // the shadow sits under the lifting free edge and travels with it from the
+    // page's left edge to the spine, then thins away as the leaf stands up
+    tr.edge.style.transform = 'translateX(' + (-Math.cos(rad) * tr.w).toFixed(1) + 'px)';
+    tr.edge.style.opacity = (s * (tr.t > .72 ? Math.max(0, (1 - tr.t) / .28) : 1)).toFixed(3);
   }
 
   function turnClear() {

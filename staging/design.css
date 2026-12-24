@@ -170,7 +170,9 @@ html[data-theme="dark"] .srow { border-bottom-color: #232c26; }
    The page is a leaf on a hinge. It lifts at its free edge and swings over,
    and the page it uncovers is already lying underneath it. Only one transform
    moves, so the phone composites the turn instead of redrawing the page. */
-.pg-wrap { perspective: 2200px; -webkit-perspective: 2200px; }
+.pg-wrap { perspective: 2200px; -webkit-perspective: 2200px;
+  /* the eye sits on the spine, so the paper foreshortens toward the hinge */
+  perspective-origin: 100% 50%; -webkit-perspective-origin: 100% 50%; }
 .pg-wrap .pg-under {
   position: absolute; inset: 0; z-index: 1; overflow: hidden;
   background: var(--paper);
@@ -181,13 +183,20 @@ html[data-theme="dark"] .srow { border-bottom-color: #232c26; }
   transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
   will-change: transform;
 }
-.pg-wrap .leaf-next { transform-origin: 0 50%; }
-.pg-wrap .leaf-prev { transform-origin: 0 50%; }   /* the same hinge, entered from the other side */
+/* the hinge is on the right, as in a printed mushaf: the leaf is bound at its
+   right edge and its free left edge lifts and swings over. */
+.pg-wrap .leaf-next { transform-origin: 100% 50%; }
+.pg-wrap .leaf-prev { transform-origin: 100% 50%; }
 .pg-wrap .lf-front, .pg-wrap .lf-back {
   position: absolute; inset: 0; overflow: hidden;
   -webkit-backface-visibility: hidden; backface-visibility: hidden;
 }
 .pg-wrap .lf-front .m-page { margin: 0; }
+/* once the leaf passes ninety degrees we must see the plain back of the
+   paper, never the page's own text showing through from behind */
+.pg-wrap .lf-front .m-page, .pg-wrap .lf-front .m-page * {
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+}
 .pg-wrap .lf-back {
   transform: rotateY(180deg);
   background: linear-gradient(to left, #fcf9f1, #efe7d4);
@@ -197,12 +206,13 @@ html[data-theme="dark"] .srow { border-bottom-color: #232c26; }
 .pg-wrap .lf-shade, .pg-wrap .pg-dim, .pg-wrap .pg-edge { position: absolute; pointer-events: none; }
 .pg-wrap .lf-shade {
   inset: 0; opacity: 0;
-  background: linear-gradient(to right, rgba(44, 34, 16, .45), rgba(44, 34, 16, 0) 60%);
+  /* the free edge is the part that turns away from the light */
+  background: linear-gradient(to right, rgba(44, 34, 16, .42), rgba(44, 34, 16, 0) 58%);
 }
 .pg-wrap .pg-dim { inset: 0; opacity: 0; background: #2b2312; }
 .pg-wrap .pg-edge {
-  top: 0; bottom: 0; left: 0; width: 110px;
-  background: linear-gradient(to right, rgba(44, 34, 16, .40), rgba(44, 34, 16, .13) 26px, rgba(44, 34, 16, 0));
+  top: 0; bottom: 0; right: 0; width: 110px;
+  background: linear-gradient(to left, rgba(44, 34, 16, .40), rgba(44, 34, 16, .13) 26px, rgba(44, 34, 16, 0));
 }
 .pg-wrap.turning .keybtn { opacity: 0; transition: opacity .12s; }
 html[data-theme="dark"] .pg-wrap .lf-back { background: #131a16; border-color: #2a352e; }
