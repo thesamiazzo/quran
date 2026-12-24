@@ -1803,6 +1803,9 @@
           '<button type="button" data-tf="sheet" aria-pressed="true">في اللوح</button>' +
           '<button type="button" data-tf="inline" aria-pressed="false">تحت الآية</button>' +
         '</div>' +
+        (state.mode === 'mushaf'
+          ? '<p class="tf-note">اللوح المرسوم لا يحمل تفسيرًا تحت السطر، فينتقل العرض إلى «آية آية» ليقرأه هناك.</p>'
+          : '') +
         '<div class="tf-doc"><div class="doc-body"><div class="loading">جارٍ تحميل التفسير…</div></div></div>' +
       '</div>';
     document.body.appendChild(back);
