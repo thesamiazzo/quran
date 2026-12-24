@@ -29,7 +29,8 @@
 /* ---------- the page at full width: the mushaf text at its largest step ---------- */
 #view.reading.page-mode { padding: 2px 2px 96px; }
 #view.reading.page-mode .m-page { margin: 0; }
-.pg-wrap { position: relative; }
+.pg-wrap { position: relative; overflow: hidden; touch-action: pan-y; }
+.pg-wrap .m-page { will-change: transform; }
 
 /* ---------- the colour key: one round button in the corner ---------- */
 .keybtn {

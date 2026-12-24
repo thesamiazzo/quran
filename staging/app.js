@@ -2127,6 +2127,7 @@
     var t = e.target.closest('[data-act]');
     if (!t) {
       var ayah = e.target.closest('.ayah');
+      if (ayah && state.view === 'read' && zg.k > 1) return;
       if (ayah && state.view === 'read') {
         if (ayah.dataset.s) state.s = +ayah.dataset.s;
         openSheet(+ayah.dataset.a);
@@ -2255,20 +2256,122 @@
     renderRead();
   });
 
-  // a page turns with a swipe, as a printed page does: no arrows on the page
-  var swipeX = null, swipeY = 0;
+  /* ---------- the page's own zoom ----------
+     The printed page is sized to its longest line, so the text cannot grow
+     while the whole page has to fit the screen. Two fingers therefore zoom
+     the page itself, one finger drags around it, and a double tap returns to
+     fit. At fit nothing changes: a swipe still turns the page and a tap still
+     opens the ayah. */
+  var zg = { k: 1, tx: 0, ty: 0 };      // 1 = the whole page fits the screen
+  var gt = null;                        // the touch gesture in progress
+  var lastTapAt = 0;
+
+  function pgWrap() { return document.querySelector('.pg-wrap'); }
+  function pgPage() { return document.querySelector('.pg-wrap .m-page'); }
+
+  function applyZoom() {
+    var p = pgPage();
+    if (!p) return;
+    p.style.transformOrigin = '0 0';
+    p.style.transform = (zg.k === 1 && !zg.tx && !zg.ty) ? '' :
+      'translate(' + zg.tx + 'px,' + zg.ty + 'px) scale(' + zg.k + ')';
+  }
+
+  function zoomFit() { zg = { k: 1, tx: 0, ty: 0 }; applyZoom(); }
+
+  function panClamp() {
+    var w = pgWrap();
+    if (!w) return;
+    var mx = w.clientWidth * (zg.k - 1), my = w.clientHeight * (zg.k - 1);
+    zg.tx = Math.min(0, Math.max(-mx, zg.tx));
+    zg.ty = Math.min(0, Math.max(-my, zg.ty));
+  }
+
+  function touchDist(a, b) {
+    var dx = a.clientX - b.clientX, dy = a.clientY - b.clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
   el.view.addEventListener('touchstart', function (e) {
     if (state.view !== 'read' || state.mode !== 'mushaf') return;
-    if (!e.target.closest || !e.target.closest('.m-page')) return;
-    var t = e.touches[0];
-    swipeX = t.clientX; swipeY = t.clientY;
-  }, { passive: true });
+    var w = pgWrap();
+    if (!w || !e.target.closest || !e.target.closest('.pg-wrap')) return;
+    if (e.touches.length === 2) {
+      gt = { kind: 'pinch', d0: touchDist(e.touches[0], e.touches[1]) || 1,
+             k0: zg.k, tx0: zg.tx, ty0: zg.ty,
+             cx: (e.touches[0].clientX + e.touches[1].clientX) / 2,
+             cy: (e.touches[0].clientY + e.touches[1].clientY) / 2,
+             rect: w.getBoundingClientRect() };
+      if (e.cancelable) e.preventDefault();
+      return;
+    }
+    if (e.touches.length === 1) {
+      var t = e.touches[0];
+      gt = { kind: zg.k > 1 ? 'pan' : 'swipe', x0: t.clientX, y0: t.clientY,
+             tx0: zg.tx, ty0: zg.ty, at: Date.now() };
+    }
+  }, { passive: false });
+
+  el.view.addEventListener('touchmove', function (e) {
+    if (!gt) return;
+    if (gt.kind === 'pinch' && e.touches.length === 2) {
+      var d = touchDist(e.touches[0], e.touches[1]) || 1;
+      var k = Math.min(3.2, Math.max(1, gt.k0 * d / gt.d0));
+      var px = (gt.cx - gt.rect.left - gt.tx0) / gt.k0;
+      var py = (gt.cy - gt.rect.top - gt.ty0) / gt.k0;
+      zg.k = k;
+      zg.tx = (gt.cx - gt.rect.left) - px * k;
+      zg.ty = (gt.cy - gt.rect.top) - py * k;
+      panClamp(); applyZoom();
+      if (e.cancelable) e.preventDefault();
+      return;
+    }
+    if (gt.kind === 'pan' && e.touches.length === 1) {
+      var t1 = e.touches[0];
+      zg.tx = gt.tx0 + (t1.clientX - gt.x0);
+      zg.ty = gt.ty0 + (t1.clientY - gt.y0);
+      panClamp(); applyZoom();
+      if (e.cancelable) e.preventDefault();
+    }
+  }, { passive: false });
+
   el.view.addEventListener('touchend', function (e) {
-    if (swipeX === null) return;
-    var t = e.changedTouches[0], dx = t.clientX - swipeX, dy = t.clientY - swipeY;
-    swipeX = null;
-    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6) turnPage(dx < 0 ? 1 : -1);
+    if (!gt) return;
+    var g = gt;
+    if (g.kind === 'pinch') {
+      if (e.touches.length >= 2) return;
+      gt = null;
+      if (zg.k < 1.05) zoomFit();
+      return;
+    }
+    if (g.kind === 'pan') {
+      if (e.touches.length) return;
+      gt = null;
+      var t2 = e.changedTouches && e.changedTouches[0];
+      if (!t2) return;
+      var moved = Math.abs(t2.clientX - g.x0) + Math.abs(t2.clientY - g.y0);
+      if (moved < 10 && Date.now() - g.at < 300) {
+        if (Date.now() - lastTapAt < 340) { zoomFit(); lastTapAt = 0; }
+        else lastTapAt = Date.now();
+      }
+      return;
+    }
+    if (g.kind === 'swipe') {
+      if (e.touches.length) return;
+      gt = null;
+      var t3 = e.changedTouches && e.changedTouches[0];
+      if (!t3) return;
+      var dx2 = t3.clientX - g.x0, dy2 = t3.clientY - g.y0;
+      if (Math.abs(dx2) > 60 && Math.abs(dx2) > Math.abs(dy2) * 1.6) turnPage(dx2 < 0 ? 1 : -1);
+    }
   }, { passive: true });
+
+  // iOS zooms the whole page on a two-finger pinch of its own; the page's zoom
+  // is ours to handle, so that one is turned off inside the page.
+  el.view.addEventListener('gesturestart', function (e) {
+    if (state.view === 'read' && state.mode === 'mushaf' &&
+        e.target.closest && e.target.closest('.pg-wrap')) e.preventDefault();
+  }, { passive: false });
 
   window.addEventListener('hashchange', route);
 
@@ -4225,6 +4328,7 @@
       store.set('page', state.page);
     }
     el.view.className = 'reading page-mode' + (state.tajweed ? ' tj-on' : '');
+    zg = { k: 1, tx: 0, ty: 0 };
     el.view.innerHTML = '<div class="pg-wrap">' + pageHTML(state.page) + keyBtn() + '</div>' + pgStatus();
 
     var pgw = el.view.clientWidth || 340;
