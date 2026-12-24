@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>أنماط الليل — تجربة</title>
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../design.css">
+<style>
+  /* ===== صفحة التجربة نفسها ===== */
+  body { margin: 0; font-family: var(--ui, system-ui), sans-serif; background: var(--paper); color: var(--ink); }
+  .cap {
+    position: fixed; top: 0; right: 0; left: 0; z-index: 50;
+    padding: 8px 12px; font-size: 13px; line-height: 1.5;
+    background: rgba(0,0,0,.55); color: #fff; backdrop-filter: blur(3px);
+  }
+  .cap b { font-size: 14px; }
+  .wrap { padding: 56px 10px 20px; }
+  .spec { margin: 0 0 14px; }
+  .lbl { font-size: 11.5px; opacity: .6; margin: 0 4px 4px; }
+
+  /* ===== المكوّنات الحقيقية، بنفس أصناف التطبيق ===== */
+  .m-page { position: relative; padding: 6px; border: 1px solid var(--gold); border-radius: 6px; }
+  .m-band { display: flex; align-items: center; justify-content: center; gap: 10px; height: 34px; border-radius: 4px; }
+  .m-carte { padding: 0 12px; height: 26px; display: flex; align-items: center; font-size: 15px; }
+  .m-rnd { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; font-size: 11px; border-radius: 50%; }
+  .m-word { padding: 1px 9px; border-radius: 999px; font-size: 10px; }
+  .m-ln { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; font-family: var(--quran, serif); font-size: 21px; line-height: 1.95; padding: 2px 6px; }
+  .hisn-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  .hh-num { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; }
+  .hh-title { font-size: 16px; font-weight: 600; }
+  .hh-meta { font-size: 12px; opacity: .7; }
+
+  /* ===== ١ — المرجع: الليلي كما هو الآن ===== */
+  body.v1 .m-band { background: var(--accent); }
+  body.v1 .m-carte, body.v1 .m-word { color: var(--cream); }
+  body.v1 .m-rnd { background: transparent; border: 1px solid var(--gold-soft); color: var(--cream); }
+  body.v1 .hh-num { background: var(--accent); color: #06231a; }
+
+  /* ===== ٢ — شريط داكن: الشريط يهدأ، الورقة كما هي ===== */
+  body.v2 { --accent: #2c4a3c; }
+  body.v2 .m-band { background: #2c4a3c; }
+  body.v2 .m-carte, body.v2 .m-word { color: #d3e6db; }
+  body.v2 .m-rnd { background: transparent; border: 1px solid #8fae9e; color: #cfe0d6; }
+  body.v2 .hh-num { background: transparent; border: 1px solid #8fae9e; color: #cfe0d6; }
+
+  /* ===== ٣ — ورق دافئ: الأرضية أدفأ وأخفض ضوءًا، شريط برونزي ===== */
+  body.v3 { --paper: #14120e; --ink: #ded5c0; --gold: #b39a63; }
+  body.v3 .m-band { background: #4a3f2a; }
+  body.v3 .m-carte, body.v3 .m-word { color: #eadfc4; }
+  body.v3 .m-rnd { background: transparent; border: 1px solid #c0a468; color: #e6d7b4; }
+  body.v3 .hh-num { background: transparent; border: 1px solid #c0a468; color: #e6d7b4; }
+  body.v3 .hisn-head { background: #1a1712; border-color: #2e2a20; }
+
+  /* ===== ٤ — ليل عميق: لا شريط ملوّن أصلًا، أهدأ ما يكون ===== */
+  body.v4 { --paper: #0e0e0b; --ink: #cfc7b4; --gold: #7d6a3f; }
+  body.v4 .m-band { background: transparent; border-bottom: 1px solid #4a4030; border-radius: 0; }
+  body.v4 .m-carte, body.v4 .m-word { color: #b9a97e; }
+  body.v4 .m-rnd { background: transparent; border: 1px solid #8a7746; color: #b9a97e; }
+  body.v4 .hh-num { background: transparent; border: 1px solid #8a7746; color: #b9a97e; }
+  body.v4 .hisn-head { background: #14130f; border-color: #262218; }
+</style>
+</head>
+<body>
+<div class="cap" id="cap"><b>نمط</b> <span id="capn">١</span> — <span id="capd"></span></div>
+<div class="wrap">
+  <p class="lbl">شريط السورة وأرقام الصفحة</p>
+  <div class="spec">
+    <div class="m-page">
+      <div class="m-band">
+        <span class="m-rnd">٧</span>
+        <span class="m-carte">سُورَةُ البقرة</span>
+        <span class="m-word">مدنية</span>
+      </div>
+      <div id="lines"></div>
+    </div>
+  </div>
+
+  <p class="lbl">رأس بطاقة الحديث (الشارة نفسها)</p>
+  <div class="spec">
+    <div class="hisn-head">
+      <div class="hh-num">٢٧</div>
+      <div style="flex:1">
+        <div class="hh-title">الحديث السابع والعشرون</div>
+        <div class="hh-meta">حديثان · صحيح</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var v = (location.search.match(/v=(\d)/) || [])[1] || '1';
+  document.body.className = 'v' + v;
+  var desc = {
+    '1': 'الليلي الحالي كما هو الآن — للمقارنة فقط: شريط نعناعي، وشارة نعناعية ممتلئة.',
+    '2': 'الشريط يهدأ إلى أخضر داكن، والشارة تصير حلقة رقيقة بلا تعبئة. الورقة والحبر كما هما.',
+    '3': 'ورق أدفأ وأخفض ضوءًا، وشريط برونزي هادئ، والشارة حلقة ذهبية.',
+    '4': 'لا شريط ملوّن أصلًا: خط رفيع فقط، وأهدأ أرضية وحبر، والشارة حلقة خافتة.'
+  };
+  document.getElementById('capn').textContent = ['', '١', '٢', '٣', '٤'][+v] || '١';
+  document.getElementById('capd').textContent = desc[v] || '';
+
+  // نص حقيقي من مصحف التطبيق نفسه (البقرة ١-٥)، لا نص مؤلَّف
+  fetch('../data/quran.json').then(function (r) { return r.json(); }).then(function (d) {
+    var s = null;
+    for (var i = 0; i < d.surahs.length; i++) if (d.surahs[i].n === 2) { s = d.surahs[i]; break; }
+    if (!s) return;
+    var out = '';
+    for (var a = 0; a < 5; a++) {
+      out += '<div class="m-ln">';
+      s.verses[a].split(' ').forEach(function (w) { out += '<span class="w">' + w + '</span>'; });
+      out += '</div>';
+    }
+    document.getElementById('lines').innerHTML = out;
+  }).catch(function () {
+    document.getElementById('lines').innerHTML = '<div class="m-ln">تعذّر تحميل النص</div>';
+  });
+})();
+</script>
+</body>
+</html>
