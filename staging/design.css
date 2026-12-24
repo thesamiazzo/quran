@@ -293,3 +293,21 @@ html[data-theme="dark"] .keydrawer .kd-pin, html[data-theme="dark"] .keydrawer .
   padding: 2px 7px;
 }
 html[data-theme="dark"] .m-page .m-cart { background: #131a16; border-color: #2a352e; color: #d8cfb4; }
+
+/* ---------- the reader bar: the player in reach ----------
+   It lives inside the title bar, which is sticky, so it is there on every page
+   of the reading view and never scrolls away with the text. Three listening
+   modes, and none of them stops by itself. */
+#topbar { flex-wrap: wrap; }
+.rbar { display: none; flex-basis: 100%; gap: 6px; margin-top: 6px; }
+.rbar.on { display: flex; }
+.rbar button {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px;
+  border: 1px solid transparent; background: none; border-radius: 12px;
+  padding: 5px 2px; min-height: 40px; cursor: pointer;
+}
+.rbar .rb-ico { font-size: 15px; line-height: 1; color: var(--ink); }
+.rbar .rb-lbl { font-size: 11px; line-height: 1.25; color: var(--ink-faint); }
+.rbar button[aria-pressed="true"] { background: var(--card); border-color: var(--gold-d); }
+.rbar button[aria-pressed="true"] .rb-lbl,
+.rbar .rb-play .rb-lbl { color: var(--ink); }
