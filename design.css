@@ -591,6 +591,7 @@ html[data-theme="dark"] .keybtn { background: #201f18; border-color: #3a3626; }
    المقاسات من ورقة التركيب: البيضاوي ٣١٤×٤٩٣ مركزه (١٩٥، ٤٤٥٫٥)، وكتلة النص
    ٣٥٫٢٣ / ٣٠٩٫١٨ / ٣١٩٫٥٣ / ٢٧٢٫٦٥، الحرف ٢٠٫٥px، السطر ١٫٩. */
 .m-page.m-fatiha {
+  container-type: inline-size;
   position: relative;
   width: 100%;
   aspect-ratio: 390 / 844;
@@ -632,7 +633,7 @@ html[data-theme="dark"] .keybtn { background: #201f18; border-color: #3a3626; }
   width: 81.931%; height: 32.304%;
   display: flex; flex-direction: column;
   justify-content: center;
-  font-size: calc(var(--pgw) * .05256);
+  font-size: 3.756cqw;   /* 14.5px على عرض ٣٨٦ — أكبر مقاس يُدخل أطول سطر داخل البيضاوي */
   padding: 0;
 }
 .m-page.m-fatiha .fat-lines .m-ln {
