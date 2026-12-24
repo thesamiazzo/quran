@@ -12,6 +12,7 @@
   'use strict';
 
   var CACHE = 'quran-audio-v1';
+  var BIG = 50000000;
   var NAMES = ['الفاتحة', 'البقرة', 'آل عمران', 'النساء', 'المائدة', 'الأنعام', 'الأعراف', 'الأنفال', 'التوبة', 'يونس', 'هود', 'يوسف', 'الرعد', 'إبراهيم', 'الحجر', 'النحل', 'الإسراء', 'الكهف', 'مريم', 'طه', 'الأنبياء', 'الحج', 'المؤمنون', 'النور', 'الفرقان', 'الشعراء', 'النمل', 'القصص', 'العنكبوت', 'الروم', 'لقمان', 'السجدة', 'الأحزاب', 'سبأ', 'فاطر', 'يس', 'الصافات', 'ص', 'الزمر', 'غافر', 'فصلت', 'الشورى', 'الزخرف', 'الدخان', 'الجاثية', 'الأحقاف', 'محمد', 'الفتح', 'الحجرات', 'ق', 'الذاريات', 'الطور', 'النجم', 'القمر', 'الرحمن', 'الواقعة', 'الحديد', 'المجادلة', 'الحشر', 'الممتحنة', 'الصف', 'الجمعة', 'المنافقون', 'التغابن', 'الطلاق', 'التحريم', 'الملك', 'القلم', 'الحاقة', 'المعارج', 'نوح', 'الجن', 'المزمل', 'المدثر', 'القيامة', 'الإنسان', 'المرسلات', 'النبأ', 'النازعات', 'عبس', 'التكوير', 'الانفطار', 'المطففين', 'الانشقاق', 'البروج', 'الطارق', 'الأعلى', 'الغاشية', 'الفجر', 'البلد', 'الشمس', 'الليل', 'الضحى', 'الشرح', 'التين', 'العلق', 'القدر', 'البينة', 'الزلزلة', 'العاديات', 'القارعة', 'التكاثر', 'العصر', 'الهمزة', 'الفيل', 'قريش', 'الماعون', 'الكوثر', 'الكافرون', 'النصر', 'المسد', 'الإخلاص', 'الفلق', 'الناس'];
   var REC = {
     'Ibrahim_Akhdar_32kbps': ['إبراهيم الأخضر', 'https://cdn.mp3quran.net/audio/ibrahim-akhdar/r1/'],
@@ -144,9 +145,9 @@
 
   function fmt(b) {
     if (b == null) return '—';
-    if (b < 1024) return ar(b) + ' بايت';
-    if (b < 1048576) return ar(Math.round(b / 1024)) + ' ك.ب';
-    return ar((b / 1048576).toFixed(b < 10485760 ? 1 : 0)) + ' م.ب';
+    if (b < 1000) return ar(b) + ' بايت';
+    if (b < 1000000) return ar(Math.round(b / 1000)) + ' ك.ب';
+    return ar((b / 1000000).toFixed(b < 10000000 ? 1 : 0)) + ' م.ب';
   }
 
   function sizesKey(id) { return 'quran.sizes.' + id; }
@@ -182,6 +183,7 @@
     + 'padding:7px 14px;font:600 13px/1 inherit;cursor:pointer;flex:none}'
     + '.dl-btn.have{background:#14533f;color:#f8f5ed}'
     + '.dl-btn.busy{opacity:.6}'
+    + '.dl-btn.warn{border-color:#a1502f;color:#a1502f;font-size:12px}'
     + '.dl-warn{margin:10px 14px;padding:10px 12px;border:1px solid #e0c9a8;background:#fdf6e9;'
     + 'border-radius:10px;font-size:13px;line-height:1.7;color:#6b4f2a}';
 
@@ -271,7 +273,7 @@
       var b = sizes[s];
       var txt = b ? fmt(b) : '—';
       sz.textContent = txt;
-      sz.className = 'dl-sz' + (b && b > 20 * 1048576 ? ' big' : '');
+      sz.className = 'dl-sz' + (b && b > 20000000 ? ' big' : '');
       if (busy[s]) { btn.textContent = 'جارٍ…'; btn.className = 'dl-btn busy'; btn.disabled = true; }
       else if (have[s]) { btn.textContent = 'حذف'; btn.className = 'dl-btn have'; btn.disabled = false; btn.dataset.act = 'del'; }
       else { btn.textContent = 'تنزيل'; btn.className = 'dl-btn'; btn.disabled = false; btn.dataset.act = 'get'; }
@@ -309,7 +311,7 @@
           if (row && sizes[s]) {
             var sz = row.querySelector('.dl-sz');
             sz.textContent = fmt(sizes[s]);
-            sz.className = 'dl-sz' + (sizes[s] > 20 * 1048576 ? ' big' : '');
+            sz.className = 'dl-sz' + (sizes[s] > 20000000 ? ' big' : '');
           }
           if (i % 12 === 0) { saveSizes(id, sizes); refreshMeta(); }
           next();
@@ -322,8 +324,14 @@
     var btn = ev.target.closest('.dl-btn');
     if (!btn) return;
     var s = parseInt(btn.dataset.s, 10);
-    if (btn.dataset.act === 'get') download(s);
-    else remove(s);
+    if (btn.dataset.act !== 'get') { remove(s); return; }
+    if (sizes[s] && sizes[s] > BIG && !btn.dataset.ok) {
+      btn.dataset.ok = '1';
+      btn.textContent = 'تأكيد · ' + fmt(sizes[s]) + ' — واي فاي أفضل';
+      btn.className = 'dl-btn warn';
+      return;
+    }
+    download(s);
   }
 
   function download(s) {
