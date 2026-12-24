@@ -890,11 +890,11 @@ html[data-theme="dark"] .m-carte { background: #131a16; }
 :root {
   --tj-lazim: #b00160;
   --tj-wajib: #e5017e;
-  --tj-jais: #ef7d02;
-  --tj-tabii: #f9b902;
+  --tj-jais: #d46f02;
+  --tj-tabii: #8d6901;
   --tj-ikhfa: #01943f;
-  --tj-idgham: #a8a8a8;
-  --tj-silent: #a8a8a8;   /* the same grey: silent letters sit inside the idgham entry */
+  --tj-idgham: #6d6d6d;
+  --tj-silent: #6d6d6d;   /* the same grey: silent letters sit inside the idgham entry */
   --tj-tafkhim: #016a93;
   --tj-qalqalah: #01a0e3;
 }
