@@ -29,12 +29,12 @@ html .m-page .m-cart { font-size: calc(var(--pgw) * .024); padding: .7% 1.4%; bo
 
 /* 1 — مصري، على عادة المصحف الأميري: ثلاثة خطوط رفيعة متساوية، متباعدة بالتساوي */
 html[data-frame="1"] .m-page .m-frame { inset: 2.2%; border: 1px solid var(--fr-a); }
-html[data-frame="1"] .m-page .m-frame::after { content: ''; position: absolute; inset: 4px; border: 1px solid var(--fr-b); }
-html[data-frame="1"] .m-page .m-frame::before { content: ''; position: absolute; inset: 8px; border: 1px solid var(--fr-b); }
+html[data-frame="1"] .m-page .m-frame::after { content: ''; position: absolute; inset: 6px; border: 2px solid var(--fr-a); }
+html[data-frame="1"] .m-page .m-frame::before { content: ''; position: absolute; inset: 12px; border: 1px solid var(--fr-b); }
 
 /* 2 — مدني، على عادة مصحف المدينة النبوية: خطان رفيعان بينهما فسحة */
-html[data-frame="2"] .m-page .m-frame { inset: 2.4%; border: 1px solid var(--fr-a); }
-html[data-frame="2"] .m-page .m-frame::after { content: ''; position: absolute; inset: 5px; border: 1px solid var(--fr-b); }
+html[data-frame="2"] .m-page .m-frame { inset: 2.4%; border: 2px solid var(--fr-a); }
+html[data-frame="2"] .m-page .m-frame::after { content: ''; position: absolute; inset: 7px; border: 1px solid var(--fr-b); }
 
 /* 3 — هندي، على عادة مصحف تاج: خط ثقيل من الخارج، وخط رفيع من الداخل */
 html[data-frame="3"] .m-page .m-frame { inset: 2.4%; border: 3px solid var(--fr-a); }
@@ -60,5 +60,5 @@ html[data-frame="6"] .m-page .m-frame {
 html[data-frame="6"] .m-page .m-frame::after { content: ''; position: absolute; inset: 0; border: 0; }
 
 /* 7 — حديث نظيف: خط واحد رفيع، ولا شيء غيره */
-html[data-frame="7"] .m-page .m-frame { inset: 2.8%; border: 1px solid var(--fr-a); }
+html[data-frame="7"] .m-page .m-frame { inset: 3.6%; border: 1px solid var(--fr-a); }
 html[data-frame="7"] .m-page .m-frame::after { content: ''; position: absolute; inset: 0; border: 0; }
