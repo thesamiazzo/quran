@@ -22,6 +22,22 @@
 <link rel="stylesheet" href="/quran/staging/size.css">
 <link rel="stylesheet" href="/quran/staging/ahzab.css">
 <link rel="stylesheet" href="/quran/staging/design.css">
+<script>
+/* frame picker (temporary): the page frame for the staging build.
+   frames.css carries the baseline (the frame on the live site) and seven shapes
+   drawn from printed mushafs, each coloured or in a single ink.
+   ?frame=1 … ?frame=7 opens the coloured shape, ?frame=1i … ?frame=7i the ink one. */
+(function () {
+  var m = /[?&]frame=([1-7])(i?)\b/.exec(location.search);
+  if (!m) return;
+  document.documentElement.setAttribute('data-frame', m[1]);
+  if (m[2]) document.documentElement.setAttribute('data-ink', '1');
+  var l = document.createElement('link');
+  l.rel = 'stylesheet';
+  l.href = '/quran/staging/frames.css';
+  document.head.appendChild(l);
+})();
+</script>
 </head>
 <body>
 
