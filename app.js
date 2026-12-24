@@ -4258,10 +4258,15 @@
   var printWatch = null;
   function watchPrint() {
     if (printWatch) return;
-    printWatch = new MutationObserver(function () { fitPrint(); });
+    var t = null;
+    function soon() { clearTimeout(t); t = setTimeout(fitPrint, 40); }
+    printWatch = new MutationObserver(soon);
     printWatch.observe(document.body, { childList: true, subtree: true });
-    window.addEventListener('resize', function () { setTimeout(fitPrint, 60); });
+    window.addEventListener('resize', soon);
     window.addEventListener('orientationchange', function () { setTimeout(fitPrint, 200); });
+    // الخط يُحمَّل بعد أول رسم، فيُعاد القياس عليه لا على البديل
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(fitPrint, 0); });
+    window.addEventListener('load', function () { setTimeout(fitPrint, 0); });
   }
 
   // يُقاس على كتلة المطبوع: ١٦٠٫٣ × ١٤٥٫٣ نقطة، والخط أصغر ما يلزم ليدخل النص كله
