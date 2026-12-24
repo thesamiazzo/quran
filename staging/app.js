@@ -2292,10 +2292,155 @@
     return Math.sqrt(dx * dx + dy * dy);
   }
 
+  /* ---------------- the leaf turns, as printed paper turns ----------------
+     The page leaves as one leaf. It hinges on the edge the finger pulls from,
+     lifts at the free edge and swings over, and the page it uncovers is
+     already lying underneath, so what the eye follows is paper moving over
+     paper rather than one page replaced by another. The whole turn is a
+     single transform on a single element: nothing inside the page is rebuilt
+     while it moves, so the phone composites it at its own frame rate. */
+  var turn = null;          // the leaf in the air
+  var prepared = null;      // both neighbours, built once the page settles
+
+  function turnAllowed() {
+    return state.view === 'read' && state.mode === 'mushaf' && zg.k === 1 && !turn;
+  }
+
+  // one page's markup, without its own copy of the shared <defs>
+  function pageNode(pn) {
+    var box = document.createElement('div');
+    box.innerHTML = pageHTML(pn);
+    var defs = box.querySelector('.m-defs');
+    if (defs) box.removeChild(defs);
+    return box.querySelector('.m-page');
+  }
+
+  function sizePage(node, fs) {
+    var l = node && node.querySelector ? node.querySelector('.m-lines') : null;
+    if (l && fs) l.style.fontSize = fs;
+    return node;
+  }
+
+  // both neighbours are built ahead of the first finger, so a drag never
+  // waits for a page to be drawn
+  function prepareTurns() {
+    prepared = null;
+    var p = pgPage();
+    if (!p || !turnAllowed()) return;
+    var lines = p.querySelector('.m-lines');
+    var fs = lines ? getComputedStyle(lines).fontSize : '';
+    var m = state.mushaf || {}, pn = state.page || 1, out = {};
+    [1, -1].forEach(function (d) {
+      var target = pn + d;
+      if (!m[target]) return;
+      if (d > 0) out[d] = { target: target, front: p.cloneNode(true), under: sizePage(pageNode(target), fs) };
+      else out[d] = { target: target, front: sizePage(pageNode(target), fs), under: p.cloneNode(true) };
+    });
+    prepared = out;
+  }
+
+  function turnStart(dir) {
+    var w = pgWrap(), p = pgPage();
+    if (!w || !p || !turnAllowed()) return false;
+    var m = state.mushaf || {}, target = (state.page || 1) + dir;
+    if (!m[target]) return false;
+    var pack = prepared && prepared[dir];
+    if (!pack || pack.target !== target) {
+      var lines = p.querySelector('.m-lines');
+      var fs = lines ? getComputedStyle(lines).fontSize : '';
+      if (dir > 0) pack = { target: target, front: p.cloneNode(true), under: sizePage(pageNode(target), fs) };
+      else pack = { target: target, front: sizePage(pageNode(target), fs), under: p.cloneNode(true) };
+    }
+    var under = document.createElement('div');
+    under.className = 'pg-under ' + (dir > 0 ? 'u-next' : 'u-prev');
+    under.appendChild(pack.under.cloneNode(true));
+    var edge = document.createElement('div'); edge.className = 'pg-edge';
+    var dim = document.createElement('div'); dim.className = 'pg-dim';
+    under.appendChild(edge); under.appendChild(dim);
+
+    var leaf = document.createElement('div');
+    leaf.className = 'pg-leaf ' + (dir > 0 ? 'leaf-next' : 'leaf-prev');
+    var front = document.createElement('div'); front.className = 'lf-front';
+    front.appendChild(pack.front.cloneNode(true));
+    var shade = document.createElement('div'); shade.className = 'lf-shade';
+    front.appendChild(shade);
+    var back = document.createElement('div'); back.className = 'lf-back';
+    leaf.appendChild(front); leaf.appendChild(back);
+
+    w.classList.add('turning');
+    w.style.height = p.offsetHeight + 'px';
+    w.appendChild(under);
+    w.appendChild(leaf);
+
+    turn = { dir: dir, target: target, wrap: w, leaf: leaf, shade: shade,
+             dim: dim, edge: edge, w: w.clientWidth, t: 0, raf: 0 };
+    turnSet(0);
+    return true;
+  }
+
+  // t runs 0 (page flat, as it reads now) to 1 (the leaf has gone over)
+  function turnSet(t) {
+    var tr = turn;
+    if (!tr) return;
+    tr.t = Math.max(0, Math.min(1, t));
+    // the sweep the eye can see is the quarter turn from flat to edge-on;
+    // mapping the whole drag onto it means every pixel of the finger's
+    // travel moves paper
+    var a = tr.dir > 0 ? -90 * tr.t : -90 * (1 - tr.t);
+    tr.leaf.style.transform = 'rotateY(' + a.toFixed(2) + 'deg)';
+    var rad = Math.abs(a) * Math.PI / 180;
+    var s = Math.sin(rad);
+    tr.shade.style.opacity = (0.34 * s).toFixed(3);
+    tr.dim.style.opacity = (0.10 * s).toFixed(3);
+    // the shadow under the leaf sits exactly on the leaf's free edge
+    tr.edge.style.transform = 'translateX(' + (Math.cos(rad) * tr.w).toFixed(1) + 'px)';
+  }
+
+  function turnClear() {
+    var tr = turn;
+    turn = null;
+    if (!tr) return;
+    if (tr.raf) cancelAnimationFrame(tr.raf);
+    tr.wrap.classList.remove('turning');
+    tr.wrap.style.height = '';
+    if (tr.leaf.parentNode) tr.leaf.parentNode.removeChild(tr.leaf);
+    var u = tr.wrap.querySelector('.pg-under');
+    if (u && u.parentNode) u.parentNode.removeChild(u);
+  }
+
+  function turnCommit() {
+    var tr = turn;
+    if (!tr) return;
+    var target = tr.target;
+    if (tr.raf) cancelAnimationFrame(tr.raf);
+    turn = null;
+    state.page = target;
+    state.pageSurah = state.s;
+    store.set('page', target);
+    renderRead();
+  }
+
+  function turnAnimate(to) {
+    var tr = turn;
+    if (!tr) return;
+    var from = tr.t, dur = 170 + 130 * Math.abs(to - from), t0 = 0;
+    function step(now) {
+      if (!turn) return;
+      if (!t0) t0 = now;
+      var k = Math.min(1, (now - t0) / dur);
+      var e = 1 - Math.pow(1 - k, 3);
+      turnSet(from + (to - from) * e);
+      if (k < 1) turn.raf = requestAnimationFrame(step);
+      else if (to >= 1) turnCommit(); else turnClear();
+    }
+    tr.raf = requestAnimationFrame(step);
+  }
+
   el.view.addEventListener('touchstart', function (e) {
     if (state.view !== 'read' || state.mode !== 'mushaf') return;
     var w = pgWrap();
     if (!w || !e.target.closest || !e.target.closest('.pg-wrap')) return;
+    if (turn) return;                       // one leaf at a time
     if (e.touches.length === 2) {
       gt = { kind: 'pinch', d0: touchDist(e.touches[0], e.touches[1]) || 1,
              k0: zg.k, tx0: zg.tx, ty0: zg.ty,
@@ -2307,7 +2452,7 @@
     }
     if (e.touches.length === 1) {
       var t = e.touches[0];
-      gt = { kind: zg.k > 1 ? 'pan' : 'swipe', x0: t.clientX, y0: t.clientY,
+      gt = { kind: zg.k > 1 ? 'pan' : 'maybe', x0: t.clientX, y0: t.clientY,
              tx0: zg.tx, ty0: zg.ty, at: Date.now() };
     }
   }, { passive: false });
@@ -2331,6 +2476,20 @@
       zg.tx = gt.tx0 + (t1.clientX - gt.x0);
       zg.ty = gt.ty0 + (t1.clientY - gt.y0);
       panClamp(); applyZoom();
+      if (e.cancelable) e.preventDefault();
+      return;
+    }
+    if (gt.kind === 'maybe' && e.touches.length === 1) {
+      var mx = e.touches[0].clientX - gt.x0, my = e.touches[0].clientY - gt.y0;
+      if (Math.abs(mx) > 7 && Math.abs(mx) > Math.abs(my) * 1.2) {
+        // the finger has chosen the page's edge over the page's column
+        gt.kind = turnStart(mx < 0 ? 1 : -1) ? 'turn' : 'still';
+      } else if (Math.abs(my) > 9) {
+        gt.kind = 'still';                  // a vertical drag belongs to the scroll
+      }
+    }
+    if (gt.kind === 'turn' && e.touches.length === 1 && turn) {
+      turnSet(Math.abs(e.touches[0].clientX - gt.x0) / turn.w);
       if (e.cancelable) e.preventDefault();
     }
   }, { passive: false });
@@ -2356,13 +2515,25 @@
       }
       return;
     }
-    if (g.kind === 'swipe') {
+    if (g.kind === 'turn') {
       if (e.touches.length) return;
       gt = null;
+      var tr = turn;
+      if (!tr) return;
       var t3 = e.changedTouches && e.changedTouches[0];
-      if (!t3) return;
-      var dx2 = t3.clientX - g.x0, dy2 = t3.clientY - g.y0;
-      if (Math.abs(dx2) > 60 && Math.abs(dx2) > Math.abs(dy2) * 1.6) turnPage(dx2 < 0 ? 1 : -1);
+      var far = t3 ? Math.abs(t3.clientX - g.x0) > tr.w * 0.4 : false;
+      turnAnimate(tr.t > 0.28 || far ? 1 : 0);
+      return;
+    }
+    if (g.kind === 'maybe') {
+      gt = null;
+      var t4 = e.changedTouches && e.changedTouches[0];
+      if (!t4) return;
+      var moved2 = Math.abs(t4.clientX - g.x0) + Math.abs(t4.clientY - g.y0);
+      if (moved2 < 10 && Date.now() - g.at < 300) {
+        if (Date.now() - lastTapAt < 340) { zoomFit(); lastTapAt = 0; }
+        else lastTapAt = Date.now();
+      }
     }
   }, { passive: true });
 
@@ -4329,11 +4500,13 @@
     }
     el.view.className = 'reading page-mode' + (state.tajweed ? ' tj-on' : '');
     zg = { k: 1, tx: 0, ty: 0 };
+    turn = null; prepared = null;
     el.view.innerHTML = '<div class="pg-wrap">' + pageHTML(state.page) + keyBtn() + '</div>' + pgStatus();
 
     var pgw = el.view.clientWidth || 340;
     document.documentElement.style.setProperty('--pgw', pgw + 'px');
     fitPage();
+    if (window.requestIdleCallback) requestIdleCallback(prepareTurns); else setTimeout(prepareTurns, 90);
     if (jumpTo) {
       requestAnimationFrame(function () {
         var node = document.getElementById('a' + jumpTo);

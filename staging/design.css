@@ -165,3 +165,44 @@ html[data-theme="dark"] .sheet-ayah .ayah-txt { color: #e8ece8; }
 html[data-theme="dark"] .pg-rail::-webkit-slider-runnable-track { background: #2a352e; }
 html[data-theme="dark"] .pg-rail::-moz-range-track { background: #2a352e; }
 html[data-theme="dark"] .srow { border-bottom-color: #232c26; }
+
+/* ---------- the leaf turns: paper over paper ----------
+   The page is a leaf on a hinge. It lifts at its free edge and swings over,
+   and the page it uncovers is already lying underneath it. Only one transform
+   moves, so the phone composites the turn instead of redrawing the page. */
+.pg-wrap { perspective: 2200px; -webkit-perspective: 2200px; }
+.pg-wrap .pg-under {
+  position: absolute; inset: 0; z-index: 1; overflow: hidden;
+  background: var(--paper);
+}
+.pg-wrap .pg-under .m-page { margin: 0; }
+.pg-wrap .pg-leaf {
+  position: absolute; inset: 0; z-index: 3;
+  transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
+  will-change: transform;
+}
+.pg-wrap .leaf-next { transform-origin: 0 50%; }
+.pg-wrap .leaf-prev { transform-origin: 0 50%; }   /* the same hinge, entered from the other side */
+.pg-wrap .lf-front, .pg-wrap .lf-back {
+  position: absolute; inset: 0; overflow: hidden;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+}
+.pg-wrap .lf-front .m-page { margin: 0; }
+.pg-wrap .lf-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(to left, #fcf9f1, #efe7d4);
+  border: 1px solid var(--gold-d);
+  box-shadow: inset 0 0 46px rgba(122, 100, 58, .10);
+}
+.pg-wrap .lf-shade, .pg-wrap .pg-dim, .pg-wrap .pg-edge { position: absolute; pointer-events: none; }
+.pg-wrap .lf-shade {
+  inset: 0; opacity: 0;
+  background: linear-gradient(to right, rgba(44, 34, 16, .45), rgba(44, 34, 16, 0) 60%);
+}
+.pg-wrap .pg-dim { inset: 0; opacity: 0; background: #2b2312; }
+.pg-wrap .pg-edge {
+  top: 0; bottom: 0; left: 0; width: 110px;
+  background: linear-gradient(to right, rgba(44, 34, 16, .40), rgba(44, 34, 16, .13) 26px, rgba(44, 34, 16, 0));
+}
+.pg-wrap.turning .keybtn { opacity: 0; transition: opacity .12s; }
+html[data-theme="dark"] .pg-wrap .lf-back { background: #131a16; border-color: #2a352e; }
