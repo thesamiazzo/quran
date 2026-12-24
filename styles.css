@@ -341,6 +341,11 @@ button { font-family: inherit; color: inherit; }
 }
 #player.on { display: block; }
 
+/* A closed panel must never sit on the player: its rows were still hit-testable
+   and swallowed taps meant for ⏮ and ⏭. */
+#dl-wrap:not(.on) { pointer-events: none; visibility: hidden; }
+#player { z-index: 46; }
+
 .pl-top { display: flex; align-items: center; gap: 8px; }
 .pl-info { flex: 1; min-width: 0; }
 .pl-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
