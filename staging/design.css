@@ -414,13 +414,10 @@ html[data-theme="dark"] .sheet .seg button[aria-pressed="true"] { color: #10231c
 .pg-wrap .ftla.gone { opacity: 0; transition: opacity .14s; }
 html[data-theme="dark"] .pg-wrap .ftla { background: linear-gradient(to bottom, #a04a3c, #7a3128); }
 
-/* ---------- the tajweed yellow, deepened ----------
-   The print's yellow (#f9b902) sits at 1.61 contrast on this paper while the
-   body text sits at 11.87, so the rule it marks is all but invisible. The hue
-   he approved is kept exactly; only the lightness comes down until the letter
-   reads. This overrides the shared palette for the staging build only, so the
-   live app keeps the colour it has until he chooses this one. */
-:root { --tj-tabii: #8d6901; }
+/* ---------- the tajweed yellow ----------
+   A deeper yellow (#8d6901) was measured for the printed page, but it is his
+   colour key, chosen against a printed reference, so the change is his to
+   approve. It is not in this build: the page keeps the yellow it has. */
 
 /* ---------- the tafsir reads as running text ----------
    One paragraph per block the source actually has, justified and wrapped by
@@ -473,3 +470,74 @@ html[data-theme="dark"] .pg-wrap .ftla { background: linear-gradient(to bottom, 
 }
 .tf-inline .doc-body { font-size: 16px; line-height: 2; }
 .tf-empty { color: var(--ink-faint); }
+
+/* ---------- night: the page drawn for the dark ----------
+   Not a dimmed page and not a filter laid over the light one. The leaf is
+   drawn again in its own colours: paper that keeps a warm tone so it still
+   reads as paper on a dark desk, ink in warm cream, the same frame and the
+   same ayah rings in a gold that holds on the dark, and every tajweed colour
+   re-set for this paper. The grey of idgham sat a hair under the ink before,
+   so a silent letter could not be told from a read one; it is dimmer here and
+   clearly a second tone.
+   Measured on the night paper #191813: ink 14.7:1, gold 7.9:1, lazim 7.2,
+   wajib 8.7, ja'iz 9.3, tabi'i 12.8, ikhfa 9.2, idgham 5.3, tafkhim 8.5,
+   qalqalah 11.3, and no colour comes within 34 of the ink in Lab. */
+html[data-theme="dark"] {
+  --tj-lazim: #f07fbe;
+  --tj-wajib: #ff92cd;
+  --tj-jais: #ffa763;
+  --tj-tabii: #ffd75e;
+  --tj-ikhfa: #5cd094;
+  --tj-idgham: #8d8d86;
+  --tj-silent: #8d8d86;
+  --tj-tafkhim: #5cbfe0;
+  --tj-qalqalah: #6fdcff;
+}
+/* the page carries its own night palette, so nothing outside it moves */
+html[data-theme="dark"] .m-page {
+  --paper: #191813;
+  --paper-2: #201f18;
+  --ink: #f0e9d8;
+  --ink-soft: #c9c1ab;
+  --ink-faint: #9a9382;
+  --gold: #c9a961;
+  --gold-line: #8a7442;
+  --gold-d: #6f5c33;
+  background: var(--paper);
+  border-color: var(--gold-line);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, .5);
+}
+html[data-theme="dark"] .m-page .m-frame { border-color: var(--gold); }
+html[data-theme="dark"] .m-page .m-frame::after { border-color: var(--gold-line); }
+html[data-theme="dark"] .m-page .m-top { border-bottom-color: var(--gold-line); }
+html[data-theme="dark"] .m-page .m-cart {
+  background: var(--paper-2); border-color: var(--gold-line); color: var(--ink-soft);
+}
+html[data-theme="dark"] .m-lines .m-end { border-color: var(--gold); }
+html[data-theme="dark"] .m-lines .m-end b { color: var(--gold); }
+html[data-theme="dark"] .m-page .m-num { color: var(--gold); }
+/* the leaf and the paper under it are the same leaf */
+html[data-theme="dark"] .pg-wrap .pg-under { background: #191813; }
+html[data-theme="dark"] .pg-wrap .lf-back {
+  background: linear-gradient(to left, #1d1c16, #131210);
+  border-color: var(--gold-d);
+  box-shadow: inset 0 0 46px rgba(0, 0, 0, .55);
+}
+/* the key in the dark: the same chips, on the page's own night paper */
+html[data-theme="dark"] .keydrawer { background: #1b1a15; border-bottom-color: #35321f; }
+html[data-theme="dark"] .keydrawer .kd-name { color: #ece6d5; }
+html[data-theme="dark"] .keydrawer .kd-count { color: #b3ac99; }
+html[data-theme="dark"] .keydrawer .kd-count.none { color: #8f8878; }
+html[data-theme="dark"] .keydrawer .kd-pin,
+html[data-theme="dark"] .keydrawer .kd-close { border-color: #3a3626; color: #cfc7b2; }
+html[data-theme="dark"] .keybtn { background: #201f18; border-color: #3a3626; }
+
+/* ---------- the sheet says the drawn page will hand over to آية آية ----------
+   One short line, so the change of surface is never something the app does
+   behind his back. It only shows where it is true: on the drawn page. */
+.sheet-tafsir .tf-note {
+  margin: 0 4px 6px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--ink-faint);
+}
