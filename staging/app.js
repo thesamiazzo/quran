@@ -3672,7 +3672,7 @@
             '<svg class="m-band-rose" viewBox="0 0 40 40"><use href="#m-rose"/></svg>' +
             '</div>';
         } else {
-          html += '<div class="m-ln m-bas">' + (sb.basmalaText || BASMALA) + '</div>';
+          html += '<div class="m-ln m-bas">' + (surah(line[1]).basmalaText || BASMALA) + '</div>';
         }
         return;
       }
