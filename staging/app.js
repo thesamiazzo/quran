@@ -1136,7 +1136,7 @@
         state.page = want;
         state.pageSurah = p.s;
         store.set('page', want);
-        if (location.hash !== '#/page/' + want) { try { history.replaceState(null, '', '#/page/' + want); } catch (e) {} }
+        if (location.hash !== '#/page/' + want) { try { history.replaceState(null, '', location.pathname + location.search + '#/page/' + want); } catch (e) {} }
         lastPaint = { a: -1, w: -2 };
         renderRead();
         paintAyah(cur, wi);   // light the ayah on the page we just turned to
@@ -1323,7 +1323,7 @@
           state.page = pg;
           state.pageSurah = s;
           store.set('page', pg);
-          if (location.hash !== '#/page/' + pg) { try { history.replaceState(null, '', '#/page/' + pg); } catch (e) {} }
+          if (location.hash !== '#/page/' + pg) { try { history.replaceState(null, '', location.pathname + location.search + '#/page/' + pg); } catch (e) {} }
         }
       }
       renderRead();
@@ -2116,7 +2116,7 @@
     if (parts[0] === 'about') { renderAbout(); return; }
     // an address that matches nothing falls back to the index, and the address says so
     if (location.hash && location.hash !== '#/index') {
-      try { history.replaceState(null, '', '#/index'); } catch (e) {}
+      try { history.replaceState(null, '', location.pathname + location.search + '#/index'); } catch (e) {}
     }
     renderSurahs();
   }
@@ -2597,7 +2597,7 @@
         var hh = (state.mode === 'mushaf' && sp) ? '#/page/' + sp : '#/read/' + lr.s;
         // replaceState, not a hash assignment: a hash assignment fires hashchange,
         // which would route a second time and throw the saved page away.
-        try { history.replaceState(null, '', hh); } catch (e) { location.hash = hh; }
+        try { history.replaceState(null, '', location.pathname + location.search + hh); } catch (e) { location.hash = hh; }
       }
     }
     applyTheme();
