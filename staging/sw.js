@@ -2,13 +2,32 @@
    Scope: /quran/staging/ only. It cannot touch the live app's cache or the live
    service worker's scope.
 
-   The only behavioural change against the live worker is the audio rule: an mp3
-   from the recitation host is answered from the download cache when it is there,
-   and from the network when it is not. Nothing else about caching changes. */
+   Two behavioural changes against the live worker: an mp3 from the recitation
+   host is answered from the download cache when it is there, and every file of
+   this page is fetched past the browser's own HTTP cache so a new build shows
+   on the next open. Nothing else about caching changes. */
 
-var VERSION = 'quran-staging-v1';
+var VERSION = 'quran-staging-v2';
 var AUDIO_CACHE = 'quran-audio-v1';          // kept across builds, like the text cache
+var SCOPE = '/quran/staging/';
 var SHELL = ['./', 'index.html', 'download.js'];
+
+/* Every file of the staging page is fetched past the browser's own HTTP cache,
+   so a new build is what the reader gets on the next open, not ten minutes
+   later. The cached copy is only a fallback for when there is no network. */
+function fresh(req) {
+  return fetch(req, { cache: 'reload' }).catch(function () {
+    return caches.open(VERSION).then(function (c) {
+      return c.match(req, { ignoreSearch: true }).then(function (hit) {
+        if (hit) return hit;
+        if (req.mode === 'navigate') {
+          return c.match('index.html').then(function (h) { return h || Response.error(); });
+        }
+        return Response.error();
+      });
+    });
+  });
+}
 
 self.addEventListener('install', function (event) {
   event.waitUntil(
@@ -45,6 +64,11 @@ self.addEventListener('fetch', function (event) {
         }).catch(function () { return fetch(req); })
       );
     }
+    return;
+  }
+
+  if (url.pathname.indexOf(SCOPE) === 0) {
+    event.respondWith(fresh(req));
     return;
   }
 

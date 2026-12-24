@@ -74,8 +74,22 @@
 <script src="/quran/staging/app.js"></script>
 <script src="/quran/staging/download.js?v=4"></script>
 <script>
+/* The staging page must show the staging build on the first visit, even when
+   the live worker at /quran/ is already installed and controls this page, and
+   even when the browser still holds an older copy of these files. So: the
+   staging worker is asked to update, it takes control immediately when it
+   activates, and the page reloads once at that moment. The reload happens
+   once per worker change and cannot loop. */
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("/quran/staging/sw.js", { scope: "/quran/staging/" }).catch(function(){});
+  navigator.serviceWorker.register("/quran/staging/sw.js", { scope: "/quran/staging/", updateViaCache: "none" })
+    .then(function (reg) { try { reg.update(); } catch (e) {} })
+    .catch(function () {});
+  var swReloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", function () {
+    if (swReloaded) return;
+    swReloaded = true;
+    location.reload();
+  });
 }
 </script>
 </body>
