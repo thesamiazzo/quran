@@ -2,7 +2,7 @@
    Caches the whole app shell and the Quran text so reading works offline.
    Recitations are streamed from mp3quran.net and are deliberately not cached. */
 
-var VERSION = 'quran-v55.13';
+var VERSION = 'quran-v55.14';
 var SHELL = [
   './',
   'index.html',
@@ -38,6 +38,8 @@ var SHELL = [
   'fonts/plex-400-arabic.woff2',
   'fonts/plex-500-arabic.woff2',
   'fonts/plex-600-arabic.woff2',
+  'page1-frame-1421.svg',
+  'page2-frame-1421.svg',
   'fatiha-06.svg',
   'fatiha-medallion.svg',
   'icons/icon-192.png',
@@ -54,9 +56,13 @@ var SHELL = [
 ];
 
 self.addEventListener('install', function (event) {
+  // one file that fails must not cost the whole install: a reader with a weak
+  // connection would end up with no offline app at all because of a big frame
   event.waitUntil(
     caches.open(VERSION).then(function (cache) {
-      return cache.addAll(SHELL);
+      return Promise.all(SHELL.map(function (u) {
+        return cache.add(u).catch(function () { return null; });
+      }));
     }).then(function () { return self.skipWaiting(); })
   );
 });
