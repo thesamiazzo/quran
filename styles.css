@@ -897,15 +897,18 @@ html[data-theme="dark"] .m-band .m-carte { background: transparent; }
    ---------------------------------------------------------------------- */
 
 :root {
-  --tj-lazim: #b00160;
-  --tj-wajib: #e5017e;
-  --tj-jais: #d46f02;
-  --tj-tabii: #8d6901;
-  --tj-ikhfa: #01943f;
-  --tj-idgham: #6d6d6d;
-  --tj-silent: #6d6d6d;   /* the same grey: silent letters sit inside the idgham entry */
-  --tj-tafkhim: #016a93;
-  --tj-qalqalah: #01a0e3;
+  /* high-contrast set, chosen by Mohamed on 25 Dec 2026 (set B of three measured
+     options): every rule keeps its own hue and no pair of rules falls below
+     dE 24 in normal vision; see palettes/ in the build notes for the measurements. */
+  --tj-lazim: #5b0f6b;
+  --tj-wajib: #b3005e;
+  --tj-jais: #b34700;
+  --tj-tabii: #6b4a00;
+  --tj-ikhfa: #005c2e;
+  --tj-idgham: #4a4a4a;
+  --tj-silent: #4a4a4a;   /* the same grey: silent letters sit inside the idgham entry */
+  --tj-tafkhim: #003f63;
+  --tj-qalqalah: #00668f;
 }
 html[data-theme="dark"] {
   --tj-lazim: #e065ac;
