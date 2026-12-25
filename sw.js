@@ -2,7 +2,7 @@
    Caches the whole app shell and the Quran text so reading works offline.
    Recitations are streamed from mp3quran.net and are deliberately not cached. */
 
-var VERSION = 'quran-v55.10';
+var VERSION = 'quran-v55.11';
 var SHELL = [
   './',
   'index.html',
@@ -86,7 +86,45 @@ self.addEventListener('fetch', function (event) {
   var req = event.request;
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
-  if (url.origin !== location.origin) return;   // audio and anything off-origin: straight to the network
+  // A recitation he downloaded is already on his device: serve it from the app's
+  // own store instead of the network, so a reader with no connection hears what
+  // he downloaded rather than a player that looks alive and stays silent.
+  // A miss falls straight through to the network: a surah he never downloaded
+  // must still stream when there is a connection.
+  if (url.origin !== location.origin) {
+    if (/\.(mp3|m4a)$/i.test(url.pathname)) {
+      event.respondWith(
+        caches.open('quran-audio-v1').then(function (c) {
+          return c.match(req, { ignoreSearch: true }).then(function (hit) {
+            if (!hit) return fetch(req);
+            // an audio element asks in byte ranges and seeks by asking again
+            var range = req.headers.get('range');
+            if (!range) return hit;
+            return hit.blob().then(function (blob) {
+              var size = blob.size;
+              var m = /bytes=(\d*)-(\d*)/.exec(range) || [];
+              var start = m[1] ? parseInt(m[1], 10) : 0;
+              var end = m[2] ? parseInt(m[2], 10) : size - 1;
+              if (isNaN(start) || start < 0) start = 0;
+              if (isNaN(end) || end >= size) end = size - 1;
+              if (start > end) start = 0;
+              return new Response(blob.slice(start, end + 1), {
+                status: 206,
+                statusText: 'Partial Content',
+                headers: {
+                  'Content-Type': hit.headers.get('Content-Type') || 'audio/mpeg',
+                  'Content-Range': 'bytes ' + start + '-' + end + '/' + size,
+                  'Content-Length': String(end - start + 1),
+                  'Accept-Ranges': 'bytes'
+                }
+              });
+            });
+          });
+        }).catch(function () { return fetch(req); })
+      );
+    }
+    return;                                     // anything else off-origin: straight to the network
+  }
 
   if (req.mode === 'navigate' || NET_FIRST.test(url.pathname)) {
     event.respondWith(
