@@ -1357,6 +1357,7 @@
             '<a href="https://tanzil.net/trans/" target="_blank" rel="noopener">tanzil.net/trans</a>، ' +
             'وهو مصدرها الأصلي وشروط استخدامه تخصّ الاستخدام غير التجاري</li>' +
           '<li>الخطوط: Scheherazade New و IBM Plex Sans Arabic (رخصة SIL Open Font)</li>' +
+          '<li>الخطوط من مؤسسة القرآن — <span dir="ltr" style="display:inline-block;font-size:11.5px;color:var(--ink-faint)">Quran fonts provided by Quran Foundation</span></li>' +
         '</ul>' +
         '<p style="margin-top:10px;font-size:12.5px">' +
         'نص القرآن الكريم من مشروع تنزيل (tanzil.net) — يمكن استخدامه في أي موقع أو تطبيق بشرط ذكر المصدر ' +
@@ -4744,7 +4745,8 @@
   // من quran.com: أكواد لكل كلمة، وآخر رمز في الآية هو مدالية رقمها.
   // كل فشل هنا يُعلَن على الصفحة، ولا يرجع إلى المسار القديم صامتًا.
   function qcfUrl(pn) {
-    return 'https://static.qurancdn.com/fonts/quran/hafs/v2/woff2/p' + pn + '.woff2';
+    // الموضع الموثّق عند مزوّد الخطوط (Quran Foundation)، لا المضيف القديم
+    return 'https://verses.quran.foundation/fonts/quran/hafs/v2/woff2/p' + pn + '.woff2';
   }
   function qcfKickCodes() {
     if (state.qcodes || state.qcfErr) return;
