@@ -2781,8 +2781,7 @@
       // وضع المصحف يحتاج خط الصفحة على الجهاز: لا نُدخله صفحةً لا تستطيع
       // الرسم. زرٌّ يقول ذلك أصدق من صفحة فارغة.
       if (want === 'mushaf' && !navigator.onLine && state.qfonts[state.page] !== 'ok') {
-        var st = document.querySelector('.qcf-state');
-        if (st) st.textContent = '· خط هذه الصفحة غير محفوظ على جهازك بعد — افتحها مرة وأنت متصل';
+        qcfSay('· خط هذه الصفحة غير محفوظ على جهازك بعد — افتحها مرة وأنت متصل');
         return;
       }
       var keepY = window.scrollY || 0;
@@ -4587,11 +4586,20 @@
     var tab = document.getElementById('tabbar');
     var r = host.getBoundingClientRect();
     var bottom = tab ? Math.min(window.innerHeight, tab.getBoundingClientRect().top) : window.innerHeight;
-    // سطر الحالة تحت الصفحة يأخذ ارتفاعه من المساحة، وإلا جلس على الشريط
+    // سطر حالة الخط، حين يكون له كلام، يأخذ ارتفاعه كله من المساحة وإلا جلس
+    // على الشريط. وحين يصمت لا يحجز شيئًا: يُحسب فقط ما نزل من محتواه تحت
+    // الشريط (حشو السطر وحده لا يُحسب)، فتستعيد الصفحة عرضها كاملًا ويبقى
+    // رقم الصفحة وزرّ الوضع ظاهرين.
     var st = document.querySelector('.pg-status');
-    var stH = 0;
-    if (st) { var sr = st.getBoundingClientRect(); if (sr.height > 0 && sr.top >= r.top) stH = sr.height; }
-    var avail = bottom - r.top - stH - 8;
+    var qs = document.querySelector('.qcf-state');
+    var reserve = 0;
+    if (st) {
+      var sr = st.getBoundingClientRect();
+      // الحشو السفلي للسطر لا يُحجز: لا شيء يُقرأ فيه. ما فوقه يُحجز، فيبقى
+      // رقم الصفحة وزرّ الوضع وشريط الانتقال كلها فوق الشريط لا تحته.
+      if (sr.height > 0 && sr.top >= r.top) reserve = Math.max(0, sr.height - 12);
+    }
+    var avail = bottom - r.top - reserve - 8;
     if (avail < 160 || r.height <= avail + 1) return;
     var k = avail / r.height;
     host.style.transformOrigin = 'top center';
@@ -4776,6 +4784,8 @@
       document.fonts.add(loaded);
       state.qfonts[pn] = 'ok';
       if (state.qcf && state.page === pn) renderRead();
+      // بعد أن يصير الخط محفوظًا يعود السطر صامتًا وتستعيد الصفحة عرضها
+      setTimeout(function () { if (state.qcf && state.page === pn) qcfState(pn); }, 1400);
     }).catch(function (e) {
       state.qfonts[pn] = 'error';
       state.qcfErr = 'خط الصفحة ' + pn + ' لم يُحمّل من ' + qcfUrl(pn) + ' — ' +
@@ -4795,18 +4805,35 @@
   }
   // هل خط هذه الصفحة محفوظ على الجهاز؟ القارئ له حق أن يعرف قبل أن ينقطع
   // الاتصال، لا أن يكتشف ذلك في المصعد
-  function qcfState(pn) {
+  // السطر لا يأخذ من الصفحة إلا حين يكون له ما يقوله. الخبر السار — الخط
+  // محفوظ — لا يستحق سطرًا دائمًا يضيّق الصفحة ٣٥ بكسل إلى الأبد، فلا يُقال
+  // شيء أصلًا في هذه الحالة، وتستعيد الصفحة عرضها. وكل ما يحتاج من القارئ
+  // فعلًا، أو تحذيرًا، يبقى ظاهرًا دائمًا ولا يُخفى أبدًا.
+  function qcfSay(txt) {
     var box = document.querySelector('.pg-status'); if (!box) return;
-    var old = box.querySelector('.qcf-state'); if (old) old.parentNode.removeChild(old);
-    var sp = document.createElement('span');
-    sp.className = 'qcf-state';
-    sp.style.cssText = 'margin-inline-start:10px;opacity:.85';
-    sp.textContent = '· جارٍ فحص حفظ الخط…';
-    box.appendChild(sp);
-    if (!window.caches) { sp.textContent = '· الخط يُحمّل من الشبكة'; return; }
+    var sp = box.querySelector('.qcf-state');
+    if (!sp) {
+      sp = document.createElement('span');
+      sp.className = 'qcf-state';
+      sp.style.cssText = 'margin-inline-start:10px;opacity:.85';
+      box.appendChild(sp);
+      fitHeight();
+    }
+    sp.textContent = txt;
+  }
+  function qcfQuiet() {
+    var box = document.querySelector('.pg-status'); if (!box) return;
+    var sp = box.querySelector('.qcf-state');
+    if (sp) { sp.parentNode.removeChild(sp); fitHeight(); }
+  }
+  function qcfState(pn) {
+    if (!document.querySelector('.pg-status')) return;
+    qcfQuiet();
+    if (!window.caches) { qcfSay('· الخط يُحمّل من الشبكة'); return; }
     caches.match(qcfUrl(pn)).then(function (hit) {
-      sp.textContent = hit ? '· خط الصفحة محفوظ للعمل دون اتصال' : '· خط الصفحة غير محفوظ بعد';
-    }).catch(function () { sp.textContent = '· تعذّر فحص حفظ الخط'; });
+      // محفوظ: لا شيء يُقال، والصفحة تأخذ عرضها كاملًا
+      if (hit) qcfQuiet(); else qcfSay('· خط الصفحة غير محفوظ بعد');
+    }).catch(function () { qcfSay('· تعذّر فحص حفظ الخط'); });
   }
 
   function qcfLinesHTML(pn, lines) {
