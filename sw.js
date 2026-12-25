@@ -2,7 +2,7 @@
    Caches the whole app shell and the Quran text so reading works offline.
    Recitations are streamed from mp3quran.net and are deliberately not cached. */
 
-var VERSION = 'quran-v55.16';
+var VERSION = 'quran-v55.17';
 var SHELL = [
   './',
   'index.html',
@@ -84,6 +84,12 @@ self.addEventListener('activate', function (event) {
 });
 
 // reads always come from this build's own cache, so an older cache can never win
+function putDoc(res) {
+  if (!res || !res.ok) return;
+  var copy = res.clone();
+  caches.open(VERSION).then(function (c) { c.put(new Request('index.html'), copy); }).catch(function () {});
+}
+
 function cacheMatch(req) {
   return caches.open(VERSION).then(function (c) { return c.match(req, { ignoreSearch: true }); })
     .catch(function () { return null; });
@@ -145,16 +151,35 @@ self.addEventListener('fetch', function (event) {
   }
 
   if (req.mode === 'navigate' || NET_FIRST.test(url.pathname)) {
-    event.respondWith(
-      fetch(req).then(function (res) { put(req, res); return res; })
-        .catch(function () {
-          return cacheMatch(req).then(function (hit) {
-            if (hit) return hit;
-            if (req.mode === 'navigate') return cacheMatch('index.html');
-            return new Response('', { status: 504, statusText: 'offline' });
-          });
-        })
-    );
+    event.respondWith(new Promise(function (resolve) {
+      var settled = false;
+      function give(hit) {
+        if (settled) return;
+        settled = true;
+        resolve(hit || new Response('', { status: 504, statusText: 'offline' }));
+      }
+      function fromCache() {
+        return cacheMatch(req).then(function (hit) {
+          return hit || (req.mode === 'navigate' ? cacheMatch('index.html') : null);
+        });
+      }
+      // a slow network must not hold the reader: fall back to the stored page
+      var timer = setTimeout(function () { fromCache().then(give); }, 3000);
+      fetch(req).then(function (res) {
+        clearTimeout(timer);
+        put(req, res);
+        // the document is stored under a stable name too: a navigation carries a
+        // query string, and a cache key with a query never matches the next open,
+        // so the offline page used to stay one build behind for ever
+        if (req.mode === 'navigate') putDoc(res);
+        if (settled) return;
+        settled = true;
+        resolve(res);
+      }).catch(function () {
+        clearTimeout(timer);
+        fromCache().then(give);
+      });
+    }));
     return;
   }
 
