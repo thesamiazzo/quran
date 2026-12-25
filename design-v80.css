@@ -305,7 +305,7 @@ html[data-theme="dark"] .keydrawer .kd-pin, html[data-theme="dark"] .keydrawer .
 }
 .m-page .m-frame::after { inset: 3px; border: 1px solid var(--gold-line); }
 .m-page .m-inner {
-  inset: 6.9% 7.2% 7.2% 7.2%;
+  inset: 7.2%;
   border: 0;
   padding: 0 1.2% .3%;
 }
@@ -667,13 +667,15 @@ html[data-theme="dark"] .m-page.m-print .pr-plaque { color: #e8dfc8; }
   /* الحقل مقيس من صورة المطبوع نفسها لا من حساب: النص يبدأ عند ١٢٫٤٪ من
      ارتفاع الصفحة وينتهي عند ٨٨٫٥٪، وعرضه ٧٨٫٩٪ من عرض الصفحة. ونسب
      .m-inner: عرضه ٨٥٫٣٪ وارتفاعه ٨٥٫٧٪ وأعلىه ٧٪ من الصفحة. */
-  left: 0;
-  top: 6.3%;
+  /* الحقل نفسه بعرضه المطبوع (٩٢٫٥٪ من الداخل = ٧٨٫٩٪ من الصفحة)، لكنه موسَّط
+     في البرواز: يساره = يمينه، وفوقه = تحته. لا إزاحة زوجية/فردية بعد اليوم. */
+  left: 3.75%;
+  top: 5.6%;
   width: 92.5%;
   height: 88.8%;
   padding: 0;
 }
-.m-page.m-verso:not(.m-print) .m-lines { left: 7.5%; }
+.m-page.m-verso:not(.m-print) .m-lines { left: 3.75%; }
 
 /* شريط اسم السورة في المطبوع أسفل آخر سطر من الصفحة التي تسبق السورة،
    خارج صفوف النص الخمسة عشر: يأخذ مكانه في الهامش السفلي ولا يأكل سطرًا. */
