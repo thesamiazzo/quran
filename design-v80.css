@@ -738,3 +738,13 @@ html[data-theme="dark"] .m-page.m-print .pr-plaque { color: #e8dfc8; }
   .m-page { width: auto !important; height: calc(100vh - 132px); max-height: none; }
   .m-page.m-print { width: auto !important; height: calc(100vh - 132px); }
 }
+
+/* ---------- سكيلتون الصفحة قبل وصول خطّها ----------
+   أشرطة بلون الورق نفسه، مش أبيض: فرق بسيط عن خلفية الصفحة في الوضعين.
+   العرض صريح لأن .m-ln صندوق flex والـspan الفارغ عرضه صفر. */
+.m-ln .m-skel {
+  display: block; flex: 0 0 auto;
+  height: 8px; border-radius: 4px;
+  background: #e8e3d6;
+}
+html[data-theme="dark"] .m-ln .m-skel { background: #1e2723; }
