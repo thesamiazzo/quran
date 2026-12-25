@@ -2,7 +2,7 @@
    Caches the whole app shell and the Quran text so reading works offline.
    Recitations are streamed from mp3quran.net and are deliberately not cached. */
 
-var VERSION = 'quran-v55.17';
+var VERSION = 'quran-v55.18';
 var SHELL = [
   './',
   'index.html',
@@ -61,7 +61,7 @@ self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(VERSION).then(function (cache) {
       return Promise.all(SHELL.map(function (u) {
-        return cache.add(u).catch(function () { return null; });
+        return cache.add(new Request(u, { cache: 'reload' })).catch(function () { return null; });
       }));
     }).then(function () { return self.skipWaiting(); })
   );
@@ -165,7 +165,9 @@ self.addEventListener('fetch', function (event) {
       }
       // a slow network must not hold the reader: fall back to the stored page
       var timer = setTimeout(function () { fromCache().then(give); }, 3000);
-      fetch(req).then(function (res) {
+      // revalidate the document: a stored copy in the browser's own HTTP cache
+      // is how the offline page stayed one build behind
+      fetch(req, { cache: 'no-cache' }).then(function (res) {
         clearTimeout(timer);
         put(req, res);
         // the document is stored under a stable name too: a navigation carries a
