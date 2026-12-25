@@ -2,7 +2,7 @@
    Caches the whole app shell and the Quran text so reading works offline.
    Recitations are streamed from mp3quran.net and are deliberately not cached. */
 
-var VERSION = 'quran-v55.31';
+var VERSION = 'quran-v55.32';
 var SHELL = [
   './',
   'index.html',
@@ -13,7 +13,7 @@ var SHELL = [
   'design-v80.css',
   'size.css',
   'ahzab.css',
-  'app-50-53.js',
+  'app-50-54.js',
   'download-v4.js',
   'manifest.webmanifest',
   'data/quran.json',
@@ -116,6 +116,21 @@ self.addEventListener('fetch', function (event) {
   // A miss falls straight through to the network: a surah he never downloaded
   // must still stream when there is a connection.
   if (url.origin !== location.origin) {
+    // خط الصفحة من المطبوع: يُحفظ عند أول فتح، ثم يُقدَّم من الجهاز بلا شبكة
+    if (/\/fonts\/quran\/hafs\/v2\/woff2\/p\d+\.woff2$/i.test(url.pathname)) {
+      event.respondWith(
+        caches.open('quran-qcf-fonts').then(function (c) {
+          return c.match(req).then(function (hit) {
+            if (hit) return hit;
+            return fetch(req).then(function (res) {
+              if (res && res.ok) c.put(req, res.clone());
+              return res;
+            });
+          });
+        }).catch(function () { return fetch(req); })
+      );
+      return;
+    }
     if (/\.(mp3|m4a)$/i.test(url.pathname)) {
       event.respondWith(
         caches.open('quran-audio-v1').then(function (c) {
