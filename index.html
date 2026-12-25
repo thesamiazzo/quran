@@ -71,7 +71,7 @@
 
 <audio id="audio" preload="metadata"></audio>
 
-<script src="/quran/app-50-64.js?v=1"></script>
+<script src="/quran/app-50-65.js?v=2"></script>
 <script src="/quran/download-v4.js?v=1"></script>
 <script>
 /* The staging page must show the staging build on the first visit, even when
@@ -96,6 +96,9 @@ if ("serviceWorker" in navigator) {
     if (!m) return;
     var el = document.querySelector('.ps-c');
     if (!el) return;
+    /* التطبيق نفسه يكتب الصفحة والجزء معًا. هذا السطر شبكة أمان لما يُبنى
+       الشريط قبل أن يُعرف رقم الصفحة — فلا يمحو ما كتبه التطبيق. */
+    if (el.textContent.indexOf('الجزء') >= 0) return;
     var want = 'صفحة ' + ar(+m[1]);
     if (el.textContent !== want) el.textContent = want;
     var rail = document.querySelector('.pg-rail');
