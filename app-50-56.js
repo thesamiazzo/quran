@@ -4579,7 +4579,6 @@
   // الحبر، فالهندسة كما هي — الصفحة كلها تُعرض أصغر لتدخل الشاشة.
   // على الهاتف لا يتغيّر شيء.
   function fitHeight() {
-    if (window.innerWidth < 760) return;
     var host = document.querySelector('.pg-wrap .m-page');
     if (!host) return;
     host.style.transform = '';
@@ -4588,7 +4587,11 @@
     var tab = document.getElementById('tabbar');
     var r = host.getBoundingClientRect();
     var bottom = tab ? Math.min(window.innerHeight, tab.getBoundingClientRect().top) : window.innerHeight;
-    var avail = bottom - r.top - 8;
+    // سطر الحالة تحت الصفحة يأخذ ارتفاعه من المساحة، وإلا جلس على الشريط
+    var st = document.querySelector('.pg-status');
+    var stH = 0;
+    if (st) { var sr = st.getBoundingClientRect(); if (sr.height > 0 && sr.top >= r.top) stH = sr.height; }
+    var avail = bottom - r.top - stH - 8;
     if (avail < 160 || r.height <= avail + 1) return;
     var k = avail / r.height;
     host.style.transformOrigin = 'top center';
