@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>المصحف</title>
+<meta name="description" content="قرآن كريم كامل: قراءة، تلاوة بعدة قراء، علامات، وعمل دون إنترنت للنص. بلا إعلانات ولا تتبع.">
+<meta name="theme-color" content="#f8f5ed">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="المصحف">
+<link rel="manifest" href="/quran/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/quran/icons/icon-180.png">
+<link rel="apple-touch-icon" sizes="167x167" href="/quran/icons/icon-167.png">
+<link rel="apple-touch-icon" sizes="152x152" href="/quran/icons/icon-152.png">
+<link rel="apple-touch-icon" sizes="120x120" href="/quran/icons/icon-120.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/quran/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/quran/icons/favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/quran/icons/icon-192.png">
+<link rel="stylesheet" href="/quran/styles.css">
+<link rel="stylesheet" href="/quran/size.css">
+<link rel="stylesheet" href="/quran/ahzab.css">
+<link rel="stylesheet" href="/quran/design-v80.css?v=80">
+
+</head>
+<body>
+
+<div id="app">
+  <header id="topbar">
+    <div class="tb-grow">
+      <div class="tb-title" id="tb-title">المصحف</div>
+      <div class="tb-sub" id="tb-sub"></div>
+    </div>
+    <div id="tb-actions" style="display:flex;gap:2px"></div>
+  </header>
+
+  <main id="view"></main>
+</div>
+
+<div id="player" aria-live="polite">
+  <div class="pl-top">
+    <div class="pl-info">
+      <div class="pl-title" id="pl-title"></div>
+      <div class="pl-sub"><span id="pl-sub"></span> · <button type="button" id="pl-reciter"></button></div>
+    </div>
+    <div class="pl-controls">
+      <button class="pl-btn" type="button" id="pl-repeat" aria-label="التكرار" aria-pressed="false"></button>
+      <button class="pl-btn" type="button" id="pl-prev" aria-label="الآية السابقة">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20" fill="currentColor" stroke="none"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+      </button>
+      <button class="pl-btn primary" type="button" id="pl-toggle" aria-label="تشغيل">
+        <svg viewBox="0 0 24 24" id="pl-icon"><polygon points="7 4 19 12 7 20 7 4" fill="currentColor"/></svg>
+      </button>
+      <button class="pl-btn" type="button" id="pl-next" aria-label="الآية التالية">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4" fill="currentColor" stroke="none"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+      </button>
+      <button class="pl-btn" type="button" id="pl-close" aria-label="إيقاف">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="pl-bar"><div class="pl-track"><span id="pl-progress"></span></div><em id="pl-rep-note"></em></div>
+</div>
+
+<nav id="tabbar">
+<button class="tab active" type="button" data-tab="surahs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H19v3H6.5A2.5 2.5 0 0 1 4 20.5z"/></svg><span>المصحف</span></button>
+<button class="tab" type="button" data-tab="index"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3"/><circle cx="4.5" cy="12" r="1.3"/><circle cx="4.5" cy="18" r="1.3"/></svg><span>الفهرس</span></button>
+<button class="tab" type="button" data-tab="listen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="13" width="4" height="7" rx="2"/><rect x="17.5" y="13" width="4" height="7" rx="2"/></svg><span>الاستماع</span></button>
+<button class="tab" type="button" data-tab="more"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><span>المزيد</span></button>
+</nav>
+
+<audio id="audio" preload="metadata"></audio>
+
+<script src="/quran/app-50-18.js?v=1"></script>
+<script src="/quran/download-v4.js?v=1"></script>
+<script>
+/* The staging page must show the staging build on the first visit, even when
+   the live worker at /quran/ is already installed and controls this page, and
+   even when the browser still holds an older copy of these files. So: the
+   staging worker is asked to update, it takes control immediately when it
+   activates, and the page reloads once at that moment. The reload happens
+   once per worker change and cannot loop. */
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/quran/sw.js", { scope: "/quran/", updateViaCache: "none" })
+    .then(function (reg) { try { reg.update(); } catch (e) {} })
+    .catch(function () {});
+}
+</script>
+<script>
+/* رقم الصفحة تحت الورقة: يُصحَّح عند كل تنقّل داخل التطبيق، لأن الشريط
+   يُبنى أحيانًا قبل أن يُعرف رقم الصفحة فيقرأ صفرًا */
+(function () {
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function fix() {
+    var m = (location.hash || '').match(/page\/(\d+)/);
+    if (!m) return;
+    var el = document.querySelector('.ps-c');
+    if (!el) return;
+    var want = 'صفحة ' + ar(+m[1]);
+    if (el.textContent !== want) el.textContent = want;
+    var rail = document.querySelector('.pg-rail');
+    if (rail && +rail.value !== +m[1]) rail.value = +m[1];
+  }
+  setInterval(fix, 400);
+  window.addEventListener('hashchange', function () { setTimeout(fix, 60); });
+  document.addEventListener('DOMContentLoaded', fix);
+})();
+</script>
+</body>
+</html>
