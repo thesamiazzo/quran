@@ -911,15 +911,17 @@ html[data-theme="dark"] .m-band .m-carte { background: transparent; }
   --tj-qalqalah: #00668f;
 }
 html[data-theme="dark"] {
-  --tj-lazim: #e065ac;
-  --tj-wajib: #ff8ec8;
-  --tj-jais: #ffa04d;
-  --tj-tabii: #ffd24a;
-  --tj-ikhfa: #35b871;
-  --tj-idgham: #b4b4b4;
-  --tj-silent: #b4b4b4;
-  --tj-tafkhim: #3fa8cc;
-  --tj-qalqalah: #56d0ff;
+  /* الوضع الليلي: نفس الأصباغ بنفس درجاتها، مخفَّضة الإضاءة والتشبّع حتى
+     تجلس على الأرضية الداكنة بدل أن توهج عليها. لا يتغيّر أيّ لون إلى لون آخر. */
+  --tj-lazim: #b0558a;
+  --tj-wajib: #cc6ea0;
+  --tj-jais: #cc8040;
+  --tj-tabii: #ccaa3d;
+  --tj-ikhfa: #2c8f5b;
+  --tj-idgham: #8f8f8f;
+  --tj-silent: #8f8f8f;
+  --tj-tafkhim: #3287a3;
+  --tj-qalqalah: #3fa6cc;
 }
 
 .reading.tj-on .ayah { line-height: 2.25; }
