@@ -784,3 +784,27 @@ html[data-theme="dark"] .m-ln .m-skel { background: #1e2723; }
   text-align: center;
   padding: 8px 16px 2px;
 }
+
+/* اسم الموضع في قائمة العلامات، وحقل كتابته */
+.mark-row .mark-name {
+  font-family: var(--ui);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 2px;
+}
+.sheet-note .name-in {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  font-family: var(--ui);
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink);
+  background: var(--paper-2, #faf8f2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  text-align: right;
+  direction: rtl;
+}
