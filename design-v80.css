@@ -28,6 +28,17 @@
 
 /* ---------- the page at full width: the mushaf text at its largest step ---------- */
 #view.reading.page-mode { padding: 2px 2px 96px; }
+/* الأزرار الثلاثة في وضع الآيات: شريط ثابت فوق شريط التنقّل والمشغّل.
+   في التدفّق كانت تخرج من الشاشة مع أول تمرير إلى الآية، فيقول القارئ
+   «الأزرار اختفت». */
+.mode-row {
+  position: fixed; left: 0; right: 0; z-index: 8;
+  bottom: calc(64px + env(safe-area-inset-bottom) + var(--player-h, 0px));
+  display: flex; gap: 6px; align-items: center; justify-content: center;
+  padding: 7px 10px; background: var(--paper);
+  border-top: 1px solid var(--line);
+}
+.mode-row .ps-db { font-size: 12px; }
 #view.reading.page-mode .m-page { margin: 0; }
 .pg-wrap { position: relative; overflow: hidden; touch-action: pan-y; }
 .pg-wrap .m-page { will-change: transform; }
