@@ -2,7 +2,7 @@
    Caches the whole app shell and the Quran text so reading works offline.
    Recitations are streamed from mp3quran.net and are deliberately not cached. */
 
-var VERSION = 'quran-v57.8';
+var VERSION = 'quran-v57.9';
 var SHELL = [
   './',
   'index.html',
@@ -13,7 +13,7 @@ var SHELL = [
   'design-v80.css',
   'size.css',
   'ahzab.css',
-  'app-50-129.js',
+  'app-50-130.js',
   'download-v4.js',
   'manifest.webmanifest',
   'data/quran.json',
@@ -33,6 +33,7 @@ var SHELL = [
   'data/tafkhim-print-1421.json',
   'data/tajweed-print-1421.json',
   'data/nawawi.json',
+  'data/riyad.json',
   'data/ruqya-v2.json',
   'sira.json',
   'fonts/quran-scheherazade.woff2',
