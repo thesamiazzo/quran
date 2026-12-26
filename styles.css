@@ -1863,3 +1863,9 @@ a.lib-tile { text-decoration: none; color: inherit; }
 .rb-mode[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
 .rb-mode[aria-pressed="true"] .rb-ico svg { stroke: var(--accent); }
 /* (٥) كارتوشات الهامش أعلى الصفحة: أكبر وأوضح */
+
+/* (ورد اليوم) بطاقة هادئة على الشاشة الأولى */
+.ward-card { display: flex; align-items: center; gap: 10px; margin: 0 14px 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.ward-card.done { background: var(--accent-soft); border-color: var(--accent-soft); }
+.ward-tick { color: var(--accent); font-weight: 700; }
+.ward-go { border: 0; background: var(--accent); color: #fff; font: inherit; font-size: 13px; padding: 7px 12px; border-radius: 999px; cursor: pointer; }
