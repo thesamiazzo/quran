@@ -1263,6 +1263,9 @@ html[data-theme="dark"] .hh-num { color: #0b120e; }
   font-family: var(--ui);
   font-size: 17px; line-height: 2.2; direction: rtl;
 }
+.sep-star { color: var(--gold); opacity: .5; margin: 0 .18em; font-size: 0.9em; }
+/* the old footnote mark: nothing renders it now, kept so an old cached bundle
+   does not lose its styling */
 .fn-mark { font-size: 0.62em; color: var(--gold); vertical-align: super; opacity: .75; }
 .hisn-src {
   margin: 8px 0 0;
