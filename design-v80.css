@@ -55,7 +55,14 @@
 
 /* ---------- the position line and its rail ---------- */
 .pg-status {
-  position: relative;
+  /* سطر الموضع وأزرار الأوضاع يجلسان فوق شريط التنقّل والمشغّل، لا تحتهما:
+     كان اللمس على «تجويد» يُرفض لأن الشريط هو العنصر الأعلى عند تلك النقطة.
+     sticky تُبقيه مرئيًا فوقهما أثناء تمرير الصفحة، و--player-h ارتفاع
+     المشغّل المقيس. */
+  position: sticky;
+  bottom: calc(64px + env(safe-area-inset-bottom) + var(--player-h, 0px));
+  background: var(--paper);
+  z-index: 6;
   display: flex; align-items: flex-end; justify-content: center;
   flex-wrap: wrap; row-gap: 2px;
   gap: 8px;
