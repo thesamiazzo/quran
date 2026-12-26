@@ -748,3 +748,13 @@ html[data-theme="dark"] .m-page.m-print .pr-plaque { color: #e8dfc8; }
   background: #e8e3d6;
 }
 html[data-theme="dark"] .m-ln .m-skel { background: #1e2723; }
+
+/* (٦) أسهم الصفحة ظاهرة دائمًا: على الهاتف لا يوجد hover ليكتشفها القارئ */
+.pg-status .ps-arrow { opacity: .9; transform: none; pointer-events: auto; }
+
+/* (٩) صف تحكّم حقيقي في شريط الاستماع: السابق/التالي/الإيقاف/التكرار */
+.pl-controls { display: flex; align-items: center; gap: 2px; }
+.pl-sub { display: none; }
+.pl-bar { gap: 4px; }
+.pl-btn { min-width: 34px; min-height: 34px; display: inline-flex; align-items: center; justify-content: center; }
+#player.slim .pl-controls { display: flex; align-items: center; gap: 2px; }
