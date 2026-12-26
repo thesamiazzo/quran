@@ -68,6 +68,75 @@ self.addEventListener('install', function (event) {
     }).then(function () { return self.skipWaiting(); })
   );
 });
+   Caches the whole app shell and the Quran text so reading works offline.
+   Recitations are streamed from mp3quran.net and are deliberately not cached. */
+
+var VERSION = 'quran-v60.1';
+var SHELL = [
+  './',
+  'index.html',
+  'privacy.html',
+  'terms.html',
+  'sources.html',
+  'styles.css',
+  'design-v80.css',
+  'size.css',
+  'ahzab.css',
+  'app-50-143.js',
+  'download-v4.js',
+  'manifest.webmanifest',
+  'data/quran.json',
+  'data/quran-print-1421.json',
+  'data/ahzab.json',
+  'data/tajweed.json',
+  'data/pages.json',
+  'data/mushaf-v1421j.json',
+  'data/tafkhim.json',
+  'adhkar.json',
+  'qisas.json',
+  'intro.json',
+  'answers.json',
+  'data/hisn-v2.json',
+  'data/istighfar.json',
+  'data/source-gaps.json',
+  'data/tafkhim-print-1421.json',
+  'data/tajweed-print-1421.json',
+  'data/nawawi.json',
+  'data/riyad.json',
+  'data/ruqya-v2.json',
+  'sira.json',
+  'fonts/quran-scheherazade.woff2',
+  'fonts/plex-400-arabic.woff2',
+  'fonts/plex-500-arabic.woff2',
+  'fonts/plex-600-arabic.woff2',
+  'page1-frame-1421.svg',
+  'page2-frame-1421.svg',
+  'fatiha-06.svg',
+  'fatiha-medallion.svg',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'icons/icon-180.png',
+  'icons/icon-167.png',
+  'icons/icon-152.png',
+  'icons/icon-120.png',
+  'icons/favicon-32.png',
+  'icons/favicon-16.png',
+  'icons/icon-maskable-512.png',
+  'audio/adhan.mp3',
+  'adhan-2.mp3'
+];
+
+self.addEventListener('install', function (event) {
+  // one file that fails must not cost the whole install: a reader with a weak
+  // connection would end up with no offline app at all because of a big frame
+  event.waitUntil(
+    caches.open(VERSION).then(function (cache) {
+      return Promise.all(SHELL.map(function (u) {
+        return cache.add(new Request(u, { cache: 'reload' })).catch(function () { return null; });
+      }));
+    }).then(function () { return self.skipWaiting(); })
+  );
+});
 
 self.addEventListener('activate', function (event) {
   event.waitUntil(
