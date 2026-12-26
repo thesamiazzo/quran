@@ -627,7 +627,10 @@ html[data-theme="dark"] .m-page.m-print .pg-art { filter: invert(.88) hue-rotate
   top: 50.321%;
   display: flex; flex-direction: column; justify-content: center;
   /* حجم واحد للصفحتين معًا: أصغر ما يلزم ليدخل أطول سطر في صفحة ٢ */
-  font-size: calc(var(--pgw) * .0192);
+  /* ٢٫١٧٪ = المقاس الذي يجعل أطول سطر في صفحة ٢ يملأ لوحتها (قيس: ١٤١ من
+     ١٦١ عند ٧٫٤٨٨px على ٣٩٠ ← ٨٫٥٥px، و١٣٢ من ١٤٨ عند ٣٦٠ ← ٧٫٧٥px).
+     كان ١٫٩٢٪، أي ٨٨٪ من هذا، فبقي النصّ أصغر من لوحته. */
+  font-size: calc(var(--pgw) * .0217);
   line-height: 2.4;
   padding: 0;
 }
