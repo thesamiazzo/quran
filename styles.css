@@ -913,7 +913,7 @@ html[data-theme="dark"] .m-band .m-carte { background: transparent; }
 html[data-theme="dark"] {
   /* الوضع الليلي: نفس الأصباغ بنفس درجاتها، مخفَّضة الإضاءة والتشبّع حتى
      تجلس على الأرضية الداكنة بدل أن توهج عليها. لا يتغيّر أيّ لون إلى لون آخر. */
-  --tj-lazim: #b0558a;
+  --tj-lazim: #a96c90;   /* رُفع حتى ٤٫٦١:١ على أرضية الليل #0e1512، والحرف نفسه: ٣٢٥° */
   --tj-wajib: #cc6ea0;
   --tj-jais: #cc8040;
   --tj-tabii: #ccaa3d;
