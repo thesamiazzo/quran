@@ -2079,3 +2079,53 @@ html[data-theme="dark"] {
   border: 1px solid #e9c37a; border-radius: 10px;
 }
 html[data-theme="dark"] .athar-draft { color: #f3d9a4; background: #2a2013; border-color: #5c4620; }
+
+/* ---------- سنرحل ويبقى الأثر: الباب (السِّيَر + البطاقات) ---------- */
+.athar-hub { margin: 16px 14px 0; }
+.athar-hub-h { margin: 0 2px 8px; font-size: 13px; font-weight: 700; color: var(--athar-num); }
+.athar-figs { display: flex; flex-direction: column; gap: 8px; }
+.athar-fig {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 12px; font: inherit; text-align: right; color: var(--ink);
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+}
+.athar-fig:active { background: var(--paper-2, #f1ece0); }
+.athar-fig-n {
+  flex: 0 0 24px; height: 24px; display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: var(--athar-num);
+  background: var(--athar-kind-bg); border-radius: 999px;
+}
+.athar-fig-t { flex: 1 1 auto; min-width: 0; font-size: 15px; font-weight: 600; line-height: 1.6; }
+.athar-fig-s { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 400; color: var(--ink-faint); }
+.athar-empty {
+  margin: 0; padding: 14px;
+  font-size: 13.5px; line-height: 1.95; color: var(--ink-faint);
+  background: var(--card); border: 1px dashed var(--line); border-radius: 14px;
+}
+
+/* ---------- صفحة السيرة: قراءة دقائق، لا نظرة ---------- */
+.bio { max-width: 40em; margin: 0 auto; padding: 18px 18px 34px; }
+.bio-head { padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--gold-soft, #d9c9a3); }
+.bio-name { margin: 0; font-size: 24px; line-height: 1.55; font-weight: 700; color: var(--ink); }
+.bio-epi { margin: 5px 0 0; font-size: 14px; line-height: 1.7; color: var(--athar-num); }
+.bio-years { margin: 3px 0 0; font-size: 12.5px; color: var(--ink-faint); }
+.bio-open { margin: 0 0 18px; font-size: 17px; line-height: 2.05; color: var(--ink); }
+.bio-sec { margin: 0; }
+.bio-h { margin: 22px 0 8px; font-size: 16px; font-weight: 700; line-height: 1.6; color: var(--athar-num); }
+.bio-p { margin: 0 0 12px; font-size: 17px; line-height: 2.1; color: var(--ink); }
+.bio-src { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.8; color: var(--ink-faint); }
+.bio-close {
+  margin: 26px 0 6px; padding-top: 14px;
+  border-top: 1px solid var(--gold-soft, #d9c9a3);
+  font-size: 17px; font-weight: 700; line-height: 1.9; color: var(--athar-num); text-align: center;
+}
+.bio-nav { display: flex; gap: 8px; margin-top: 22px; }
+.bio-nav-b {
+  flex: 1 1 0; padding: 12px 10px; font: inherit; font-size: 13.5px; line-height: 1.6;
+  color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+}
+.bio-prog {
+  position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 60;
+  background: var(--athar-rule); transform-origin: right center; transform: scaleX(0);
+  transition: transform .08s linear;
+}
