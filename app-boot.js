@@ -5,7 +5,7 @@
    وسطر الانتظار الذي يسمّي الصفحة من العنوان يعيش في index.html قبل هذا
    الملف، فيظهر أثناء التحميل كما هو. */
 (function () {
-  var WANT = 'app-50-198.js';
+  var WANT = 'app-50-199.js';
   window.__APP_FAILED__ = false;
   document.write('<script src="/quran/' + WANT + '?v=1" onerror="window.__APP_FAILED__=true"><\/script>');
 })();
