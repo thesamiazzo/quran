@@ -1994,3 +1994,88 @@ html[data-theme="dark"] .pg-wrap .m-page .m-frame::after { border-color: #a67c2e
 /* حاشية «متأخر عن وردك» ليلًا: نصّها من ذهب الليل، لا الذهب الغامق */
 html[data-theme="dark"] .ward-late { color: var(--gold); background: rgba(200, 169, 79, .10); border-color: rgba(200, 169, 79, .38); }
 html[data-theme="dark"] .ward-late:active { background: rgba(200, 169, 79, .18); }
+
+/* ---------- سنرحل ويبقى الأثر: بطاقات المعرفة ----------
+   بطاقة واحدة = عنوان ونوع، وبنودٌ مرقّمة بالعربي، ومرجعٌ تحت كل بند،
+   وسطر تنبيه على وجه البطاقة متى كان الحكم «منسوبًا».
+   كل لون هنا متغيّر واحد يُضبط من :root، حتى لا يتفرّق اللون في قواعد. */
+:root {
+  --athar-rule: var(--gold, #a67c2e);
+  --athar-num: var(--gold-d, #8a6423);
+  --athar-note-bg: #fdf6e3;
+  --athar-note-line: #d9b96a;
+  --athar-note-ink: #4a3a12;
+  --athar-kind-ink: #4a5a51;
+  --athar-kind-bg: #eee9dc;
+}
+html[data-theme="dark"] {
+  --athar-note-bg: #241f12;
+  --athar-note-line: #6b5426;
+  --athar-note-ink: #efe3c6;
+  --athar-kind-ink: #a7b0a6;
+  --athar-kind-bg: #1e2620;
+}
+.athar-intro {
+  margin: 10px 16px 2px; font-size: 14px; line-height: 1.95; color: var(--ink-soft);
+}
+.athar-policy {
+  margin: 12px 14px 0; padding: 11px 13px 12px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+}
+.athar-policy-h {
+  margin: 0 0 7px; font-size: 13px; font-weight: 700; color: var(--athar-num); letter-spacing: .2px;
+}
+.athar-policy ul { margin: 0; padding: 0 16px 0 0; }
+.athar-policy li { font-size: 13px; line-height: 1.9; color: var(--ink-soft); }
+.athar-list { display: flex; flex-direction: column; gap: 12px; padding: 12px 14px 26px; }
+.athar-card { padding: 0; overflow: hidden; }
+.athar-head {
+  display: flex; align-items: center; gap: 8px;
+  margin: 0; padding: 12px 14px 11px;
+  font-size: 15.5px; font-weight: 700; line-height: 1.5; color: var(--ink);
+  border-bottom: 1px solid var(--gold-soft, #d9c9a3);
+}
+.athar-head::before {
+  content: ''; flex: 0 0 5px; align-self: stretch; min-height: 20px;
+  border-radius: 3px; background: var(--athar-rule);
+}
+.athar-h-t { flex: 1 1 auto; min-width: 0; }
+.athar-kind {
+  flex: 0 0 auto; font-size: 11.5px; font-weight: 600; line-height: 1.6;
+  padding: 1px 8px; border-radius: 999px;
+  color: var(--athar-kind-ink); background: var(--athar-kind-bg);
+}
+.athar-items { list-style: none; margin: 0; padding: 6px 14px 8px; }
+.athar-item {
+  display: flex; gap: 9px; align-items: flex-start;
+  padding: 9px 0; font-size: 15px; line-height: 1.95; color: var(--ink);
+}
+.athar-item + .athar-item { border-top: 1px solid var(--line, #e2dccb); }
+.athar-n {
+  flex: 0 0 20px; text-align: center;
+  font-size: 13px; font-weight: 700; line-height: 2.1; color: var(--athar-num);
+}
+.athar-t { flex: 1 1 auto; min-width: 0; }
+.athar-src-in {
+  display: block; margin-top: 3px;
+  font-size: 12.5px; line-height: 1.75; color: var(--ink-faint);
+}
+.athar-note-in {
+  margin: 0; padding: 10px 14px 12px 14px;
+  font-size: 13px; line-height: 1.9; color: var(--athar-note-ink);
+  background: var(--athar-note-bg);
+  border-top: 1px solid var(--athar-note-line);
+}
+.athar-note-lbl {
+  display: inline-block; margin-inline-end: 7px; padding: 0 7px;
+  font-size: 11.5px; font-weight: 700; line-height: 1.9;
+  color: var(--athar-note-ink); background: transparent;
+  border: 1px solid var(--athar-note-line); border-radius: 6px;
+}
+.athar-note { padding: 0 16px 26px; }
+.athar-draft {
+  margin: 10px 14px 0; padding: 7px 12px;
+  font-size: 12.5px; color: #7a3b00; background: #fff2d9;
+  border: 1px solid #e9c37a; border-radius: 10px;
+}
+html[data-theme="dark"] .athar-draft { color: #f3d9a4; background: #2a2013; border-color: #5c4620; }
