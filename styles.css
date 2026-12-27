@@ -927,7 +927,7 @@ html[data-theme="dark"] .m-band .m-carte { background: transparent; }
   --tj-ikhfa: #005c2e;
   --tj-idgham: #4a4a4a;
   --tj-silent: #4a4a4a;   /* the same grey: silent letters sit inside the idgham entry */
-  --tj-tafkhim: #003f63;
+  --tj-tafkhim: #264f86;
   --tj-qalqalah: #00668f;
 }
 html[data-theme="dark"] {
@@ -965,6 +965,17 @@ html[data-theme="dark"] {
    with the qalqalah shown as a small blue mark above it), so tafkhim wins the
    letter body and comes last in this file. */
 .tf         { color: var(--tj-tafkhim); }
+/* حرف مفخّم يحمل حكماً آخر: يبقى لون الحكم (كما في المصحف المطبوع)، ويُعلَّم
+   التفخيم بخطّ رقيق فوقه بلونه، فلا يُفقد حكم ولا يُخفى تفخيم. */
+.tf.f-lazim   { color: var(--tj-lazim); }
+.tf.f-wajib   { color: var(--tj-wajib); }
+.tf.f-jais    { color: var(--tj-jais); }
+.tf.f-tabii   { color: var(--tj-tabii); }
+.tf.f-ikhfa   { color: var(--tj-ikhfa); }
+.tf.f-idgham  { color: var(--tj-idgham); }
+.tf.f-silent  { color: var(--tj-silent); }
+.tf.f-qalqalah{ color: var(--tj-qalqalah); }
+.tf[class*="f-"] { text-decoration: overline solid 1px; text-decoration-color: var(--tj-tafkhim); }
 
 /* a rule his key has but our source does not classify yet: shown, not faked */
 .chip.pending {
