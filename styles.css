@@ -1925,3 +1925,43 @@ a.lib-tile { text-decoration: none; color: inherit; }
   margin-top: 12px; min-height: 44px; padding: 0 26px; border: 0; border-radius: 12px;
   background: var(--ink); color: var(--paper); font: inherit; font-size: 15px;
 }
+
+/* ============================================================
+   الوضع الليلي لا يدخل صفحة المصحف (قرار محمد، ٢٧ ديسمبر ٢٠٢٦)
+   الصفحة تبقى بلوحة النهار نفسها ليلًا ونهارًا: نفس الورق ونفس الحبر
+   ونفس ألوان التجويد الثمانية. الوضع الليلي للتطبيق حولها فقط.
+   ============================================================ */
+html[data-theme="dark"] .pg-wrap,
+html[data-theme="dark"] main.reading {
+  --paper: #f8f5ed;
+  --paper-2: #f1ece0;
+  --card: #fffdf7;
+  --ink: #16332a;
+  --ink-soft: #4a5a51;
+  --ink-faint: #6b7a71;
+  --gold: #a67c2e;
+  --gold-d: #8a6423;
+  --gold-soft: #d9c9a3;
+  --line: #e2dccb;
+  --btn-bg: #ffffff;
+  --note-bg: #fbf7ec;
+  --note-ink: #3a2f18;
+  background: #f8f5ed;
+  color: #16332a;
+}
+html[data-theme="dark"] .pg-wrap .m-page,
+html[data-theme="dark"] .pg-wrap .m-inner { background: #f8f5ed; }
+html[data-theme="dark"] .pg-wrap .m-frame {
+  background: linear-gradient(180deg, #1d8f92, #2ba0a3 45%, #17807f);
+}
+html[data-theme="dark"] .pg-wrap .m-cart,
+html[data-theme="dark"] .pg-wrap .m-carte {
+  background: #f8f5ed; color: #16332a; border-color: #d9c9a3;
+}
+html[data-theme="dark"] .pg-wrap .lf-back { background: #f8f5ed; border-color: #e2dccb; }
+html[data-theme="dark"] .pg-wrap .m-lines .m-end { border-color: #b08a3e; }
+html[data-theme="dark"] .pg-wrap .m-lines .m-end b { color: #7a5a1e; }
+html[data-theme="dark"] .pg-wrap .ayah .w.hl,
+html[data-theme="dark"] main.reading .ayah .w.hl { background: rgba(200,162,76,.22); box-shadow: none; }
+html[data-theme="dark"] .pg-wrap .ayah.hl-ayah,
+html[data-theme="dark"] main.reading .ayah.hl-ayah { background: rgba(200,162,76,.10); }
