@@ -1931,8 +1931,7 @@ a.lib-tile { text-decoration: none; color: inherit; }
    الصفحة تبقى بلوحة النهار نفسها ليلًا ونهارًا: نفس الورق ونفس الحبر
    ونفس ألوان التجويد الثمانية. الوضع الليلي للتطبيق حولها فقط.
    ============================================================ */
-html[data-theme="dark"] .pg-wrap,
-html[data-theme="dark"] main.reading {
+html[data-theme="dark"] main.reading:not(.page-mode) {
   --paper: #f8f5ed;
   --paper-2: #f1ece0;
   --card: #fffdf7;
@@ -1949,6 +1948,8 @@ html[data-theme="dark"] main.reading {
   background: #f8f5ed;
   color: #16332a;
 }
+/* شريط ما تحت الصفحة في وضع المصحف: ليللي كباقي التطبيق (قرار محمد، ٢٧ ديسمبر) */
+html[data-theme="dark"] main.reading.page-mode { background: var(--bg, #0e1512); }
 html[data-theme="dark"] .pg-wrap .m-page,
 html[data-theme="dark"] .pg-wrap .m-inner { background: #f8f5ed; }
 html[data-theme="dark"] .pg-wrap .m-frame {
@@ -1990,3 +1991,6 @@ html[data-theme="dark"] .pg-wrap .m-page .m-top { border-bottom-color: #d9c9a3; 
 html[data-theme="dark"] .pg-wrap .m-page .m-cart { background: #f1ece0; border-color: #d9c9a3; color: #4a5a51; }
 html[data-theme="dark"] .pg-wrap .m-page .m-frame,
 html[data-theme="dark"] .pg-wrap .m-page .m-frame::after { border-color: #a67c2e; }
+/* حاشية «متأخر عن وردك» ليلًا: نصّها من ذهب الليل، لا الذهب الغامق */
+html[data-theme="dark"] .ward-late { color: var(--gold); background: rgba(200, 169, 79, .10); border-color: rgba(200, 169, 79, .38); }
+html[data-theme="dark"] .ward-late:active { background: rgba(200, 169, 79, .18); }
