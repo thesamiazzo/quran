@@ -1965,3 +1965,28 @@ html[data-theme="dark"] .pg-wrap .ayah .w.hl,
 html[data-theme="dark"] main.reading .ayah .w.hl { background: rgba(200,162,76,.22); box-shadow: none; }
 html[data-theme="dark"] .pg-wrap .ayah.hl-ayah,
 html[data-theme="dark"] main.reading .ayah.hl-ayah { background: rgba(200,162,76,.10); }
+/* صفحة المطبوع تحمل قواعد ليلية بأولوية (0,3,1) في design-v80.css؛ هذه أعلى منها */
+html[data-theme="dark"] .pg-wrap .m-page.m-print { background: #f8f5ed; }
+html[data-theme="dark"] .pg-wrap .m-page.m-print .pg-art {
+  filter: none;
+}
+html[data-theme="dark"] .pg-wrap .m-page.m-print .pr-plaque { color: #6b5426; }
+/* صفحة المطبوع تعرّف متغيّراتها الليلية على العنصر نفسه، فتُعاد هنا صريحة */
+html[data-theme="dark"] .pg-wrap .m-page {
+  --paper: #f8f5ed;
+  --paper-2: #f1ece0;
+  --ink: #16332a;
+  --ink-soft: #4a5a51;
+  --ink-faint: #6b7a71;
+  --gold: #a67c2e;
+  --gold-line: #d9c9a3;
+  --gold-d: #8a6423;
+  background: #f8f5ed;
+  color: #16332a;
+  border-color: #d9c9a3;
+  box-shadow: 0 8px 26px rgba(90, 70, 30, .12);
+}
+html[data-theme="dark"] .pg-wrap .m-page .m-top { border-bottom-color: #d9c9a3; }
+html[data-theme="dark"] .pg-wrap .m-page .m-cart { background: #f1ece0; border-color: #d9c9a3; color: #4a5a51; }
+html[data-theme="dark"] .pg-wrap .m-page .m-frame,
+html[data-theme="dark"] .pg-wrap .m-page .m-frame::after { border-color: #a67c2e; }
