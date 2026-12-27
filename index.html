@@ -34,7 +34,22 @@
     <div id="tb-actions" style="display:flex;gap:2px"></div>
   </header>
 
-  <main id="view"></main>
+  <main id="view"><div class="empty" id="boot-wait">جارٍ فتح المصحف…</div></main>
+<script>
+/* اسم الهدف قبل أن يصل النصّ: هذا السطر يعمل قبل تنزيل ملف التطبيق، فلا يقف
+   القارئ أمام شاشة صامتة لا تدري ماذا تفتح. */
+(function () {
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function name() {
+    var el = document.getElementById('boot-wait');
+    if (!el) return;
+    var m = (location.hash || '').match(/page\/(\d+)/);
+    el.textContent = m ? 'جارٍ فتح الصفحة ' + ar(+m[1]) + '…' : 'جارٍ فتح المصحف…';
+  }
+  name();
+  window.addEventListener('hashchange', name);
+})();
+</script>
 </div>
 
 <div id="player" aria-live="polite">
@@ -71,7 +86,7 @@
 
 <audio id="audio" preload="metadata"></audio>
 
-<script src="/quran/app-50-154.js?v=1"></script>
+<script src="/quran/app-50-155.js?v=1"></script>
 <script src="/quran/download-v4-v5.js?v=1"></script>
 <script>
 /* The staging page must show the staging build on the first visit, even when
