@@ -1908,3 +1908,20 @@ a.lib-tile { text-decoration: none; color: inherit; }
 .ward-card.done { background: var(--accent-soft); border-color: var(--accent-soft); }
 .ward-tick { color: var(--accent); font-weight: 700; }
 .ward-go { border: 0; background: var(--accent); color: #fff; font: inherit; font-size: 13px; padding: 7px 12px; border-radius: 999px; cursor: pointer; }
+
+/* ---------- ورقة علامة الوقف (فكرة ٢) ---------- */
+.waqf-back {
+  position: fixed; inset: 0; z-index: 90;
+  display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(12, 20, 16, .38);
+}
+.waqf-sheet { text-align: center; padding: 6px 18px 18px; width: 100%; max-width: 520px; margin: 0 10px 12px; }
+.waqf-big {
+  font-family: var(--quran, "Quran Naskh", serif);
+  font-size: 44px; line-height: 1.4; color: var(--gold, #a67c2e); margin: 6px 0 2px;
+}
+.waqf-name { font-size: 19px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+.waqf-sheet .btn-primary {
+  margin-top: 12px; min-height: 44px; padding: 0 26px; border: 0; border-radius: 12px;
+  background: var(--ink); color: var(--paper); font: inherit; font-size: 15px;
+}
