@@ -2129,3 +2129,74 @@ html[data-theme="dark"] .athar-draft { color: #f3d9a4; background: #2a2013; bord
   background: var(--athar-rule); transform-origin: right center; transform: scaleX(0);
   transition: transform .08s linear;
 }
+
+/* فهرس السِّيَر مجموعاتٍ: عنوان المجموعة يلتصق أعلى الشاشة أثناء التمرير */
+.athar-grp {
+  position: sticky; top: 0; z-index: 2;
+  margin: 6px 0 2px; padding: 7px 4px 6px;
+  font-size: 12.5px; font-weight: 700; color: var(--athar-num);
+  background: var(--paper); border-bottom: 1px solid var(--line);
+}
+.athar-grp:first-child { margin-top: 0; }
+/* مصدر المقطع الافتراضي: يُطبع مرة واحدة تحت العنوان، فلا يغيب الوفاء */
+.bio-sec-src {
+  margin: -4px 0 12px; font-size: 12.5px; line-height: 1.8; color: var(--ink-faint);
+}
+/* ملاحظة المقطع: ما استُثني من السيرة ولماذا — سطر مفصول، أصغر، غير مخفيّ */
+.bio-note {
+  margin: 2px 0 20px; padding: 10px 12px;
+  font-size: 13.5px; line-height: 1.95; color: var(--athar-note-ink);
+  background: var(--athar-note-bg);
+  border-inline-start: 3px solid var(--athar-note-line);
+  border-radius: 8px;
+}
+
+/* شواهد المقطع: طبقة مطويّة تحت النثر، تُفتح في مكانها */
+.bio-cards { margin: 6px 0 18px; }
+.bio-cards-h {
+  margin: 0 0 6px; font-size: 12.5px; font-weight: 700; color: var(--ink-faint);
+}
+.bio-cards-h span { font-weight: 400; }
+.bio-card {
+  border: 1px solid var(--line); border-radius: 12px; background: var(--card);
+  margin-bottom: 6px; overflow: hidden;
+}
+.bio-card-s {
+  display: flex; align-items: baseline; gap: 8px;
+  padding: 11px 12px; cursor: pointer; list-style: none;
+  font-size: 14px; line-height: 1.7; color: var(--ink);
+}
+.bio-card-s::-webkit-details-marker { display: none; }
+.bio-card-s::after { content: '＋'; margin-inline-start: auto; color: var(--athar-num); font-size: 13px; }
+.bio-card[open] .bio-card-s::after { content: '−'; }
+.bio-card-n {
+  flex: 0 0 18px; font-size: 11.5px; font-weight: 700; color: var(--athar-num);
+}
+.bio-card-t { flex: 1 1 auto; font-weight: 600; min-width: 0; }
+.bio-card-d { flex: 0 0 auto; font-size: 11.5px; color: var(--ink-faint); }
+.bio-card-b { padding: 2px 12px 12px; border-top: 1px solid var(--line); }
+.bio-card-x { margin: 10px 0 8px; font-size: 14px; line-height: 1.95; color: var(--ink); }
+.bio-card-q {
+  margin: 0 0 8px; padding: 8px 10px;
+  font-size: 13.5px; line-height: 1.95; color: var(--ink-soft);
+  background: var(--paper-2, #f1ece0); border-radius: 8px;
+}
+.bio-card-c { margin: 0; font-size: 12px; color: var(--ink-faint); }
+
+/* المصدر والمنهج */
+.athar-hub-link {
+  float: left; margin-top: -2px; padding: 2px 0;
+  font: inherit; font-size: 12px; font-weight: 600;
+  color: var(--accent, #2f6b52); background: none; border: 0; text-decoration: underline;
+}
+.bio-method { margin: 0 0 14px; }
+.bio-method-b {
+  padding: 0; font: inherit; font-size: 12.5px; font-weight: 600;
+  color: var(--accent, #2f6b52); background: none; border: 0; text-decoration: underline;
+}
+.athar-method { max-width: 40em; margin: 0 auto; padding: 16px 18px 34px; }
+.am-block { margin: 0 0 20px; }
+.am-h { margin: 0 0 6px; font-size: 14px; font-weight: 700; color: var(--athar-num); }
+.am-p { margin: 0 0 10px; font-size: 15px; line-height: 2; color: var(--ink); }
+.am-strong { padding: 12px 14px; background: var(--athar-note-bg); border-inline-start: 3px solid var(--athar-note-line); border-radius: 10px; }
+.am-strong .am-p { color: var(--athar-note-ink); }
