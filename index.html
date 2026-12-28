@@ -125,24 +125,34 @@ if ("serviceWorker" in navigator) {
 })();
 </script>
 <script>
-/* شبكة أمان ملف التحميل: لا تُحمَّل الحزمة السابقة إلا إذا فشل تحميل الحزمة
-   المسمّاة فشلًا حقيقيًا (onerror: ملف غائب أو اسم خاطئ). البطء ليس فشلًا:
-   كان الشرط القديم يحمّل السابقة بعد عشر ثوانٍ، فقارئ على شبكة بطيئة تُحمَّل
-   له حزمتان معًا ويعمل عنده بناء قديم بلا أن يدري. الآن: ملف وصل ولو تأخّر
-   يُنتظر، وسطر الانتظار يبقى على الشاشة حتى يقلع. */
+/* شبكة أمان أخيرة، بلا رقم حزمة: إن لم يقلع التطبيق ولم يظهر ملف التحميل
+   رسالته (أي أن ملف التحميل نفسه لم يصل)، تظهر الرسالة العربية وزرّ الإعادة.
+   ولا تُحمَّل هنا حزمة قديمة برقم ثابت: رقم مكتوب في الملف يعني نسخة قديمة
+   تُشحن إلى الأبد وتعمل بصمت. الارتداد إلى آخر حزمة نجحت على هذا الجهاز
+   يعيش في app-boot.js وحده، ومن الكاش لا من رقم. */
 (function () {
-  var PREV = 'app-50-159.js';
-  function rescue() {
-    if (window.__APP_BOOTED__ || window.__APP_RESCUED__) return;
-    if (!window.__APP_FAILED__) return;
-    window.__APP_RESCUED__ = true;
-    var s = document.createElement('script');
-    s.src = '/quran/' + PREV + '?v=1';
-    document.body.appendChild(s);
+  function late() {
+    if (window.__APP_BOOTED__ || document.getElementById('boot-fail')) return;
+    if (typeof window.__BOOT_MSG__ === 'function') { window.__BOOT_MSG__(); return; }
+    var d = document.createElement('div');
+    d.id = 'boot-fail';
+    d.setAttribute('role', 'alert');
+    d.dir = 'rtl';
+    d.style.cssText = 'position:fixed;inset:auto 12px 24px;background:#0e1512;color:#f8f5ed;' +
+      'padding:14px 16px;border-radius:12px;font:15px/1.6 system-ui,"IBM Plex Sans Arabic",sans-serif;' +
+      'z-index:99999;display:flex;gap:12px;align-items:center;justify-content:space-between';
+    var s = document.createElement('span');
+    s.textContent = 'تعذّر تحميل التطبيق. تحقّق من الاتصال ثم أعد المحاولة.';
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = 'إعادة المحاولة';
+    b.style.cssText = 'background:#f8f5ed;color:#0e1512;border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:600';
+    b.onclick = function () { location.reload(); };
+    d.appendChild(s); d.appendChild(b);
+    (document.body || document.documentElement).appendChild(d);
   }
-  [900, 2500, 6000, 10500, 15000, 30000].forEach(function (ms) { setTimeout(rescue, ms); });
-  window.addEventListener('load', rescue);
+  setTimeout(late, 12000);
+  window.addEventListener('load', function () { setTimeout(late, 8000); });
 })();
-</script>
 </body>
 </html>
