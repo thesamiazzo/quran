@@ -2,7 +2,7 @@
    Caches the whole app shell and the Quran text so reading works offline.
    Recitations are streamed from mp3quran.net and are deliberately not cached. */
 
-var VERSION = 'quran-v61.94';
+var VERSION = 'quran-v62.04';
 var SHELL = [
   './',
   'index.html',
@@ -13,7 +13,7 @@ var SHELL = [
   'design-v80.css',
   'size.css',
   'ahzab.css',
-  'app-50-271.js',
+  'app-50-281.js',
   'app-boot.js',
   'download-v4-v5.js',
   'manifest.webmanifest',
@@ -109,7 +109,7 @@ function put(req, res) {
 // The shell is fetched from the network first: a new deploy has to land on the
 // next launch, not after some cache expires. Everything else (Quran text, fonts,
 // icons, adhan) stays cache-first so reading still works with no connection.
-var NET_FIRST = /\.(html|js|css|webmanifest)$/;
+var NET_FIRST = /\.(html|js|css|json|webmanifest)$/;
 
 self.addEventListener('fetch', function (event) {
   var req = event.request;
