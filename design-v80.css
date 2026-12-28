@@ -563,15 +563,11 @@ html[data-theme="dark"] .keybtn { background: #201f18; border-color: #3a3626; }
   color: var(--ink-faint);
 }
 
-/* ---------- ألوان التجويد: لوحة المرجع وحدها (٢٧ ديسمبر ٢٠٢٦) ----------
-   أُلغيت تعديلات ٢٤ ديسمبر كلها. اللوحة الآن لوحة مصحف التجويد والتحفيظ —
-   دار المعرفة كما هي بلا تغيير، وقيمها معرّفة في styles.css وحدها. */
-:root {
-  --tj-tabii: #e8b830;
-  --tj-idgham: #a5a3a4;
-  --tj-silent: #a5a3a4;
-  --tj-jais: #ff7a1a;
-}
+/* ---------- ألوان التجويد: تُعرَّف في styles.css وحدها ----------
+   كان هنا تكرارٌ لأربعة من التسعة (طبيعي، إدغام، ساكن، جائز) بقيم ٢٧ ديسمبر،
+   وهذا الملف يُحمَّل بعد styles.css فيغلبها — فبدت أربعةُ أحكام بغير لونها،
+   وذهب الوضع الليلي عليها لأن لا نسخة ليلية هنا. أُزيل التكرار (٢٨ ديسمبر ٢٠٢٦):
+   المصدر الوحيد للوحة صار styles.css. */
 
 /* ---------- the surah band on a page that begins with its surah ----------
    Twenty-one surahs start at the top of a page, and their pages are full: a

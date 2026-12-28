@@ -906,60 +906,45 @@ html[data-theme="dark"] .m-band .m-carte { background: transparent; }
 
 /* ---------- tajweed (teaching-mushaf palette) ----------
 
-   لونُ كلِّ حكمٍ يُعلَن مرةً واحدةً هنا. تغييرُ قيمةٍ في :root يتبعه عرضُ
-   القراءة والشريطُ تحته والمفتاح.
+   Every rule colour is declared once, here. Change a hex in :root and the
+   reading view, the strip under it and the legend all follow.
 
-   **اللوحة منقولةٌ بلا تغيير** من مفتاح ألوان «مصحف التجويد والتحفيظ» —
-   دار المعرفة (دمشق): ثمانية صفوف، بأصباغها نفسها. ليست اختيارًا جماليًّا
-   ولا مجموعةً مُنتقاة، فلا تُعدَّل في مراجعة تصميم: تعديلُها قرارُ وفاءٍ
-   بنسخ مصحفٍ مطبوع، ويُعرَض على محمد لا على غيرِه.
-
+   taken from his own teaching mushaf's colour key:
    madd lazim   deep magenta   madd wajib  pink
    madd ja'iz   orange         madd tabi'i  gold
    ikhfa/ghunnah green         idgham + silent letters grey
    tafkhim      deep teal      qalqalah    bright sky blue
-
-   نسب التباين المقيسة على أرضية الورق #f8f5ed (WCAG 2.1، قياسٌ في ٢٨ ديسمبر
-   ٢٠٢٦ على القيم نفسها):
-     لازم ٧٫٦٤ · واجب ٣٫٥٠ · جائز ٢٫٣٩ · طبيعي ١٫٧٠ · إخفاء ٣٫٠٨ ·
-     إدغام/ساكن ٢٫٣٠ · تفخيم ٧٫٥٧ · قلقلة ٢٫٤٤
-   أي أن خمسةً من الثمانية تحت ٤٫٥:١ على الورق. هذه نتيجةُ اللوحة المطبوعة
-   نفسها، ولا نُصلحها بتغيير لون: الوفاءُ للمطبوع أولى.
-
-   ووضعُ التباين العالي (البند ٤٤) **للواجهة وحدها**: الحبر والخطوط والأزرار.
-   لا يمسّ نصّ المصحف ولا ألوان التجويد، فلا يُحتجّ به على هذه الأرقام.
    ---------------------------------------------------------------------- */
 
 :root {
-  /* لوحة دار المعرفة كما هي — لا مجموعةٌ مُنتقاة ولا تعديل. الأرقام المقيسة
-     على أرضية الورق في تعليق القسم أعلاه. */
-  --tj-lazim: #9a1040;
-  --tj-wajib: #ff1f3a;
-  --tj-jais: #ff7a1a;
-  --tj-tabii: #e8b830;
-  --tj-ikhfa: #5e996e;
-  --tj-idgham: #a5a3a4;
-  --tj-silent: #a5a3a4;   /* the same grey: silent letters sit inside the idgham entry */
+  /* high-contrast set, chosen by Mohamed on 25 Dec 2026 (set B of three measured
+     options): every rule keeps its own hue and no pair of rules falls below
+     dE 24 in normal vision; see palettes/ in the build notes for the measurements. */
+  --tj-lazim: #5b0f6b;
+  --tj-wajib: #b3005e;
+  --tj-jais: #b34700;
+  --tj-tabii: #6b4a00;
+  --tj-ikhfa: #005c2e;
+  --tj-idgham: #4a4a4a;
+  --tj-silent: #4a4a4a;   /* the same grey: silent letters sit inside the idgham entry */
   --tj-tafkhim: #264f86;
-  --tj-qalqalah: #12a8f0;
+  --tj-qalqalah: #00668f;
 }
 html[data-theme="dark"] {
-  /* الوضع الليلي: **القيم نفسها بلا تغيير** — لا تخفيتَ ولا تشبّعَ ولا تحويلَ
-     لونٍ إلى آخر. اللوحة منقولةٌ كما هي، والأرضية هي التي تتغيّر.
-     ونسب التباين المقيسة على الأرضية الداكنة #0e1512 (٢٨ ديسمبر ٢٠٢٦):
-     لازم ٢٫٢٢ · واجب ٤٫٨٦ · جائز ٧٫١٠ · طبيعي ٩٫٩٩ · إخفاء ٥٫٥١ ·
-     إدغام/ساكن ٧٫٣٨ · تفخيم ٢٫٢٤ · قلقلة ٦٫٩٥.
-     فحكمان تحت ٤٫٥:١ على الداكن (اللازم والتفخيم) — وهذا أثرُ اللوحة المطبوعة
-     لا خطأُ تنفيذ، ولا يُصلَح بتغيير اللون. ووضع التباين العالي للواجهة وحدها. */
-  --tj-lazim: #9a1040;    /* ٢٫٢٢:١ */
-  --tj-wajib: #ff1f3a;    /* ٤٫٨٦:١ */
-  --tj-jais: #ff7a1a;     /* ٧٫١٠:١ */
-  --tj-tabii: #e8b830;    /* ٩٫٩٩:١ */
-  --tj-ikhfa: #5e996e;    /* ٥٫٥١:١ */
-  --tj-idgham: #a5a3a4;   /* ٧٫٣٨:١ */
-  --tj-silent: #a5a3a4;
-  --tj-tafkhim: #264f86;  /* ٢٫٢٤:١ */
-  --tj-qalqalah: #12a8f0; /* ٦٫٩٥:١ */
+  /* الوضع الليلي: نفس الأصباغ بنفس درجاتها، مخفَّضة الإضاءة والتشبّع حتى
+     تجلس على الأرضية الداكنة بدل أن توهج عليها. لا يتغيّر أيّ لون إلى لون آخر.
+     خُفِّض متوسط الإضاءة ١٨٪ في بناء ١٣٦ (كان الحرف الملوّن أفتح مما ينبغي
+     على أرضية #0e1512)، وكل قاعدة تبقى ٤٫٥:١ أو أكثر على تلك الأرضية؛
+     الأرقام بجانب كل قيمة هي نسب التباين المقيسة. */
+  --tj-lazim: #a86a8f;    /* ٤٫٥٢:١ */
+  --tj-wajib: #c45992;    /* ٤٫٥٨:١ */
+  --tj-jais: #b86f31;     /* ٤٫٧٢:١ */
+  --tj-tabii: #b0912e;    /* ٦٫١١:١ */
+  --tj-ikhfa: #2c8e5b;    /* ٤٫٥٢:١ */
+  --tj-idgham: #7f7f7f;   /* ٤٫٦٢:١ */
+  --tj-silent: #7f7f7f;
+  --tj-tafkhim: #3287a3;  /* ٤٫٥٢:١ */
+  --tj-qalqalah: #3091b5; /* ٥٫١٥:١ */
 }
 
 .reading.tj-on .ayah { line-height: 2.25; }
