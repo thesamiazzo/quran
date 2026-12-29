@@ -211,7 +211,21 @@
     + '.dl-btn.busy{opacity:.6}'
     + '.dl-btn.warn{border-color:#a1502f;color:#a1502f;font-size:12px}'
     + '.dl-warn{margin:10px 14px;padding:10px 12px;border:1px solid #e0c9a8;background:#fdf6e9;'
-    + 'border-radius:10px;font-size:13px;line-height:1.7;color:#6b4f2a}';
+    + 'border-radius:10px;font-size:13px;line-height:1.7;color:#6b4f2a}'
+    + '.dl-confirm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;'
+    + 'background:#fdf6e9;border-bottom:1px solid #e0c9a8;font-size:13px;line-height:1.65;color:#6b4f2a}'
+    + '.dl-confirm>span{flex:1 1 100%}'
+    + '.dl-cf-btns{display:flex;gap:8px}'
+    + '.dl-cf-btns button{border-radius:999px;padding:9px 18px;font:600 13px/1 inherit;cursor:pointer;'
+    + 'border:1px solid #a1502f;background:#a1502f;color:#fff}'
+    + '.dl-cf-btns button[data-cf="no"]{background:transparent;color:#14533f;border-color:#14533f}'
+    + '#dl-undo{position:absolute;left:12px;right:12px;bottom:12px;display:none;align-items:center;gap:10px;'
+    + 'padding:10px 14px;border-radius:14px;background:#1b2a22;color:#f8f5ed;font-size:13.5px;'
+    + 'box-shadow:0 6px 20px rgba(0,0,0,.25)}'
+    + '#dl-undo.on{display:flex}'
+    + '#dl-undo span{flex:1}'
+    + '#dl-undo button{border:1px solid #c8a94f;background:transparent;color:#f0d696;border-radius:999px;'
+    + 'padding:7px 14px;font:600 13px/1 inherit;cursor:pointer}';
 
   var style = document.createElement('style');
   style.textContent = css;
@@ -228,7 +242,9 @@
   wrap.innerHTML = '<div id="dl-top"><h2>تنزيل التلاوة</h2>'
     + '<button type="button" id="dl-close" aria-label="إغلاق">✕</button></div>'
     + '<div id="dl-meta"></div>'
-    + '<div id="dl-list"></div>';
+    + '<div id="dl-list"></div>'
+    + '<div id="dl-undo" role="status"><span id="dl-undo-t"></span>'
+    + '<button type="button" id="dl-undo-b">تراجع</button></div>';
   document.body.appendChild(wrap);
 
   var id = reciterId();
@@ -366,7 +382,7 @@
     var btn = ev.target.closest('.dl-btn');
     if (!btn) return;
     var s = parseInt(btn.dataset.s, 10);
-    if (btn.dataset.act !== 'get') { remove(s); return; }
+    if (btn.dataset.act !== 'get') { askRemove(s); return; }
     if (sizes[s] && sizes[s] > BIG && !btn.dataset.ok) {
       btn.dataset.ok = '1';
       btn.textContent = 'تأكيد · ' + fmt(sizes[s]) + ' — واي فاي أفضل';
@@ -378,6 +394,9 @@
 
   function download(s) {
     if (busy[s]) return;
+    /* تنزيل جديد لنفس السورة يلغي حذفًا معلّقًا: لا يُترك مؤقّت الحذف ليمحو
+       الملفّ الذي نُزّل للتوّ. */
+    if (pending[s]) { clearInterval(pending[s].timer); delete pending[s]; if (undoS === s) undoHide(); }
     busy[s] = true; paint();
     cacheOpen().then(function (c) {
       return c.add(new Request(urlFor(id, s), { mode: 'cors' })).then(function () {
@@ -395,11 +414,91 @@
     });
   }
 
-  function remove(s) {
-    cacheOpen().then(function (c) { return c.delete(urlFor(id, s), { ignoreVary: true }); })
-      .then(function () { delete have[s]; paint(); refreshMeta(); })
-      .catch(function () {});
+  /* الحذف لا يقع بضغطة واحدة: أوّلًا سؤال يقول الحجم وأثر الحذف، وبعد الحذف
+     شريط «تراجع» عشر ثوانٍ. والتراجع حقيقي: الملفّ لا يُمحى من الكاش إلا بعد
+     انتهاء العشر ثوانٍ، فمن ضغط بالخطأ لا يحتاج تنزيلًا آخر. */
+  var pending = {};
+
+  function askRemove(s) {
+    var row = rowOf(s);
+    if (!row) return;
+    var open = row.querySelector('.dl-confirm');
+    if (open) { open.remove(); return; }
+    Array.prototype.forEach.call(document.querySelectorAll('.dl-confirm'), function (x) { x.remove(); });
+    var b = sizes[s];
+    var box = document.createElement('div');
+    box.className = 'dl-confirm';
+    box.innerHTML = '<span>هتحذف سورة ' + NAMES[s - 1] + (b ? ' (' + fmt(b) + ')' : '') +
+      '؟ هتحتاج تنزّلها تاني.</span>' +
+      '<span class="dl-cf-btns"><button type="button" data-cf="yes">احذف</button>' +
+      '<button type="button" data-cf="no">إلغاء</button></span>';
+    row.appendChild(box);
+    box.addEventListener('click', function (e) {
+      var a = e.target.closest('[data-cf]');
+      if (!a) return;
+      e.stopPropagation();
+      if (a.dataset.cf === 'no') { box.remove(); return; }
+      box.remove();
+      remove(s);
+    });
   }
+
+  var undoS = null;
+  function undoBar(s) {
+    undoS = s;
+    var bar = document.getElementById('dl-undo');
+    var t = document.getElementById('dl-undo-t');
+    if (bar) bar.classList.add('on');
+    if (t) t.textContent = 'حُذفت سورة ' + NAMES[s - 1] + ' — تراجع خلال ' + ar(10) + ' ثانية';
+  }
+  function undoBarTick(s, left) {
+    var t = document.getElementById('dl-undo-t');
+    if (t && undoS === s) t.textContent = 'حُذفت سورة ' + NAMES[s - 1] + ' — تراجع خلال ' + ar(left) + ' ثانية';
+  }
+  function undoHide() {
+    undoS = null;
+    var bar = document.getElementById('dl-undo');
+    if (bar) bar.classList.remove('on');
+  }
+
+  function remove(s) {
+    if (pending[s]) return;
+    var url = urlFor(id, s);
+    cacheOpen().then(function (c) {
+      var p = { c: c, url: url, secs: 10 };
+      pending[s] = p;
+      delete have[s];
+      paint(); refreshMeta(); undoBar(s);
+      p.timer = setInterval(function () {
+        var q = pending[s];
+        if (!q) return;
+        q.secs--;
+        if (q.secs <= 0) { purge(s); return; }
+        undoBarTick(s, q.secs);
+      }, 1000);
+    }).catch(function () {});
+  }
+
+  function purge(s) {
+    var p = pending[s];
+    if (!p) return;
+    clearInterval(p.timer);
+    p.c.delete(p.url, { ignoreVary: true }).catch(function () {});
+    delete pending[s];
+    if (undoS === s) undoHide();
+  }
+
+  function undo(s) {
+    var p = pending[s];
+    if (!p) return;
+    clearInterval(p.timer);
+    delete pending[s];
+    have[s] = true;
+    paint(); refreshMeta(); undoHide();
+  }
+
+  var undoBtn = document.getElementById('dl-undo-b');
+  if (undoBtn) undoBtn.addEventListener('click', function () { if (undoS) undo(undoS); });
 
   syncFab();
 })();
