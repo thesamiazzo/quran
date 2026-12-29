@@ -333,7 +333,7 @@ html[data-theme="dark"] .keydrawer .kd-pin, html[data-theme="dark"] .keydrawer .
 }
 .m-page .m-top {
   position: absolute;
-  top: -34px; left: -6px; right: -6px;
+  top: -34px; left: -19px; right: -19px;
   height: 22px;
   margin: 0;
   padding: 0;
