@@ -6,7 +6,7 @@ var VERSION = 'quran-v62.70';
 var SHELL = [
  './',
  'index.html',
- 'app-50-365.js',   /* يُكتب من build.json وقت النشر — لا يُكتب بيد */
+ 'app-50-366.js',   /* يُكتب من build.json وقت النشر — لا يُكتب بيد */
  'privacy.html',
  'terms.html',
  'sources.html',
