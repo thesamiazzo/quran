@@ -13,10 +13,14 @@
    الرسم. الافتراضي «نهاري» يبقى كما هو في الماركب. */
 (function () {
   try {
-    var raw = localStorage.getItem('quran.themeMode');
-    var v = raw ? JSON.parse(raw) : 'light';
-    if (v === 'auto') v = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
-    if (v !== 'dark' && v !== 'light') v = 'light';
+    function rd(k) { try { var x = localStorage.getItem(k); return x ? JSON.parse(x) : null; } catch (e) { return null; } }
+    /* نفس قاعدة التطبيق: themeMode = auto يتبع النظام، وإلا فالثيم المحفوظ
+       في quran.theme هو الحاكم (والافتراضي نهاري). */
+    var mode = rd('quran.themeMode');
+    var th = rd('quran.theme');
+    var v;
+    if (mode === 'auto') v = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    else v = (th === 'dark') ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', v);
     var m = document.getElementById('tc-meta');
     if (m) m.setAttribute('content', v === 'dark' ? '#101512' : '#f8f5ed');
