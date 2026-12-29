@@ -2,10 +2,11 @@
  Caches the whole app shell and the Quran text so reading works offline.
  Recitations are streamed from mp3quran.net and are deliberately not cached. */
 
-var VERSION = 'quran-v62.58';
+var VERSION = 'quran-v62.59';
 var SHELL = [
  './',
  'index.html',
+ 'app-50-346.js',   /* يُكتب من build.json وقت النشر — لا يُكتب بيد */
  'privacy.html',
  'terms.html',
  'sources.html',
@@ -67,20 +68,6 @@ self.addEventListener('install', function (event) {
  return Promise.all(SHELL.map(function (u) {
  return cache.add(new Request(u, { cache: 'reload' })).catch(function () { return null; });
  }));
- }).then(function () {
- // الحزمة الحالية تُقرأ من build.json وقت التثبيت، لا تُكتب بيد في القائمة:
- // القائمة كانت بتسمّي app-50-335.js عشر بنائات بعد ٣٣٥، فأول فتح أوفلاين
- // كان بياخد حزمة قديمة أو مايلاقيش الحزمة الحالية أصلًا.
- return fetch('build.json', { cache: 'reload' })
- .then(function (r) { return r.ok ? r.json() : null; })
- .then(function (b) {
- var name = b && b.bundle;
- if (!name) return null;
- return caches.open(VERSION).then(function (cache) {
- return cache.add(new Request(name, { cache: 'reload' })).catch(function () { return null; });
- });
- })
- .catch(function () { return null; });
  }).then(function () { return self.skipWaiting(); })
  );
 });
