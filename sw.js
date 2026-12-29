@@ -2,7 +2,7 @@
  Caches the whole app shell and the Quran text so reading works offline.
  Recitations are streamed from mp3quran.net and are deliberately not cached. */
 
-var VERSION = 'quran-v62.78';
+var VERSION = 'quran-v62.79';
 var SHELL = [
  './',
  'index.html',
