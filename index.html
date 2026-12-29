@@ -40,7 +40,10 @@
    واحدًا في فراغ. الهيكل يُرسم من HTML نفسه — لا ينتظر حزمة ولا خطًّا. */
 .boot-sk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px 14px}
 .boot-sk-page{width:82%;max-width:520px;aspect-ratio:390/560;border-radius:10px;
-  background:var(--card,#fffdf5);border:1px solid var(--line,#e6dcc4);
+  /* ورق الصفحة لا ثيم التطبيق: صفحة المصحف فاتحة في الوضعين، فالهيكل يُرسم
+     بلون الورق نفسه (#f8f5ed). كان يأخذ --card، فيصير أسود على ورق أبيض في
+     الوضع الليلي — ومضة شرايط غامقة قبل ظهور الصفحة. */
+  background:#f8f5ed;border:1px solid #e6dcc4;
   background-image:repeating-linear-gradient(to bottom,transparent 0 26px,rgba(120,100,60,.10) 26px 33px);
   background-position:0 18%;animation:bootpulse 1.5s ease-in-out infinite}
 .boot-sk-txt{font-size:13px;color:var(--ink-faint,#8a8168)}
@@ -169,4 +172,4 @@ if ("serviceWorker" in navigator) {
   window.addEventListener('load', function () { setTimeout(late, 8000); });
 })();
 </body>
-  </html>
+</html>
