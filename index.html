@@ -5,7 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>المصحف</title>
 <meta name="description" content="قرآن كريم كامل: قراءة، تلاوة بعدة قراء، علامات، وعمل دون إنترنت للنص. بلا إعلانات ولا تتبع.">
-<meta name="theme-color" content="#f8f5ed">
+<meta name="theme-color" content="#f8f5ed" id="tc-meta">
+<script>
+/* الثيم قبل أول فريم. الحزمة ٧٥٩ كيلوبايت، فبدون هذا السطر كل من اختار
+   الوضع الليلي يرى فلاشًا فاتحًا كاملًا عند كل فتح. يقرأ نفس المفتاح الذي
+   يقرأه التطبيق (quran.themeMode، وقيمته نصّ JSON) ويضع data-theme قبل
+   الرسم. الافتراضي «نهاري» يبقى كما هو في الماركب. */
+(function () {
+  try {
+    var raw = localStorage.getItem('quran.themeMode');
+    var v = raw ? JSON.parse(raw) : 'light';
+    if (v === 'auto') v = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    if (v !== 'dark' && v !== 'light') v = 'light';
+    document.documentElement.setAttribute('data-theme', v);
+    var m = document.getElementById('tc-meta');
+    if (m) m.setAttribute('content', v === 'dark' ? '#101512' : '#f8f5ed');
+  } catch (e) {}
+})();
+</script>
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="المصحف">
