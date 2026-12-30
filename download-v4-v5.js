@@ -399,7 +399,22 @@
     if (pending[s]) { clearInterval(pending[s].timer); delete pending[s]; if (undoS === s) undoHide(); }
     busy[s] = true; paint();
     cacheOpen().then(function (c) {
-      return c.add(new Request(urlFor(id, s), { mode: 'cors' })).then(function () {
+      /* يُخزَّن الملفّ باستجابة نظيفة: «vary: accept-encoding» في استجابة
+         المصدر تمنع مطابقة طلب الصوت لاحقًا، وهو ما جعل السورة المنزَّلة
+         لا تعمل دون شبكة. */
+      return fetch(urlFor(id, s), { mode: 'cors' }).then(function (res) {
+        if (!res || !res.ok) throw new Error('http ' + (res ? res.status : 0));
+        return res.blob().then(function (blob) {
+          return c.put(new Request(urlFor(id, s)), new Response(blob, {
+            status: 200,
+            headers: {
+              'Content-Type': 'audio/mpeg',
+              'Content-Length': String(blob.size),
+              'Accept-Ranges': 'bytes'
+            }
+          }));
+        });
+      }).then(function () {
         have[s] = true;
         if (!sizes[s]) {
           return fetch(urlFor(id, s), { method: 'HEAD', mode: 'cors' })
