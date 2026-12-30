@@ -345,9 +345,9 @@
     meta.textContent = line;
     if (window.navigator.storage && navigator.storage.estimate) {
       navigator.storage.estimate().then(function (e) {
-        if (!e || !e.quota) return;
-        var free = Math.max(0, e.quota - (e.usage || 0));
-        meta.textContent = line + ' · مساحة جهازك الحرة: ' + fmt(free);
+        if (!e || !e.usage) return;
+        var used = Math.max(0, e.usage || 0);
+        meta.textContent = line + ' · مساحة المتصفح المستخدمة: ' + fmt(used);
       }).catch(function () {});
     }
   }
