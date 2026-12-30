@@ -2,7 +2,7 @@
  Caches the whole app shell and the Quran text so reading works offline.
  Recitations are streamed from mp3quran.net and are deliberately not cached. */
 
-var VERSION = 'quran-v62.99';
+var VERSION = 'quran-v63.00';
 var SHELL = [
  './',
  'index.html',
@@ -139,7 +139,24 @@ self.addEventListener('fetch', function (event) {
  if (/\.(mp3|m4a)$/i.test(url.pathname)) {
  event.respondWith(
  caches.open('quran-audio-v1').then(function (c) {
- return c.match(req, { ignoreSearch: true }).then(function (hit) {
+ /* استجابة mp3quran تحمل «vary: accept-encoding»، وطلب الصوت من عنصر
+    <audio> قد يحمل ترميزًا مختلفًا عن طلب التنزيل، فلا يطابق c.match(req)
+    مع أن الملفّ مخزَّن. كان هذا سبب ألّا تعمل السورة المنزَّلة دون شبكة.
+    فإن لم يطابق الطلب، نبحث في المفاتيح بالمصدر نفسه ونطابق المفتاح كما
+    خُزِّن. */
+ function audioHit() {
+ return c.match(req, { ignoreSearch: true }).then(function (h1) {
+ if (h1) return h1;
+ return c.keys().then(function (ks) {
+ var u = req.url.split('#')[0].split('?')[0];
+ for (var i = 0; i < ks.length; i++) {
+ if (ks[i].url.split('?')[0] === u) return c.match(ks[i]);
+ }
+ return null;
+ });
+ });
+ }
+ return audioHit().then(function (hit) {
  if (!hit) return fetch(req);
  // an audio element asks in byte ranges and seeks by asking again
  var range = req.headers.get('range');
