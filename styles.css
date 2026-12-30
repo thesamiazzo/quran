@@ -920,15 +920,17 @@ html[data-theme="dark"] .m-band .m-carte { background: transparent; }
   /* high-contrast set, chosen by Mohamed on 25 Dec 2026 (set B of three measured
      options): every rule keeps its own hue and no pair of rules falls below
      dE 24 in normal vision; see palettes/ in the build notes for the measurements. */
-  --tj-lazim: #5b0f6b;
-  --tj-wajib: #b3005e;
-  --tj-jais: #b34700;
-  --tj-tabii: #6b4a00;
-  --tj-ikhfa: #005c2e;
-  --tj-idgham: #4a4a4a;
-  --tj-silent: #4a4a4a;   /* the same grey: silent letters sit inside the idgham entry */
+  /* 383: ألوان محمد المرجعية بالحرف، من مفتاح مصحفه التعليمي كما هو محفوظ في
+     data/tj-ref-1421.json — لا اجتهاد ولا تعديل على تباين. القرار قراره. */
+  --tj-lazim: #9a1040;
+  --tj-wajib: #ff1f3a;
+  --tj-jais: #ff7a1a;
+  --tj-tabii: #e8b830;
+  --tj-ikhfa: #5e996e;
+  --tj-idgham: #a5a3a4;
+  --tj-silent: #a5a3a4;   /* the same grey: silent letters sit inside the idgham entry */
   --tj-tafkhim: #264f86;
-  --tj-qalqalah: #00668f;
+  --tj-qalqalah: #12a8f0;
 }
 html[data-theme="dark"] {
   /* الوضع الليلي: **لا مجموعة ثانية للتجويد.** قِيست الأرضية التي يجلس عليها
