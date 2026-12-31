@@ -2,11 +2,11 @@
  Caches the whole app shell and the Quran text so reading works offline.
  Recitations are streamed from mp3quran.net and are deliberately not cached. */
 
-var VERSION = 'quran-v63.13';
+var VERSION = 'quran-v63.14';
 var SHELL = [
  './',
  'index.html',
- 'app-50-393.js',   /* يُكتب من build.json وقت النشر — لا يُكتب بيد */
+ 'app-50-394.js',   /* يُكتب من build.json وقت النشر — لا يُكتب بيد */
  'privacy.html',
  'terms.html',
  'sources.html',
@@ -125,12 +125,27 @@ self.addEventListener('fetch', function (event) {
  if (/\/fonts\/quran\/hafs\/v2\/woff2\/p\d+\.woff2$/i.test(url.pathname)) {
  event.respondWith(
  caches.open('quran-qcf-fonts').then(function (c) {
- return c.match(req).then(function (hit) {
- if (hit) return hit;
+ /* خط QCF لا يقل عن بضعة كيلوبايت. رد ٢٠٠ بصفر بايت (شبكة قطعت في منتصف الرد)
+    كان يُخزَّن لأنه res.ok، فيُقدَّم من الجهاز بعدها أبدًا وتظهر الصفحة ورقًا فاضيًا
+    حتى بعد رجوع الشبكة. فلا يُخزَّن إلا جسم تجاوز الحدّ، والمخزَّن الفاسد يُمسح. */
+ var FONT_MIN = 4000;
+ function store() {
  return fetch(req).then(function (res) {
- if (res && res.ok) c.put(req, res.clone());
+ if (!res || !res.ok) return res;
+ var declared = parseInt(res.headers.get('content-length') || '0', 10);
+ if (declared && declared < FONT_MIN) return res;
+ return res.clone().blob().then(function (b) {
+ if (b.size >= FONT_MIN) return c.put(req, res.clone()).then(function () { return res; });
  return res;
+ }).catch(function () { return res; });
  });
+ }
+ return c.match(req).then(function (hit) {
+ if (!hit) return store();
+ return hit.clone().blob().then(function (b) {
+ if (b.size >= FONT_MIN) return hit;
+ return c.delete(req).then(store);
+ }).catch(function () { return store(); });
  });
  }).catch(function () { return fetch(req); })
  );
