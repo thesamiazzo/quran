@@ -6,7 +6,7 @@ var VERSION = 'quran-v63.47';
 var SHELL = [
  './',
  'index.html',
- 'app-50-423.js', /* يُكتب من build.json وقت النشر — لا يُكتب بيد */
+ 'app-50-423.js',   /* يُكتب من build.json وقت النشر — لا يُكتب بيد */
  'privacy.html',
  'terms.html',
  'sources.html',
@@ -124,8 +124,8 @@ self.addEventListener('fetch', function (event) {
  event.respondWith(
  caches.open('quran-qcf-fonts').then(function (c) {
  /* خط QCF لا يقل عن بضعة كيلوبايت. رد ٢٠٠ بصفر بايت (شبكة قطعت في منتصف الرد)
- كان يُخزَّن لأنه res.ok، فيُقدَّم من الجهاز بعدها أبدًا وتظهر الصفحة ورقًا فاضيًا
- حتى بعد رجوع الشبكة. فلا يُخزَّن إلا جسم تجاوز الحدّ، والمخزَّن الفاسد يُمسح. */
+    كان يُخزَّن لأنه res.ok، فيُقدَّم من الجهاز بعدها أبدًا وتظهر الصفحة ورقًا فاضيًا
+    حتى بعد رجوع الشبكة. فلا يُخزَّن إلا جسم تجاوز الحدّ، والمخزَّن الفاسد يُمسح. */
  var FONT_MIN = 4000;
  function store() {
  return fetch(req).then(function (res) {
@@ -153,10 +153,10 @@ self.addEventListener('fetch', function (event) {
  event.respondWith(
  caches.open('quran-audio-v1').then(function (c) {
  /* استجابة mp3quran تحمل «vary: accept-encoding»، وطلب الصوت من عنصر
- قد يحمل ترميزًا مختلفًا عن طلب التنزيل، فلا يطابق c.match(req)
- مع أن الملفّ مخزَّن. كان هذا سبب ألّا تعمل السورة المنزَّلة دون شبكة.
- فإن لم يطابق الطلب، نبحث في المفاتيح بالمصدر نفسه ونطابق المفتاح كما
- خُزِّن. */
+    <audio> قد يحمل ترميزًا مختلفًا عن طلب التنزيل، فلا يطابق c.match(req)
+    مع أن الملفّ مخزَّن. كان هذا سبب ألّا تعمل السورة المنزَّلة دون شبكة.
+    فإن لم يطابق الطلب، نبحث في المفاتيح بالمصدر نفسه ونطابق المفتاح كما
+    خُزِّن. */
  function audioHit() {
  return c.match(req, { ignoreSearch: true }).then(function (h1) {
  if (h1) return h1;
@@ -249,4 +249,3 @@ self.addEventListener('fetch', function (event) {
  })
  );
 });
-
