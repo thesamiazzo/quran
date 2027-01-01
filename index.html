@@ -67,7 +67,10 @@
   background:#f8f5ed;border:1px solid #e6dcc4;
   background-image:repeating-linear-gradient(to bottom,transparent 0 26px,rgba(120,100,60,.10) 26px 33px);
   background-position:0 18%;animation:bootpulse 1.5s ease-in-out infinite}
-.boot-sk-txt{font-size:13px;color:var(--ink-faint,#8a8168)}
+.boot-sk-txt{font-size:13px;color:#5f6a59}
+/* ١٣px على #f5efdf: #808a76 كان ٣٫١٥:١ (تحت ٤٫٥). #5f6a59 = ٤٫٩٥:١.
+   الوضع الليلي يُترك على --ink-faint (#7b857a = ٤٫٨٣:١ على #0e1512). ٢ يناير */
+html[data-theme="dark"] .boot-sk-txt{color:var(--ink-faint,#7b857a)}
 @keyframes bootpulse{0%{opacity:.6}50%{opacity:1}100%{opacity:.6}}
 @media (prefers-reduced-motion:reduce){.boot-sk-page{animation:none}}
 </style>
