@@ -1413,7 +1413,7 @@ html[data-theme="dark"] .sira-tag { color: #f0cf94; background: #2a2415; border-
   --card: #fbf6ea;
   --ink: #16332a;
   --ink-soft: #4c6157;
-  --ink-faint: #808a76;
+  --ink-faint: #5f6a59;
   --gold: #a67c2e;
   --gold-d: #8a6a24;
   --gold-soft: #d5bf8d;
@@ -1431,7 +1431,7 @@ html[data-theme="dark"] {
   --card: #15201a;
   --ink: #eee6d3;
   --ink-soft: #a9b2a4;
-  --ink-faint: #7b857a;
+  --ink-faint: #868f84;
   --gold: #c9a961;
   --gold-d: #a8894a;
   --gold-soft: #5b4f31;
