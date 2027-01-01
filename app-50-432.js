@@ -9780,7 +9780,7 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
     /* 432ب: حاوية القراءة كانت تأخذ طول الشاشة كاملًا وهي أسفل الهيدر، فيزيد المستند
        ١٤٥px (ارتفاع الهيدر) ويظهر تمرير. ارتفاعها = الشاشة − الهيدر، من مصدر واحد. */
     try { var __vw = document.getElementById('view'), __hd = document.querySelector('header');
-      if (__vw && __hd) { var __need = Math.round(window.innerHeight - __hd.getBoundingClientRect().height);
+      if (__vw && __hd) { var __need = Math.floor(window.innerHeight - __hd.getBoundingClientRect().height) - 1;
         if (__vw.style.height !== __need + 'px') { __vw.style.height = __need + 'px'; __vw.style.minHeight = '0px'; __vw.style.flex = '0 0 ' + __need + 'px'; }
         /* 432ج: فايض داخلي في الحاوية (scrollHeight 844 مقابل 699) كان يتسرّب للمستند
            فيظهر تمرير 145px. القصّ الرأسي يمنعه بدون إنشاء حاوية تمرير (التمرير الأفقي للتكبير يبقى). */
@@ -9848,9 +9848,13 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
     var avail = bottom - Math.round(r.top + window.scrollY) - reserve - 8;
     /* 432هـ: سطر الحالة (١٣٥px) يقف فوق أسفل المساحة ويرسم فوق الصفحة، فكان آخر سطر
        من المصحف يجلس تحته. يُحجز ارتفاعه كاملًا من المساحة، لا ٤٩ وحدها. */
+    /* 432و: الحدّ الحقيقي للصفحة هو أعلى سطر الحالة نفسه، لا ارتفاع مقيس يُطرح.
+       ارتفاع سطر الحالة يختلف مع المقاس (٩٤ عرضيًّا، ١٣٥ طوليًّا)، فقياسه قبل استقرار
+       التخطيط كان يعطي مساحة أكبر من المتاح فتطلع الصفحة فوقه. الحدّ الآن من موضعه. */
     try { var __stR = document.querySelector('.pg-status');
-      if (__stR) { var __stH = Math.round(__stR.getBoundingClientRect().height);
-        if (__stH > reserve) avail -= (__stH - reserve); } } catch (e) {}
+      if (__stR) { var __stTop = Math.round(__stR.getBoundingClientRect().top + window.scrollY);
+        var __limit = __stTop - Math.round(r.top + window.scrollY) - 10;
+        if (__limit > 160 && __limit < avail) avail = __limit; } } catch (e) {}
     try { var __v2 = document.getElementById('view');
       if (__v2) { var __vb = __v2.getBoundingClientRect().bottom + window.scrollY;
         var __a2 = Math.round(__vb - (r.top + window.scrollY)) - reserve - 8;
@@ -13476,6 +13480,11 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
        لا الحاوية: بها كان المقياس ١ والصفحة ٥٩٦ في شاشة ٣٩٠ (قِيس). */
     var topY = host.getBoundingClientRect().top || 0;
     var availH = Math.max(200, Math.min(hostH || window.innerHeight, window.innerHeight - topY - 8));
+    /* 432ز: في الفتحة كانت المساحة تُحسب من طول الشاشة وحده، فتطلع الصفحتان فوق سطر
+       الحالة (قِيس: ٨ أسطر مغطّاة على ١٢٨٠×٧٢٠). الحدّ هو أعلى سطر الحالة. */
+    try { var __spSt = document.querySelector('.pg-status');
+      if (__spSt) { var __spTop = __spSt.getBoundingClientRect().top;
+        if (__spTop > 0) availH = Math.min(availH, Math.max(200, __spTop - topY - 10)); } } catch (e) {}
     var k = 1, i, w = 0, h = 0;
     for (i = 0; i < 2; i++) {
       var inn = halves[i].querySelector('.sp-in');
