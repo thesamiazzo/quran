@@ -1565,6 +1565,9 @@ html[data-theme="dark"] .seg button[aria-pressed="true"] { color: #0b120e; }
   color: var(--cream);
 }
 .m-num { color: #846937; }
+/* رقم الآية في وضع المصحف — نهاري: كان #a67c2e = 3.30:1 على الورق (تحت 4.5).
+   أُغمق إلى #836026 = 4.99:1، بنفس درجة الذهبي. الليلي لم يُلمس (5.53:1). ١ يناير */
+html:not([data-theme="dark"]) .pg-wrap .m-lines .m-end b { color: #836026; }
 html[data-theme="dark"] .m-page,
 html[data-theme="dark"] .m-inner,
 html[data-theme="dark"] .m-frame { background: #131a16; }
