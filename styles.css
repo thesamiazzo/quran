@@ -920,8 +920,12 @@ html[data-theme="dark"] .m-band .m-carte { background: transparent; }
   /* high-contrast set, chosen by Mohamed on 25 Dec 2026 (set B of three measured
      options): every rule keeps its own hue and no pair of rules falls below
      dE 24 in normal vision; see palettes/ in the build notes for the measurements. */
-  /* Qalqalah only: Mohamed asked for it lighter on 30 Dec, so it alone carries
-     #12a8f0. The other eight are his 25 Dec set B, untouched. */
+  /* Qalqalah only: Mohamed asked for it lighter on 30 Dec, then on 1 Jan the
+     contrast audit measured #12a8f0 at 2.32:1 on the light paper and 2.44:1 on
+     the dark-theme paper (both below 4.5:1), so it now carries #0a71a3, the
+     same hue (199.5 deg) darkened to 4.69:1 / 4.94:1. The other eight are his
+     25 Dec set B, untouched. Page number .m-num moved from var(--gold)
+     (3.30:1) to #846937 (4.51:1), same gold hue, in the same audit. */
   --tj-lazim: #5b0f6b;
   --tj-wajib: #b3005e;
   --tj-jais: #b34700;
@@ -930,7 +934,7 @@ html[data-theme="dark"] .m-band .m-carte { background: transparent; }
   --tj-idgham: #4a4a4a;
   --tj-silent: #4a4a4a;   /* the same grey: silent letters sit inside the idgham entry */
   --tj-tafkhim: #264f86;
-  --tj-qalqalah: #12a8f0;
+  --tj-qalqalah: #0a71a3;
 }
 html[data-theme="dark"] {
   /* الوضع الليلي: **لا مجموعة ثانية للتجويد.** قِيست الأرضية التي يجلس عليها
@@ -1560,7 +1564,7 @@ html[data-theme="dark"] .seg button[aria-pressed="true"] { color: #0b120e; }
   border: 1px solid var(--gold-soft);
   color: var(--cream);
 }
-.m-num { color: var(--gold); }
+.m-num { color: #846937; }
 html[data-theme="dark"] .m-page,
 html[data-theme="dark"] .m-inner,
 html[data-theme="dark"] .m-frame { background: #131a16; }
