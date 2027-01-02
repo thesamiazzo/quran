@@ -3122,7 +3122,6 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
             'و«التبيان في تفسير غريب القرآن» لابن الهائم (ت ٨١٥هـ)، من ' +
             '<a href="https://quranpedia.net" target="_blank" rel="noopener">الموسوعة القرآنية quranpedia.net</a> ' +
             '· إصدار 2026-12-26. والكتابان تراثيان، والمعاصر منهما لم يُضمَّ.</li>' +
-          '<li>عرض التجويد في المصحف تعليمي: الحروف تأخذ ألوان أحكامها، وهو ليس نسخة من المصحف المطبوع.</li>' +
           '<li>الترجمة: لا تُعرض في التطبيق إلا ترجمة تحمل اسم مؤلفها وينطبق عليها معيار '
             + 'العقيدة الذي بُني عليه: أهل السنة والجماعة. ولذلك <b>لا توجد الآن ترجمة فارسية '
             + 'ولا طاجيكية</b> تستوفي الشرطين: كل الترجمات الفارسية الثلاث عشرة في المصدر '
@@ -3136,7 +3135,7 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
             + 'تعرّف بها الخدمة نفسها، فما فيها من مصدرها لا منّا</li>' +
           '<li>الخطوط: Scheherazade New و IBM Plex Sans Arabic (رخصة SIL Open Font). وخطوط صفحات ' +
             'المصحف (QPC V2) ملكٌ لمجمع الملك فهد لطباعة المصحف الشريف، ونأخذها عن طريق مؤسسة القرآن ' +
-            '<span dir="ltr" style="display:inline-block;font-size:11.5px;color:var(--ink-faint)">Quran fonts provided by Quran Foundation</span> (المستضيف، لا المالك)</li>' +
+            '<span dir="ltr" style="display:inline-block;font-size:11.5px;color:var(--ink-faint)">Quran page fonts: King Fahd Complex for the Printing of the Holy Quran (KFGQPC), served via Quran Foundation.</span> (المالك هو المجمع، والمؤسسة مستضيف)</li>' +
         '</ul>' +
         '<p style="margin-top:10px;font-size:12.5px">' +
         'نص القرآن الكريم من طبعة مجمع الملك فهد لطباعة المصحف الشريف ١٤٢١هـ؛ وأصله الرقمي الأول النص العثماني لمشروع تنزيل (tanzil.net). ' +
