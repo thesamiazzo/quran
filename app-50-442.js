@@ -2992,10 +2992,23 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
     setTimeout(function () { if (state.view === 'about') txProve(); }, 1200);
     el.view.className = '';
 
+    /* ٢ يناير: «٤٤٢» وحدها ما بقتش تدل على نسخة واحدة — الباندل بيتغيّر والرقم ثابت.
+       يُقرأ rev وsha من build.json نفسه، فالتقرير والجهاز يتكلمان بنفس الرقم. */
+    (function () {
+      try {
+        fetch('build.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (b) {
+          var e = document.getElementById('about-build');
+          if (!e || !b) return;
+          e.textContent = 'rev ' + (b.rev || '?') + ' · sha ' + String(b.sha || '').slice(0, 12);
+        }).catch(function () {});
+      } catch (eF) {}
+    })();
+
     el.view.innerHTML =
       '<div class="about-card">' +
         '<h2>الإصدار</h2>' +
         '<p>هذا الجهاز يعمل الآن على <b dir="ltr" style="display:inline-block">' + esc(BUILD) + '</b>' +
+        '<span id="about-build" data-latin dir="ltr" style="display:block;font-size:12.5px;color:var(--ink-faint);margin-top:4px;font-family:ui-monospace,Menlo,Consolas,monospace !important;font-variant-numeric:lining-nums tabular-nums"></span>' +
         ' (يُقرأ من اسم الملف العامل نفسه، لا يُكتب بيد). إن اختلف عمّا نُشر فالنسخة المخزّنة قديمة: ' +
         'أغلق التطبيق وافتحه مرة أخرى.</p>' +
       '</div>' +
@@ -3140,8 +3153,8 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
       '<div class="about-card">' +
         '<h2>القراءة المتصلة</h2>' +
         '<p>العرض المتصل مرتّب على هيئة صفحة مطبوعة: نص متصل مضبوط الطرفين، وعلامات نهاية الآيات، ' +
-        'وإطار الصفحة، وشريط اسم السورة. وحدود الصفحات هي تقسيم مصحف المدينة الحقيقي (٦٠٤ صفحات)، ' +
-        'مأخوذ من واجهة Quran.com.</p>' +
+        'وإطار الصفحة، وشريط اسم السورة. وحدود الصفحات هي تقسيم مصحف المدينة الحقيقي (٦٠٤ صفحات) ' +
+        'كما في طبعة مجمع الملك فهد ١٤٢١هـ، مأخوذة من ملف التخطيط المحفوظ مع التطبيق (data/pages.json).</p>' +
         '<p style="font-size:12.5px">هذا ليس نسخة طبق الأصل من مصحف المدينة: فواصل الأسطر داخل الصفحة ' +
         'يحسبها المتصفح حسب حجم الشاشة وحجم الخط، لا كما في الطبعة المطبوعة. يمكنك التبديل بين ' +
         '«صفحة مصحف» و«آية آية» من الإعدادات أو من زر الكتاب أعلى شاشة القراءة.</p>' +
@@ -9366,8 +9379,8 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
 
   /* ---------- printed page mode ----------
      Page, line and word positions come from the KFGQPC V2 (1421H) Madani
-     layout published through the Quran.com API, so the 15 printed lines are
-     reproduced instead of re-wrapped by the browser. */
+     layout (data/mushaf-v1421j.json -> data/pages.json), so the 15 printed
+     lines are reproduced instead of re-wrapped by the browser. */
 
   var BASMALA = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
   var JUZ_AR = ['', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع',
@@ -10529,7 +10542,13 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
     e.stopPropagation();
     state.qcfErr = '';
     __qcfTry = 0;
+    /* ٢ يناير: الزرّ كان يعيد طلب بيانات الأكواد وحدها. لو الفشل في خطّ الصفحة،
+       كانت الحالة 'error' تمنع أي محاولة جديدة فيبقى الزرّ ميتًا. الآن يُمسح
+       خطأ الخطّ للصفحة الحالية ويُعاد تحميله مع إعادة الرسم. */
+    var __pn = state.page || 1;
+    try { if (state.qfonts) delete state.qfonts[__pn]; } catch (eDel) {}
     renderRead();
+    try { if (typeof qcfKickFont === 'function') qcfKickFont(__pn); } catch (eKick) {}
     qcfKickCodes(true);
   }, true);
   /* ---------- طبقة النصّ الحقيقي تحت رسوم الصفحة ----------
@@ -13252,7 +13271,9 @@ function qcfKickFont(pn) {
   // no styling of their own, so the page looks exactly as it did before.
   function verseHTML(s, a) {
     var text = surah(s).verses[a - 1];
-    var segs = (state.tajweed && state.tjData) ? state.tjData.verses[s + ':' + a] : null;
+    /* ٢ يناير (طلب المالك): «مفيش ألوان خالص». وضع «آية آية» كان لسه بيلوّن
+       بالبيانات، فبقى يعرض النص واحدًا بلا spans ملوّنة. البيانات باقية كما هي. */
+    var segs = null;
     var pieces = [];
     if (segs) {
       segs.forEach(function (seg) {
@@ -13405,6 +13426,9 @@ function qcfKickFont(pn) {
     st.id = 'lit-words-css';
     st.textContent =
       '.ayah .q.hl{background:rgba(198,171,114,.28);border-radius:4px}' +
+      /* ٢ يناير: «مفيش ألوان خالص» — وضع «آية آية» يرسم spans تجويد؛ تُلغى ألوانها
+         في العرض وحده، والبيانات باقية كما هي في data/. */
+      '.ayah .tj{color:inherit!important;background:none!important}' +
       'html[data-theme="dark"] .ayah .q.hl{background:rgba(201,169,97,.34);box-shadow:0 0 0 1px rgba(201,169,97,.24)}';
     document.head.appendChild(st);
   })();
