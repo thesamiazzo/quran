@@ -2,7 +2,7 @@
  Caches the whole app shell and the Quran text so reading works offline.
  Recitations are streamed from mp3quran.net and are deliberately not cached. */
 
-var VERSION = 'quran-v63.70';
+var VERSION = 'quran-v63.71';
 /* قايمتان: الأساسية صارمة — لو واحدة فشلت، التثبيت كله يفشل ويعيد المحاولة في
    التحديث الجاي، بدل كاش ناقص شكله سليم. والثانوية متسامحة وتُسجَّل بالاسم. */
 var CORE = [
@@ -95,7 +95,8 @@ self.addEventListener('activate', function (event) {
  if (k === VERSION) return false;
  return !KEEP.some(function (p) { return k.indexOf(p) === 0; });
  }).map(function (k) { return caches.delete(k); }));
- }).then(function () { return self.clients.claim(); })
+ }).then(function () { /* ٢ يناير: بلا clients.claim — claim بيعمل controllerchange على صفحة
+     مفتوحة، والصفحة بتعمل reload عليه. التفعيل ييجي مع التحميل الجاي. */ })
  );
 });
 

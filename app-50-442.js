@@ -15156,7 +15156,9 @@ function qcfKickFont(pn) {
       'body.player-on .pg-status .ps-draw,body.player-on .pg-status .ps-rev{display:none!important}}' +
       /* العرضي: صفّ واحد بدل صفّين. بارتفاع ٨١ كان يأكل من مساحة الصفحة فتنكمش
          ١٢٪ وقت التشغيل (قِيس ٤١٠ ← ٣٦١ على ١٢٨٠×٧٢٠). صفّ واحد = ٤١px. */
-      '@media (orientation:landscape){body.player-on .pg-status{flex-wrap:nowrap;overflow-x:auto}}' +
+      /* ٢ يناير: قاعدة nowrap/overflow-x في العرضي اتشالت — كانت تقصّ سطر التنقّل
+         (قِيس على ١٦٠٠: العنصر ١٥٢٦→١٨٢٦ أي ٢٢٦px بره الشاشة، وشريط تمرير جوّه السطر). */
+
       'body.player-on .pg-status .ps-step{height:26px}' +
       'body.player-on .pg-status .ps-c{font-size:12.5px}';
     (document.head || document.documentElement).appendChild(st);
