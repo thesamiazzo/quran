@@ -1565,6 +1565,12 @@ html[data-theme="dark"] .seg button[aria-pressed="true"] { color: #0b120e; }
   color: var(--cream);
 }
 .m-num { color: #846937; }
+/* زرّ «إعادة المحاولة» في بطاقة خط الصفحة: كان نصًّا يشبه الرابط، فلا يبدو قابلًا
+   للدوس. صار زرارًا حقيقيًا بحجم إصبع (٣٦px ارتفاعًا) وبلا زخرفة زائدة. ٢ يناير */
+.qcf-btn { font: inherit; font-size: 13px; min-height: 36px; padding: 6px 16px;
+  margin-top: 10px; border: 1px solid var(--gold-line); border-radius: 8px;
+  background: var(--card); color: var(--ink); cursor: pointer; }
+.qcf-btn:active { background: var(--paper-2); }
 /* رقم الآية في وضع المصحف — نهاري: كان #a67c2e = 3.30:1 على الورق (تحت 4.5).
    أُغمق إلى #836026 = 4.99:1، بنفس درجة الذهبي. الليلي لم يُلمس (5.53:1). ١ يناير */
 html:not([data-theme="dark"]) .pg-wrap .m-lines .m-end b { color: #836026; }
