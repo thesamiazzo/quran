@@ -464,14 +464,12 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
     // «تجويد» اختياري لمن يتعلّم. لا تُقلب هذه القيمة لأن إحداهما «أجمل»:
     // الافتراضي قراره هو، لا ذوق أحدنا.
     draw: (function () {
-      var v = (store.get('draw', 'mushaf') === 'mtj' ? 'mushaf' : store.get('draw', 'mushaf'));
+      var v = store.get('draw', 'mushaf');
       if (/[?&]qcf=1/.test(location.search)) v = 'mushaf';
       if (/[?&]qcf=0/.test(location.search)) v = 'tajweed';
-      // «mtj» = صفحة المصحف بهندستها ونصّها بخطّ النصّ، فيأخذ كل حرف لونه
-      // «mtj» صار يلوّن حروف الصفحة فعلًا (كل حرف بلونه من نفس دالة الآيات)،
-      // فقيمة محفوظة منه تُحترم: القارئ اختارها بنفسه. والافتراضي يبقى «مصحف»،
-      // فلا يفتح أحدٌ التطبيق على تلوين لم يطلبه.
-      return (v === 'tajweed' || v === 'mtj') ? v : 'mushaf';
+      // ٢ يناير ٢٠٢٧: وُضع «تجويد الصفحة» أُزيل من الكود (لا زرّ له ولا مسار).
+      // أي قيمة محفوظة منه صارت مجهولة، فترجع إلى «مصحف» — الافتراضي الذي اختاره.
+      return v === 'tajweed' ? 'tajweed' : 'mushaf';
     })(),
     qcf: true,
     qcodes: null,
@@ -481,8 +479,8 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
     /* التلوين كان يُقرأ من مفتاحٍ ثانٍ (tajweed) لا يُكتب عند اختيار الوضع،
        فكان يعود مطفأً بعد إعادة التحميل. صار يُشتقّ من الوضع المحفوظ نفسه. */
     tajweed: (function () {
-      var v = (store.get('draw', 'mushaf') === 'mtj' ? 'mushaf' : store.get('draw', 'mushaf'));
-      return v === 'tajweed' || v === 'mtj';
+      var v = store.get('draw', 'mushaf');
+      return v === 'tajweed';
     })(),
     tfData: null,
     timings: {},
@@ -2452,7 +2450,7 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
     // صفحة المطبوع تُرسم بكلمة واحدة لكل موضع (رمز واحد للكلمة كلها)، فلا
     // تحتمل تلوين حرف. فالتلوين بالحروف يعيش في عرض الآيات، والصفحة تبقى بلا لون.
     state.qcf = state.draw === 'mushaf';
-    state.tajweed = state.draw === 'tajweed' || state.draw === 'mtj';
+    state.tajweed = state.draw === 'tajweed';
     lastPaint = { a: -1, w: -2 };   // the DOM is rebuilt below, so nothing is painted any more
     setTab('surahs');
     // A jump names its own surah. Letting the page on screen name it instead
@@ -2489,10 +2487,9 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
       ]
     });
 
-    // «تجويد» (draw=mtj) و«مصحف» كلاهما صفحة مطبوعة، والفرق لون الحروف وحده.
-    // كان الشرط يقرأ mode وحده، فإذا بقيت mode='verses' من طريق آخر عُرضت
-    // قائمة آيات بحجم ٣٢px والزرّ يقول «تجويد» — وهو ما شكاه محمد.
-    if (state.draw === 'mtj' || state.mode !== 'verses' || state.draw !== 'tajweed') {
+    // «مصحف» هو الصفحة المطبوعة، و«آية آية» هي قائمة الآيات وحدها.
+    // الشرط يقرأ الوضعين معًا: mode وحده كان يعرض آيات بحجم ٣٢px.
+    if (state.mode !== 'verses' || state.draw !== 'tajweed') {
       renderMushaf(s, jumpTo);
       return;
     }
@@ -2503,7 +2500,7 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
     if (state.tajweed && location.hash.indexOf('#/page/') === 0) {
       try { history.replaceState(null, '', '#/read/' + s); } catch (e) {}
     }
-    var html = keyBtn(true);
+    var html = '';
     // الأزرار الثلاثة تبقى مع القارئ في وضع الآيات أيضًا
     html += '<div class="mode-row">' + drawPills() + '</div>';
     if (su.basmala) {
@@ -5118,12 +5115,9 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
         '<div class="sheet-title">' + esc(k.name) + '</div>' +
         '<div class="ayah-count">المقدار: ' + esc(k.count || 'بلا عدد') + '</div>' +
         '<p class="hint" style="padding:4px 16px 14px;line-height:1.9">' + esc(k.text || '') + '</p>' +
-        '<div style="padding:0 16px 18px"><button class="link-btn" type="button" data-rulekey="1">مفتاح الألوان كاملًا</button></div>' +
       '</div>';
     document.body.appendChild(back);
     back.addEventListener('click', function (e) { if (e.target === back) closeSheet(); });
-    var b = back.querySelector('[data-rulekey]');
-    if (b) b.addEventListener('click', function () { closeSheet(); location.hash = '#/tajweed-key'; });
   }
 
   /* 362: مساحة لمس غير مرئية للحرف الملوّن.
@@ -5599,10 +5593,8 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
               return '<button type="button" data-mth="' + v + '" aria-pressed="' +
                 (state.themeMode === v) + '">' + nm + '</button>';
             }).join('') + '</span></div>' +
-          moreRow('مفتاح الألوان', ar(TJ_KEY.length) + ' ألوان', 'key') +
           moreRow('علامات الوقف', ar(WAQF.length) + ' علامات', 'waqfkey') +
           moreRow('إثبات النص', 'الطبعة والبصمة', 'proof') +
-          moreRow('تلوين التجويد', state.tajweed ? 'مفعّل' : 'متوقف', 'tajweed') +
           recentPagesRow() +
           moreRow('وضع الصفحة', state.mode === 'mushaf' ? 'مصحف' : 'آيات', 'mode') +
           moreRow('العرض', 'وضع الدراسة وحجم الصفحة', 'display') +
@@ -5693,22 +5685,6 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
         store.set('fontSize', state.fontSize);
         applyFontSize();
         openMoreSheet();
-      } else if (act === 'tajweed') {
-        state.tajweed = !state.tajweed;
-        store.set('tajweed', state.tajweed);
-        state.draw = state.tajweed ? 'tajweed' : 'mushaf';
-        store.set('draw', state.draw);
-        state.mode = state.tajweed ? 'verses' : 'mushaf';
-        store.set('mode', state.mode);
-        if (state.tajweed) loadTajweed(function () {});
-        openMoreSheet();
-        if (state.view === 'read') {
-          var at = colourTarget();
-          if (at) { state.s = at.s; state.a = at.a; }
-          renderRead(at ? at.a : undefined);
-          addressFollowsColour(at);
-          addressFollowsPage();
-        }
       } else if (act === 'range') {
         closeSheet();
         rangeSheet();
@@ -5812,7 +5788,7 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
         syncRepeatUI();
         planNext();
         openMoreSheet();
-      } else if (act === 'key') { closeSheet(); go('#/tajweed-key'); }
+      }
       else if (act === 'waqfkey') { closeSheet(); go('#/waqf-key'); }
       else if (act === 'proof') { closeSheet(); go('#/proof'); }
       else if (act === 'count') { closeSheet(); countSheet(); }
@@ -7220,7 +7196,6 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
     }
     if (parts[0] === 'waqf-key') { renderWaqfKey(); return; }
     if (parts[0] === 'proof') { renderProof(); return; }
-    if (parts[0] === 'tajweed-key') { renderTajweedKey(); return; }
     if (parts[0] === 'tafsir') {
       var ts = parseInt(parts[1], 10), ta = parseInt(parts[2], 10);
       if (ts >= 1 && ts <= 114 && ta >= 1) { state.s = ts; state.a = ta; lastTarget = [ts, ta]; renderTafsir(ts, ta); return; }
@@ -7377,8 +7352,7 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
     if (act === 'draw') {
       /* «تجويد الصفحة» كان يسقط إلى mushaf، فكان الزرّ ميتًا من وضع المصحف
          ويطفئ التلوين من الوضع الملوّن. صار لكل زرّ وجهته. */
-      var want = t.dataset.v === 'mtj' ? 'mtj'
-        : ((t.dataset.v === 'verses' || t.dataset.v === 'tajweed') ? 'tajweed' : 'mushaf');
+      var want = (t.dataset.v === 'verses' || t.dataset.v === 'tajweed') ? 'tajweed' : 'mushaf';
       /* الحارس كان يقارن draw وحده. و«وضع الحفظ» يفرض mode=mushaf ويترك
          draw=tajweed، فيصير الزرّ «آية آية» ميتًا: draw مطابق وmode لا.
          المقارنة تشمل الوضعين معًا. */
@@ -7393,24 +7367,13 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
       var wasVerses = state.mode === 'verses';
       state.draw = want;
       store.set('draw', want);
-      state.tajweed = want === 'tajweed' || want === 'mtj';
+      state.tajweed = want === 'tajweed';
       state.qcf = want === 'mushaf';
       // «مصحف» من وضع الآيات يعود إلى الصفحة المطبوعة: بدونه بقي القارئ في
       // الآيات والأزرار تقول «مصحف» بلا صفحة تُرى.
       if (want === 'mushaf' && state.mode !== 'mushaf') {
         state.mode = 'mushaf';
         store.set('mode', 'mushaf');
-      }
-      if (want === 'mtj') {
-        state.mode = 'mushaf'; store.set('mode', 'mushaf');
-        loadTajweed(function () {});
-        // الصفحتان ١ و٢ تُبقيان بخطّ الطبعة وزخرفته، فلا تلوين حرفياً فيهما.
-        // الضغط من المصحف العادي عليهما ينقل إلى أول صفحة ملوّنة، وإلا بدا الزرّ بلا فعل.
-        if (state.page <= 2) {
-          state.page = 3;
-          store.set('page', 3);
-          try { history.replaceState(null, '', '#/page/3'); } catch (e) {}
-        }
       }
       // «تجويد» = الآيات ملوّنة بالحروف؛ «مصحف» = الصفحة المطبوعة كما هي
       if (want === 'tajweed') {
@@ -9226,11 +9189,6 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
         '<button type="button" data-act="mode" data-v="mushaf" aria-pressed="' + (state.mode === 'mushaf') + '">صفحة مصحف</button>' +
         '<button type="button" data-act="mode" data-v="verses" aria-pressed="' + (state.mode === 'verses') + '">آية آية</button>' +
       '</span></div>' +
-      '<div class="row"><span>تلوين التجويد</span><span class="seg">' +
-        '<button type="button" data-act="tajweed-on" aria-pressed="' + state.tajweed + '">مُلوّن</button>' +
-        '<button type="button" data-act="tajweed-off" aria-pressed="' + (!state.tajweed) + '">عادي</button>' +
-      '</span></div>' +
-      '<button class="link-btn" type="button" data-act="go" data-to="#/tajweed-key">مفتاح ألوان التجويد</button>' +
       '<div class="row"><span>حجم خط الآيات</span><span class="seg">' +
         [0, 1, 2, 3].map(function (i) {
           return '<button type="button" data-act="font" data-i="' + i + '" aria-pressed="' +
@@ -10026,41 +9984,6 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
   /* ٤١٥: تنبيه التجويد شيت قبل الصفحة، لا شريط فوقها. أي عنصر واجهة فوق نص
      المصحف ممنوع — لا تنبيه ولا توست ولا إشعار. الشيت بديل الصفحة لا فوقها:
      خلفية معتمة تغطّي الشاشة، وزر واحد «فهمت»، مرة واحدة في العمر. */
-  function tjNoteSheet() {
-    if (state.draw !== 'mtj') return;
-    if (store.get('tjNote', false)) return;
-    if (document.getElementById('tj-sheet')) return;
-    var st = document.getElementById('tj-sheet-css');
-    if (!st) {
-      st = document.createElement('style');
-      st.id = 'tj-sheet-css';
-      st.textContent =
-        '.tj-sheet{position:fixed;inset:0;z-index:70;background:var(--paper,#f5efdf);display:flex;' +
-        'align-items:center;justify-content:center;padding:24px}' +
-        '.tj-sheet .card{max-width:340px;width:100%;background:var(--card,#fbf6ea);border:1px solid var(--line,#ddd);' +
-        'border-radius:16px;padding:20px 18px;font-family:var(--ui);text-align:center;' +
-        'box-shadow:0 10px 30px rgba(0,0,0,.18)}' +
-        '.tj-sheet .t{font-size:15px;line-height:1.7;color:var(--ink,#16332a);margin:0 0 6px}' +
-        '.tj-sheet .s{font-size:12.5px;line-height:1.6;color:var(--ink-soft,#4c6157);margin:0 0 16px}' +
-        '.tj-sheet button{width:100%;min-height:48px;border-radius:12px;border:1px solid rgba(0,0,0,.12);' +
-        'background:var(--accent,#0a6b3d);color:#fff;font:inherit;font-size:14px}';
-      (document.head || document.documentElement).appendChild(st);
-    }
-    var d = document.createElement('div');
-    d.id = 'tj-sheet';
-    d.className = 'tj-sheet';
-    d.innerHTML = '<div class="card">' +
-      '<p class="t">عرض تعليمي للتجويد</p>' +
-      '<p class="s">الحروف تأخذ ألوان أحكامها، وهو ليس نسخة من المصحف المطبوع. والمرجع دائمًا هو المطبوع.</p>' +
-      '<button type="button">فهمت</button></div>';
-    d.querySelector('button').addEventListener('click', function () {
-      store.set('tjNote', true);
-      d.remove();
-      try { fitPage(); } catch (e) {}
-    });
-    document.body.appendChild(d);
-  }
-
   /* ٤١٣: شريط رأس الصفحة (.m-top) يمتدّ على حدّ الإطار بالضبط (قِيس 48→312
      على إطار 48→312)، فكل حرف في الشرائح يلمس الخط. نُزيحه ٢px للداخل من
      الجهتين — لا يمسّ نصّ الآيات ولا حجم الخط. */
@@ -10070,64 +9993,6 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
     st.id = 'm-top-inset';
     st.textContent = '.m-page .m-top{margin-inline:7px}';
     (document.head || document.documentElement).appendChild(st);
-  }
-
-  function fitTajweedInk() {
-    var box = document.querySelector('.m-lines');
-    if (!box) return;
-    box.style.letterSpacing = '';
-    if (state.draw !== 'mtj') return;
-    var pageEl = box.closest ? box.closest('.m-page') : null;
-    var frame = pageEl ? pageEl.querySelector('.m-frame') : document.querySelector('.m-frame');
-    if (!frame) return;
-    var fr = frame.getBoundingClientRect();
-    var k = frame.offsetWidth ? fr.width / frame.offsetWidth : 1;
-    if (!k || !fr.width) return;
-    /* ٤١٩: الحبر يتجاوز مستطيل النصّ (نتوء الحروف) — قِيس بالبكسل: أقصى عمود
-       غامق ٣١٦ مقابل حدّ إطار ٣١١٫٨ أي ٤٫٢px برّه. الهامش المطلوب ٢px من حدّ
-       الإطار + نتوء الحروف، فصار ٦px. */
-    var PAD = 3;   /* ٢px المطلوبة + ١px احتياط لنتوء الحروف */
-    var ink = function () {
-      var l = Infinity, r = -Infinity;
-      Array.prototype.forEach.call(box.querySelectorAll('.m-ln'), function (row) {
-        if (!row.textContent.replace(/\s/g, '')) return;
-        var rg = document.createRange();
-        rg.selectNodeContents(row);
-        var rr = rg.getBoundingClientRect();
-        if (!rr.width && !rr.height) return;
-        l = Math.min(l, rr.left); r = Math.max(r, rr.right);
-      });
-      return isFinite(l) && isFinite(r) ? { l: l, r: r } : null;
-    };
-    /* ٤١٢: تمركز على الحبر داخل الإطار ثم قياس الهوامش فعليًا. لا نعتمد على
-       centerField (حدّه المانع يمنع الإزاحة) ولا على قياس الصندوق. المعيار:
-       هامش ≥٢px من الجهتين والفرق بينهما ≤١px، وإلا صغّرنا ٢٪ وكرّرنا. */
-    var place = function (p) {
-      var target = ((fr.left + PAD) + (fr.right - PAD)) / 2;
-      var dx = (target - (p.l + p.r) / 2) / k;
-      if (Math.abs(dx) > 0.2) box.style.left = (box.offsetLeft + dx) + 'px';
-    };
-    /* ٤١٣: الحاوية نفسها كانت أعرض من الإطار (قِيس: .m-lines 100.8→317.4 مقابل
-       إطار ينتهي 311.8) — عيب تخطيط لا عيب خط. نُدخل الحاوية داخل الإطار أولًا،
-       ثم تُقاس الحروف. لا نغيّر حجم الخط لأجل ذلك. */
-    var innerW = (fr.width / k) - (4 / k) - 4;
-    if (box.offsetWidth > innerW) box.style.width = Math.floor(innerW) + 'px';
-    var fL = frame.offsetLeft, fW = frame.offsetWidth;
-    if (box.offsetLeft < fL + 2) box.style.left = (fL + 2) + 'px';
-    if (box.offsetLeft + box.offsetWidth > fL + fW - 2) box.style.left = (fL + fW - 2 - box.offsetWidth) + 'px';
-    var cur = parseFloat(getComputedStyle(box).fontSize) || 18;
-    for (var it = 0; it < 14; it++) {
-      var p = ink();
-      if (!p) return;
-      place(p);
-      p = ink();
-      if (!p) return;
-      var mL = p.l - (fr.left + PAD);
-      var mR = (fr.right - PAD) - p.r;
-      if (mL >= PAD - 0.01 && mR >= PAD - 0.01 && Math.abs(mL - mR) <= 1) break;
-      cur = cur * 0.98;
-      box.style.fontSize = cur.toFixed(2) + 'px';
-    }
   }
 
   /* شريط رأس الصفحة: في الوجهين يتجاوز عرضه صندوقه فيُقصّ آخر ليبل عند حرف
@@ -10246,18 +10111,9 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
     fitLines(box);
     centerField();
     topStripInset();
-    fitTajweedInk();
     /* ٤١٩: الملاءمة كانت تعمل قبل وصول الخط فتقيس بمقاسه الخطأ (19.8px بدل
        18.26) وتترك الصندوق مزحوطًا ١٠px يمينًا حتى يبدّل القارئ الوضع.
        نعيد النداء بعد fonts.ready وبعد استقرار التخطيط. */
-    if (state.draw === 'mtj') {
-      if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(function () { try { fitTajweedInk(); } catch (e) {} });
-      }
-      setTimeout(function () { try { if (state.draw === 'mtj') fitTajweedInk(); } catch (e) {} }, 700);
-      setTimeout(function () { try { if (state.draw === 'mtj') fitTajweedInk(); } catch (e) {} }, 2000);
-    }
-    tjNoteSheet();
     fitTopStrips();
     if (typeof hifzHook === 'function') hifzHook();   // الحالة تتظبط مع كل صفحة
     // الصفحة بتتغيّر بعد الرسم (خطوط الطبعة ومقياسها)، فقياس الشريط وقتها يكون
@@ -10418,15 +10274,12 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
     var page = box.closest('.m-page'); if (!page) return;
     var pr = page.getBoundingClientRect(); if (!pr.width) return;
     var isP12 = page.classList.contains('p1') || page.classList.contains('p2');
-    // في وضع «مصحف بتجويد الحروف» النصّ بخطّ النصّ أعرض من خطّ الطبعة، فيُترك
-    // هامش أوسع ويُسمح بتصغير أكبر حتى لا يخرج سطر عن القرص
-    var open = state.draw === 'mtj' && !document.querySelector('.m-print.p1, .m-print.p2');
-    var disc = 86 * (pr.width / 382.677) - (open ? 10 : 6);
+    var disc = 86 * (pr.width / 382.677) - 6;
     var cx = pr.left + pr.width * 0.4996;   // the rebuilt frames centre the disc on the page axis
     var cy = pr.top + pr.height * 0.50321;
     box.style.fontSize = '';
     var base = parseFloat(getComputedStyle(box).fontSize) || 12;
-    if (!isP12) { fitLoop(box, base, disc, cx, cy, open ? 60 : 12); return; }
+    if (!isP12) { fitLoop(box, base, disc, cx, cy, 12); return; }
     // صفحتا ١ و٢: مقاس واحد مقيس على صفحة ٢ (الأصغر) ويُطبَّق على الاثنتين
     var key = Math.round(pr.width);
     var fs = P12_SIZE[key];
@@ -11067,9 +10920,7 @@ function qcfKickFont(pn) {
     // التي قبلها، يأتي من البيانات بوصفه ['s', n] ويأخذ سطره من الخمسة عشر.
     // (رسم شريط هنا كان يضيف سطرًا لا وجود له في المطبوع ويكسر التقسيم.)
     html += '<div class="m-lines' + (filled <= 11 ? ' m-sparse' : '') + (state.qcf ? ' m-qcf' : '') +
-      (state.draw === 'mtj' ? ' m-txt' : '') +
-      '"' + (state.qcf ? ' style="font-family:QCF' + pn + '"'
-             : (state.draw === 'mtj' ? ' style="font-family:var(--quran)"' : '')) + '>';
+      '"' + (state.qcf ? ' style="font-family:QCF' + pn + '"' : '') + '>';
     var seen = {};
     /* 431: سورة السطر تُتتبَّع على مستوى الصفحة لا من أوّل توكِن في السطر.
        كان `lineSurah = line[0][0]`، والسطر الذي يبدأ بعلامة رقم آية ['n',a]
@@ -13130,7 +12981,7 @@ function qcfKickFont(pn) {
     // hold the jump before anything can return early: on a cold start the layout
     // is still in flight, and the early return below used to drop the request
     if (jumpTo && (!state.pages || !state.mushaf)) pendingJump = { s: s, a: jumpTo };
-    if ((state.tajweed || state.draw === 'mtj') && !state.tjData) loadTajweed(rerender);
+    if (state.tajweed && !state.tjData) loadTajweed(rerender);
     if (!state.pages) loadPages(rerender);
     if (!state.ed) loadEdition(rerender);
     if (!state.tfData) loadTafkhim(rerender);
@@ -13178,8 +13029,8 @@ function qcfKickFont(pn) {
               '<span class="sp-num">' + ar(SP.r) + '</span></div>' +
             '<div class="sp-half sp-l"><div class="sp-in">' + pageHTML(SP.l) + '</div>' +
               '<span class="sp-num">' + ar(SP.l) + '</span></div>' +
-            keyBtn() + ftlaHTML() + '</div>')
-        : ('<div class="pg-wrap">' + pageHTML(state.page) + keyBtn() + ftlaHTML() + '</div>')) +
+            ftlaHTML() + '</div>')
+        : ('<div class="pg-wrap">' + pageHTML(state.page) + ftlaHTML() + '</div>')) +
 
       editionNoteHTML(state.page) + wardLateHTML() + pgStatus();
     if (!SP && document.documentElement.classList.contains('sp-land')) document.documentElement.classList.remove('sp-land');
@@ -13855,7 +13706,6 @@ function qcfKickFont(pn) {
     if (r.textContent !== txt) r.textContent = txt;
   }
   function drawState() {
-    if (state.draw === 'mtj') return 'mushaf';   /* ٢ يناير: وضع التجويد مخفيّ من العرض */
     if (state.mode === 'verses' && state.draw === 'tajweed') return 'verses';
     if (state.mode === 'verses') return 'verses';
     return 'mushaf';
@@ -13891,106 +13741,11 @@ function qcfKickFont(pn) {
     });
   }
 
-  function keyBtn(fixed) {
-    return '<button class="keybtn' + (fixed ? ' keybtn-fixed' : '') + '" type="button" ' +
-      'data-act="keydrawer" aria-label="مفتاح الألوان" aria-expanded="false">' + ICON.palette + '</button>';
-  }
 
   /* the key does not sit on the page. The round button opens it as a panel
      that slides down over the page from the top edge: it closes on a touch
      anywhere on the page, closes itself after a few seconds, and carries a
      pin for a reader who wants it to stay while he reads. */
-  var keyDrawerEl = null;
-  var keyDrawerTimer = null;
-  var keyDrawerPinned = false;
-
-  function keyDrawer() {
-    if (keyDrawerEl && keyDrawerEl.parentNode) return keyDrawerEl;
-    var box = document.createElement('div');
-    box.className = 'keydrawer';
-    box.setAttribute('role', 'dialog');
-    box.setAttribute('aria-label', 'مفتاح الألوان');
-    var rows = '';
-    TJ_KEY.forEach(function (k) {
-      rows += '<div class="kd-row">' +
-        '<span class="chip f-' + k.family + (k.pending ? ' pending' : '') + '"></span>' +
-        '<span class="kd-name">' + k.name + '</span>' +
-        '<span class="kd-count' + (k.count === 'بلا عدد' ? ' none' : '') + '">' + k.count + '</span>' +
-        '</div>';
-    });
-    box.innerHTML =
-      '<div class="kd-head">' +
-        '<span class="kd-title">مفتاح الألوان</span>' +
-        '<button class="kd-pin" type="button" data-kd="pin" aria-pressed="false" aria-label="تثبيت المفتاح">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">' +
-          '<path d="M9 3h6l-.9 5.6 3.4 3.4v2.4H6.5V12l3.4-3.4z"/><path d="M12 14.4V21"/></svg>' +
-          '<span>تثبيت</span></button>' +
-        '<button class="kd-close" type="button" data-kd="close" aria-label="إغلاق">×</button>' +
-      '</div>' +
-      '<div class="kd-rows">' + rows + '</div>' +
-      '<div class="kd-src" style="font-size:11px;line-height:1.7;padding:7px 12px 9px;' +
-        'border-top:1px solid var(--line)">المصدر: ' +
-        '<a href="https://github.com/quran-ws/quran-tajweed" target="_blank" rel="noopener">quran-ws/quran-tajweed</a>' +
-        ' · مُراجَع من متخصصين · CC BY 4.0</div>';
-    document.body.appendChild(box);
-    keyDrawerEl = box;
-    return box;
-  }
-
-  function openKeyDrawer() {
-    var box = keyDrawer();
-    box.classList.add('open');
-    var b = document.querySelector('.keybtn');
-    if (b) b.setAttribute('aria-expanded', 'true');
-    if (!keyDrawerPinned) {
-      clearTimeout(keyDrawerTimer);
-      keyDrawerTimer = setTimeout(closeKeyDrawer, 6000);
-    }
-  }
-
-  function closeKeyDrawer() {
-    clearTimeout(keyDrawerTimer);
-    keyDrawerTimer = null;
-    if (keyDrawerEl) keyDrawerEl.classList.remove('open');
-    var b = document.querySelector('.keybtn');
-    if (b) b.setAttribute('aria-expanded', 'false');
-  }
-
-  function toggleKeyDrawer() {
-    if (keyDrawerEl && keyDrawerEl.classList.contains('open')) closeKeyDrawer();
-    else openKeyDrawer();
-  }
-
-  function setKeyDrawerPinned(on) {
-    keyDrawerPinned = !!on;
-    if (keyDrawerEl) {
-      keyDrawerEl.classList.toggle('pinned', keyDrawerPinned);
-      var p = keyDrawerEl.querySelector('.kd-pin');
-      if (p) p.setAttribute('aria-pressed', keyDrawerPinned ? 'true' : 'false');
-    }
-    if (keyDrawerPinned) { clearTimeout(keyDrawerTimer); keyDrawerTimer = null; }
-    else if (keyDrawerEl && keyDrawerEl.classList.contains('open')) {
-      clearTimeout(keyDrawerTimer);
-      keyDrawerTimer = setTimeout(closeKeyDrawer, 6000);
-    }
-  }
-
-  document.addEventListener('click', function (e) {
-    var t = e.target.closest ? e.target.closest('[data-kd]') : null;
-    if (!t) return;
-    e.preventDefault();
-    if (t.dataset.kd === 'pin') setKeyDrawerPinned(!keyDrawerPinned);
-    else closeKeyDrawer();
-  }, true);
-
-  // a touch on the page closes it, unless the reader has pinned it
-  document.addEventListener('touchstart', function (e) {
-    if (!keyDrawerEl || !keyDrawerEl.classList.contains('open')) return;
-    if (keyDrawerPinned) return;
-    if (keyDrawerEl.contains(e.target)) return;
-    closeKeyDrawer();
-  }, true);
-
   /* ---------- وضع الطفل (البند ٤٧) ----------
      آية واحدة كبيرة، وتكرار مسموع، ونجوم على الجهاز وحده: بلا حساب، وبلا
      مقارنة بأحد، وبلا ترتيب. لا يمسّ نص القرآن: النصّ نفسه بخطّ أكبر. */
@@ -14856,42 +14611,7 @@ function qcfKickFont(pn) {
     });
   }
 
-  function renderTajweedKey() {
-    state.view = 'tajweed-key';
-    setTab('surahs');
-    setTopbar({ title: 'مفتاح الألوان', sub: 'التجويد كما في المصحف المعلّم', lead: true, actions: [{ label: 'رجوع', icon: ICON.back, onClick: function () { history.back(); } }] });
-    el.view.className = '';
-
-    var html = '<p class="hint">كل لون حكم من أحكام التجويد. الأعداد لا تظهر إلا هنا في المفتاح: ' +
-      'مقدار المدّ أو الغنّة بالحركات. أما صفحة القراءة فخالية من الأرقام، ' +
-      'واللون وحده يدلّ على الحكم حتى تبقى الصفحة هادئة كالمصحف.</p>' +
-      '<p class="hint">الحدود محسوبة بقواعد <b>Tajweed Rule Corpus — Quranpedia</b>، ' +
-      '<b>مُراجَعة من متخصصين</b>، بترخيص CC BY 4.0: ' +
-      '<a href="https://github.com/quran-ws/quran-tajweed" target="_blank" rel="noopener">quran-ws/quran-tajweed</a>.</p>';
-    html += '<div class="legend">';
-    TJ_KEY.forEach(function (k) {
-      html += '<div class="legend-row">' +
-        '<span class="chip f-' + k.family + (k.pending ? ' pending' : '') + '"></span>' +
-        '<span class="legend-name">' + k.name + '</span>' +
-        '<span class="legend-count' + (k.count === 'بلا عدد' ? ' none' : '') + '">' + k.count + '</span>' +
-        '</div>' +
-        '<p class="legend-note">' + k.text + '</p>';
-    });
-    html += '</div>';
-    html += '<div class="card"><div class="card-head">لوحة الألوان والمصدر</div>' +
-      '<p class="hint">الألوان هي لوحة مصحف التجويد والتحفيظ — دار المعرفة، بلا تغيير. ' +
-      'وحدود الأحكام من <b>Tajweed Rule Corpus — Quranpedia</b>، <b>مُراجَعة من متخصصين</b>، بترخيص CC BY 4.0.</p>' +
-      '<p class="hint"><a href="https://github.com/quran-ws/quran-tajweed" target="_blank" rel="noopener">quran-ws/quran-tajweed</a> · ' +
-      '<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></div>';
-    html += '<div class="card"><div class="card-head">من أين تأتي حدود الأحكام</div>' +
-      '<p class="hint">الحدود محسوبة بقواعد Tajweed Rule Corpus على نصّ هذه الطبعة نفسها، ' +
-      'وكل حكم موضوع على حروفه بالضبط. والحكم الذي لا صفّ له في لوحة المرجع يبقى بلا لون ' +
-      'بدل أن نخترع له لونًا.</p></div>';
-    el.view.innerHTML = html;
-    padView(false);
-    applyVerseSpace();
-    if (typeof syncPills === 'function') syncPills();
-  }
+  /* ٢ يناير: شاشة «مفتاح الألوان» أُزيلت مع مسار التلوين — لا مدخل لها ولا دالة. */
 
   /* ---------- shared actions for the new screens ---------- */
 
@@ -14909,7 +14629,6 @@ function qcfKickFont(pn) {
       if (pendingAnchor) anchorKick(0);
       return true;
     }
-    if (act === 'keydrawer') { toggleKeyDrawer(); return true; }
     if (act === 'idxtab') { state.idxTab = t.dataset.v; renderIndex(); return true; }
     if (act === 'hizbtoggle') {
       var hn = parseInt(t.dataset.h, 10);
@@ -15032,16 +14751,6 @@ function qcfKickFont(pn) {
     if (act === 'mode') {
       state.mode = t.dataset.v;
       store.set('mode', state.mode);
-      renderSettings();
-      return true;
-    }
-    if (act === 'tajweed-on') {
-      state.tajweed = true; store.set('tajweed', true);
-      loadTajweed(function () { renderSettings(); });
-      return true;
-    }
-    if (act === 'tajweed-off') {
-      state.tajweed = false; store.set('tajweed', false);
       renderSettings();
       return true;
     }
