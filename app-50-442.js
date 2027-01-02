@@ -464,7 +464,7 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
     // «تجويد» اختياري لمن يتعلّم. لا تُقلب هذه القيمة لأن إحداهما «أجمل»:
     // الافتراضي قراره هو، لا ذوق أحدنا.
     draw: (function () {
-      var v = store.get('draw', 'mushaf');
+      var v = (store.get('draw', 'mushaf') === 'mtj' ? 'mushaf' : store.get('draw', 'mushaf'));
       if (/[?&]qcf=1/.test(location.search)) v = 'mushaf';
       if (/[?&]qcf=0/.test(location.search)) v = 'tajweed';
       // «mtj» = صفحة المصحف بهندستها ونصّها بخطّ النصّ، فيأخذ كل حرف لونه
@@ -481,7 +481,7 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
     /* التلوين كان يُقرأ من مفتاحٍ ثانٍ (tajweed) لا يُكتب عند اختيار الوضع،
        فكان يعود مطفأً بعد إعادة التحميل. صار يُشتقّ من الوضع المحفوظ نفسه. */
     tajweed: (function () {
-      var v = store.get('draw', 'mushaf');
+      var v = (store.get('draw', 'mushaf') === 'mtj' ? 'mushaf' : store.get('draw', 'mushaf'));
       return v === 'tajweed' || v === 'mtj';
     })(),
     tfData: null,
@@ -1303,7 +1303,8 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
         '<div class="seg" role="group" aria-label="وضع القراءة" id="dsp-mode">' +
           '<button type="button" data-act="draw" data-v="mushaf" aria-pressed="' + (drawState() === 'mushaf') + '">صفحة مصحف</button>' +
           '<button type="button" data-act="draw" data-v="verses" aria-pressed="' + (drawState() === 'verses') + '">آية آية</button>' +
-          '<button type="button" data-act="draw" data-v="mtj" aria-pressed="' + (drawState() === 'mtj') + '">تجويد الصفحة</button>' +
+          /* ٢ يناير: وضع التجويد أُخفي من العرض بطلب المالك — الصفحة المطبوعة وحدها.
+             ملفات البيانات (data-tajweed-marked-v1421.json و tj-ref-1421.json) باقية كما هي. */
         '</div>' +
         '<div class="section-label">تمرير تلقائي</div>' +
         '<div class="seg" role="group" aria-label="تمرير تلقائي" id="dsp-scroll">' +
@@ -13861,7 +13862,7 @@ function qcfKickFont(pn) {
     if (r.textContent !== txt) r.textContent = txt;
   }
   function drawState() {
-    if (state.draw === 'mtj') return 'mtj';
+    if (state.draw === 'mtj') return 'mushaf';   /* ٢ يناير: وضع التجويد مخفيّ من العرض */
     if (state.mode === 'verses' && state.draw === 'tajweed') return 'verses';
     if (state.mode === 'verses') return 'verses';
     return 'mushaf';
@@ -13878,7 +13879,8 @@ function qcfKickFont(pn) {
     };
     // «تجويد الصفحة» = الصفحة المطبوعة نفسها (نفس السطور ونفس الترقيم) بحروف
     // ملوّنة؛ عاد الزرّ بعد أن صار يلوّن حرفًا حرفًا.
-    return mk('mushaf', 'مصحف') + mk('verses', 'آية آية') + mk('mtj', 'تجويد الصفحة');
+    /* ٢ يناير: زرّ «تجويد الصفحة» أُخفي بطلب المالك — الصفحة المطبوعة وحدها في العرض. */
+    return mk('mushaf', 'مصحف') + mk('verses', 'آية آية');
   }
 
   /* شريط الحالة يُبنى أحيانًا قبل أن يُطبَّق الوضع المحفوظ، فيبقى الزرّ
