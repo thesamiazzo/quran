@@ -10377,6 +10377,13 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
     go();
   }
   document.addEventListener('click', function (e) {
+    var d = e.target && e.target.closest && e.target.closest('[data-qcfdl]');
+    if (d) {
+      e.preventDefault();
+      e.stopPropagation();
+      dlPageNow(state.page || 1);
+      return;
+    }
     var b = e.target && e.target.closest && e.target.closest('[data-qcfretry]');
     if (!b) return;
     e.preventDefault();
@@ -10576,6 +10583,49 @@ function qcfKickFont(pn) {
       if (state.qcf && pageVisible(pn)) renderRead();
     });
   }
+  /* ٢ يناير (rev12): تنزيل صفحة واحدة بطلب القارئ.
+     الخطّ الكبير (≈١٥٠ ك.ب) يُنزَّل هنا ويُحفظ في نفس كاش عامل الخدمة الذي
+     يقدّمه بلا شبكة، فلا مسار تنزيل ثانٍ ولا نسخة مكرّرة على الجهاز.
+     الحجم يُتحقَّق منه قبل الحفظ: رد ٢٠٠ بصفر بايت كان يُخزَّن ويُقدَّم بعدها. */
+  var QCF_MIN_BYTES = 4000;
+  function dlPageNow(pn) {
+    pn = pn || state.page || 1;
+    if (!navigator.onLine) {
+      state.qcfErr = 'لا يوجد اتصال — تنزيل الصفحة يحتاج إنترنت مرّة واحدة، وبعدها تعمل بلا شبكة.';
+      if (state.qcf && pageVisible(pn)) renderRead();
+      return;
+    }
+    state.qcfErr = '';
+    try { delete state.qfonts[pn]; } catch (e0) {}
+    state.qfonts[pn] = 'loading';
+    if (state.qcf && pageVisible(pn)) renderRead();
+    fetch(qcfUrl(pn)).then(function (r) {
+      if (!r || !r.ok) throw new Error('HTTP ' + (r ? r.status : '?'));
+      return r.blob();
+    }).then(function (bl) {
+      if (!bl || bl.size < QCF_MIN_BYTES) throw new Error('ملف ناقص (' + (bl ? bl.size : 0) + ' بايت)');
+      /* الحفظ هنا صريح، لا اعتمادًا على عامل الخدمة: أوّل زيارة قد تسبق سيطرة
+         العامل، فلا يُخزَّن شيء ويصير «نزّل» وعدًا بلا رصيد. */
+      if (window.caches) {
+        try {
+          caches.open(PF_CACHE).then(function (c) {
+            return c.put(qcfUrl(pn), new Response(bl, { headers: { 'content-type': 'font/woff2' } }));
+          }).catch(function () {});
+        } catch (eC) {}
+      }
+      var ix = pfIndex();
+      ix[qcfUrl(pn)] = { s: bl.size, t: Date.now() };
+      store.set('qcfidx', pfEvict(ix, pfKeep(pn)));
+      try { delete state.qfonts[pn]; } catch (e1) {}
+      qcfKickFont(pn);          // يقرأ الخطّ من الكاش الذي كُتب للتوّ
+      setTimeout(function () { if (state.qcf && pageVisible(pn)) qcfState(pn); }, 1200);
+    }).catch(function (e) {
+      state.qfonts[pn] = 'error';
+      state.qcfErr = 'تنزيل الصفحة ' + pn + ' لم ينجح — ' + (e && e.message ? e.message : e);
+      if (state.qcf && pageVisible(pn)) renderRead();
+    });
+  }
+
   // سكيلتون بشكل الصفحة: إطارها مرسوم بالفعل، والسطور أشرطة رمادية فاتحة بنفس
   // عدد سطور الصفحة، فيبقى الصندوق ٥٩١ ولا يظهر فراغ أبيض قبل وصول الخط.
   // العرض صريح: .m-ln صندوق flex، والـspan الفارغ بلا عرض كان يُرسم صفر بكسل.
@@ -10590,15 +10640,20 @@ function qcfKickFont(pn) {
   }
 
   function qcfNote(kind, pn) {
+    /* ٢ يناير (rev12): الزرّ صار «نزّل الصفحة دي» — تنزيل مقصود لخطّ هذه الصفحة
+       وحدها. كان «إعادة المحاولة» يعيد المحاولة الصامتة نفسها، فإن كان الفشل في
+       الخطّ بقي الزرّ بلا فائدة ظاهرة. زرّ التنزيل ينزّل الملفّ، يتحقّق من حجمه،
+       يحفظه في كاش الخطوط، ثم يرسم الصفحة — فتعمل بلا إنترنت بعدها. */
+    var dlBtn = '<button type="button" class="qcf-btn" data-qcfdl="1">نزّل الصفحة دي</button>';
     if (kind === 'error') {
       return '<div class="qcf-note qcf-err"><b>تعذّر رسم الصفحة بخط المطبوع</b><br>' +
         esc(state.qcfErr || 'خطأ غير معروف') + '<br>الصفحة ' + ar(pn) +
-        '<br><button type="button" class="qcf-btn" data-qcfretry="1">إعادة المحاولة</button></div>';
+        '<br>' + dlBtn + '</div>';
     }
     if (kind === 'font') {
       // «جارٍ التحميل» كان كذبًا حين لا يوجد تحميل شغّال (بلا شبكة أو خط غير محفوظ)
-      return '<div class="qcf-note">خط هذه الصفحة لم يُحمَّل بعد. افتحها مرة واحدة وأنت متصل بالإنترنت، وبعدها تعمل بدون نت.' +
-        '<br><button type="button" class="qcf-btn" data-qcfretry="1">إعادة المحاولة</button></div>';
+      return '<div class="qcf-note">خط هذه الصفحة لم يُحمَّل بعد — بعد تنزيله تُرسم الصفحة وتعمل بلا إنترنت.' +
+        '<br>' + dlBtn + '</div>';
     }
     return '<div class="qcf-note">جارٍ تحميل أكواد الصفحة…</div>';
   }
