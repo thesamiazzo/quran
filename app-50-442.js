@@ -409,6 +409,27 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
     return m ? 'v' + m[1] + '.' + m[2] : 'v?';
   })();
 
+  /* ٢ يناير: «٤٤٢» ثابت والباندل بيتغيّر — فما بقتش هوية. الرقم المعروض صار
+     الـrev من build.json، ويُقرأ مرة واحدة ويُعاد على كل مكان. BUILD باقٍ
+     للقراءة الداخلية (اسم الملف) وللـlog، لكن الشاشة تتكلم بالـrev. */
+  var APP_REV = '', APP_SHA = '';
+  function revText() { return APP_REV || '…'; }
+  function revPaint() {
+    var els = document.querySelectorAll('[data-rev]'), i;
+    for (i = 0; i < els.length; i++) els[i].textContent = revText();
+  }
+  (function bootRev() {
+    try {
+      fetch('build.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (b) {
+        if (!b) return;
+        APP_REV = b.rev || ''; APP_SHA = b.sha || '';
+        revPaint();
+        var e = document.getElementById('about-build');
+        if (e) e.textContent = 'rev ' + (APP_REV || '?') + ' · sha ' + String(APP_SHA).slice(0, 12);
+      }).catch(function () {});
+    } catch (e0) {}
+  })();
+
   var store = {
     get: function (k, d) {
       try { var v = localStorage.getItem('quran.' + k); return v == null ? d : JSON.parse(v); }
@@ -2549,6 +2570,31 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
       if (!AHZAB) loadAhzab(again);   // F397: الحزب والربع من الآية، فلا يُرسم الرقم قبل وصول الملف
     }
     el.view.className = 'reading' + (state.tajweed ? ' tj-on' : '');
+    /* ٢ يناير (rev16): السرعة المحفوظة كانت تُقرأ في الإقلاع ولا تُشغّل شيئًا —
+       التشغيل كان في هاندلر الشيت وحده. فمن يعود بسرعة محفوظة يجد «تمرير
+       تلقائي» لا يتحرّك. يُشغّل مع رسم الآيات، ويُوقف عند مغادرتها. */
+    try {
+      if (state.scrollSpeed) {
+        /* بعد الرسم لا قبله: الانتقال يمرّ على stopAutoScroll بعد هذه النقطة،
+           فالتشغيل الفوري كان يُطفأ في نفس اللحظة. */
+        stopAutoScroll();
+        setTimeout(function () {
+          if (state.scrollSpeed && state.view === 'read' && state.mode === 'verses') startAutoScroll();
+        }, 450);
+      } else { stopAutoScroll(); }
+    } catch (eAS) {}
+    /* ٢ يناير (rev16): fitHeight يقصّ #view (ارتفاع ثابت + overflow:clip) عشان
+       صفحة المصحف ما تسرّبش تمرير ١٤٥px. لكن نفس الحاوية هي قائمة «آية آية»،
+       فكانت الآيات تُقصّ بلا أي تمرير: ٥٥٬٢٥٧px محتوى داخل ٦٩٨px ولا حاوية
+       بتتحرك — والتمرير التلقائي يقرأ window فيقف من أول فريم. هنا يُلغى القصّ
+       في وضع الآيات وحده، فيرجع المستند يتمرّر كما كان. */
+    try {
+      var __v = document.getElementById('view');
+      if (__v) {
+        __v.style.height = ''; __v.style.minHeight = ''; __v.style.flex = '';
+        __v.style.overflowY = 'auto';
+      }
+    } catch (eVC) {}
     el.view.innerHTML = html;
     padView(false);
     applyVerseSpace();
@@ -3004,9 +3050,9 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
     el.view.innerHTML =
       '<div class="about-card">' +
         '<h2>الإصدار</h2>' +
-        '<p>هذا الجهاز يعمل الآن على <b dir="ltr" style="display:inline-block">' + esc(BUILD) + '</b>' +
+        '<p>هذا الجهاز يعمل الآن على الإصدار <b dir="ltr" style="display:inline-block" data-latin data-rev>' + esc(revText()) + '</b>' +
         '<span id="about-build" data-latin dir="ltr" style="display:block;font-size:12.5px;color:var(--ink-faint);margin-top:4px;font-family:ui-monospace,Menlo,Consolas,monospace !important;font-variant-numeric:lining-nums tabular-nums"></span>' +
-        ' (يُقرأ من اسم الملف العامل نفسه، لا يُكتب بيد). إن اختلف عمّا نُشر فالنسخة المخزّنة قديمة: ' +
+        ' (يُقرأ من build.json المنشور، لا يُكتب بيد). إن اختلف عمّا نُشر فالنسخة المخزّنة قديمة: ' +
         'أغلق التطبيق وافتحه مرة أخرى.</p>' +
       '</div>' +
       '<div class="about-card" id="tx-card">' +
@@ -3179,7 +3225,7 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
         '<p>هذا التطبيق صدقة جارية عن <strong>محمد محمود عبد العال محمد</strong> — ' +
         'مجاني بالكامل، بلا إعلانات ولا تبرعات ولا مقابل.</p>' +
         '<p>نسأل الله أن ينفع به، وأن يجعله صدقة جارية له ولمن قرأ فيه.</p>' +
-        '<p style="color:var(--ink-faint);font-size:12.5px;margin-top:12px">الإصدار ' + ar(BUILD.replace('v', '').replace('.', '\u066B')) + ' · بناء ' + BUILD + ' · ' +
+        '<p style="color:var(--ink-faint);font-size:12.5px;margin-top:12px">' +
         'النص: ٦٢٣٦ آية · ' + ar(RECITERS.length) + ' قارئ · ' + ar(TAFSIRS.length) + ' تفسير</p>' +
       '</div>';
   }
@@ -4763,7 +4809,7 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
     try { pg = pageOfVerse(s, a) || state.page || null; } catch (e) { pg = state.page || null; }
     return {
       app: 'المصحف',
-      version: BUILD,
+      version: (APP_REV || BUILD),
       edition: 'مصحف المدينة — طبعة ١٤٢١ (QCF V2)',
       page: pg,
       surah: s,
@@ -5633,7 +5679,7 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
           moreRow('العلامات', arCountPhrase(state.marks.length, 'علامة واحدة', 'علامتان', 'علامات', 'علامة'), 'marks') +
           moreRow('الإعدادات الكاملة', '', 'settings') +
           moreGroup('عن التطبيق') +
-          moreRow('مجاني · بلا إعلانات · بلا حساب', 'الإصدار ' + ar(BUILD.replace('v', '').replace('.', '\u066B')), 'about') +
+          moreRow('مجاني · بلا إعلانات · بلا حساب', 'الإصدار ' + revText(), 'about') +
         '</div>' +
       '</div>';
     document.body.appendChild(back);
@@ -7733,7 +7779,6 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
         ".trans-size { display:flex; gap:8px; justify-content:flex-end; margin: 2px 2px 10px; }\n" +
         ".trans-size button { min-width:44px; height:34px; border:1px solid var(--line); background:transparent; color:var(--ink); border-radius:9px; font-family:var(--ui); font-size:14px; cursor:pointer; }\n" +
         ".trans-size button:active { background: var(--paper-2); }\n" +
-        ":root { --tj-qalqalah: #0a71a3; }\n" +
         ".m-page .m-num { color: #846937 !important; }\n";
       (document.head || document.documentElement).appendChild(st);
     } catch (e) {}
@@ -14323,7 +14368,7 @@ function qcfKickFont(pn) {
     var a = state.selected || 1;
     var verse = (su && su.verses && su.verses[a - 1]) || '';
     var txt = 'تقرير خطأ — المصحف\n' +
-      'الإصدار: ' + BUILD + '\n' +
+      'الإصدار: ' + (APP_REV || BUILD) + '\n' +
       'السورة: ' + ((su && su.name) || '') + ' (' + s + ')\n' +
       'الآية: ' + a + '\n' +
       'الصفحة: ' + pg + '\n' +
