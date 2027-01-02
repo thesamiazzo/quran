@@ -2,7 +2,7 @@
  Caches the whole app shell and the Quran text so reading works offline.
  Recitations are streamed from mp3quran.net and are deliberately not cached. */
 
-var VERSION = 'quran-v63.84';
+var VERSION = 'quran-v63.85';
 /* قايمتان: الأساسية صارمة — لو واحدة فشلت، التثبيت كله يفشل ويعيد المحاولة في
    التحديث الجاي، بدل كاش ناقص شكله سليم. والثانوية متسامحة وتُسجَّل بالاسم. */
 var CORE = [
@@ -88,7 +88,11 @@ self.addEventListener('activate', function (event) {
  // away translation and tafsir the user already has on the device
  // and keep his downloaded recitations and word timings: an update must not
  // throw away hundreds of megabytes he waited for, without telling him
- var KEEP = ['quran-text', 'quran-audio', 'quran-timings'];
+ /* ٢ يناير (rev15): خطوط صفحات المصحف كانت **تُمسح مع كل تحديث** — ليست في
+    قائمة الاستثناء، فقاعدة «امسح كل كاش ليس نسخة اليوم» كانت تحذف
+    quran-qcf-fonts، فيفقد القارئ مصحفه الذي نزّله عند أول تحديث. صارت
+    مستثناة صريحًا مثل النص والصوت والتوقيتات. */
+ var KEEP = ['quran-text', 'quran-audio', 'quran-timings', 'quran-qcf-fonts'];
  return Promise.all(keys.filter(function (k) {
  if (k === VERSION) return false;
  return !KEEP.some(function (p) { return k.indexOf(p) === 0; });

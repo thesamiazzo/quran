@@ -1,0 +1,13 @@
+adhan-2.mp3 — licence and attribution
+=====================================
+
+File:        adhan-2.mp3 (in this repository, at the repository root)
+Author:      Andrewler
+Source:      Wikimedia Commons — https://commons.wikimedia.org/wiki/File:Azan.ogg
+Original licence: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+             https://creativecommons.org/licenses/by-sa/4.0/
+
+This file is a DERIVATIVE WORK: the original was re-encoded to 64 kbit/s mono.
+Under the ShareAlike term, this derivative is distributed under the SAME licence,
+CC BY-SA 4.0. If you reuse or redistribute this file, keep this attribution and
+licence notice, and license your own derivative under CC BY-SA 4.0 as well.

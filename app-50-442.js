@@ -3166,6 +3166,11 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
         '<p>وتسجيل أذان ثانٍ للمؤلف Andrewler من ويكيميديا كومنز، برخصة ' +
         '<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>، ' +
         'أُعيد ترميزه إلى ٦٤ كيلوبت أحادي القناة.</p>' +
+        /* ٢ يناير: BY-SA تُلزم المشتق بنفس الرخصة. فالسطر يقول رخصة الملف الذي
+           عندنا، لا رخصة أصله وحده — والملفان يحملان رخصتهما في المستودع أيضًا. */
+        '<p style="font-size:12.5px">وهذا الملف المُعاد ترميزه عملٌ مشتق، ومرخَّص هو أيضًا برخصة ' +
+        '<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> — ' +
+        'بنفس رخصة أصله. وملف الأذان الأول (CC BY 3.0) مُعاد ترميزه كذلك، ورخصته مذكورة في ملف الرخصة المرافق له في المستودع.</p>' +
         '<p style="font-size:12.5px"><a href="https://commons.wikimedia.org/wiki/File:Azan.ogg" target="_blank" rel="noopener">ملف المصدر الثاني على كومنز</a></p>' +
       '</div>' +
 
