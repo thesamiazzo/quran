@@ -15136,8 +15136,11 @@ function qcfKickFont(pn) {
          الوجه» (مكانهم تحت الصفحة)، وتحت صفّ الأيقونات لا فوقه. */
       /* ٢ يناير: سطر التنقّل لوحده يطلع في الفراغ، وأزرار الوضع و«راجعت هذا الوجه»
          تفضل مكانها تحت الصفحة — تنقّل ووضع مش تشغيل، فما يختفيوش مع المشغّل. */
-      '@media (orientation:portrait){body.player-on .pg-status .ps-step{position:fixed;left:0;right:0;top:88px;' +
-      'z-index:31;background:transparent;justify-content:center}}' +
+      /* الحاوية نفسها لازم تعلو الهدَر (٣٠): z-index الابن محبوس جوّه سياق ترتيب الأب. */
+      '@media (orientation:portrait){body.player-on .pg-status{z-index:31}' +
+      'body.player-on .pg-status .ps-step{position:fixed;left:0;right:0;top:88px;' +
+      'background:transparent;justify-content:center;padding:0 10px}' +
+      'body.player-on .pg-status .ps-step .ps-c{font-size:11px!important;white-space:nowrap;max-width:none!important;overflow:visible!important;text-overflow:clip!important}}' +
       /* العرضي: صفّ واحد بدل صفّين. بارتفاع ٨١ كان يأكل من مساحة الصفحة فتنكمش
          ١٢٪ وقت التشغيل (قِيس ٤١٠ ← ٣٦١ على ١٢٨٠×٧٢٠). صفّ واحد = ٤١px. */
       /* ٢ يناير: قاعدة nowrap/overflow-x في العرضي اتشالت — كانت تقصّ سطر التنقّل
