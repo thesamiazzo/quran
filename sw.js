@@ -2,11 +2,13 @@
  Caches the whole app shell and the Quran text so reading works offline.
  Recitations are streamed from mp3quran.net and are deliberately not cached. */
 
-var VERSION = 'quran-v63.65';
-var SHELL = [
+var VERSION = 'quran-v63.66';
+/* قايمتان: الأساسية صارمة — لو واحدة فشلت، التثبيت كله يفشل ويعيد المحاولة في
+   التحديث الجاي، بدل كاش ناقص شكله سليم. والثانوية متسامحة وتُسجَّل بالاسم. */
+var CORE = [
  './',
  'index.html',
- 'app-50-439.js',   /* يُكتب من build.json وقت النشر — لا يُكتب بيد */
+ 'app-50-439.js',
  'privacy.html',
  'terms.html',
  'sources.html',
@@ -22,21 +24,11 @@ var SHELL = [
  'data/ahzab.json',
  'data/pages.json',
  'data/mushaf-v1421j.json',
- 'adhkar.json',
- 'qisas.json',
- 'intro.json',
- 'answers.json',
- 'data/hisn-v2.json',
- 'data/istighfar.json',
  'data/source-gaps.json',
  'data/tafkhim-print-1421.json',
  'data/edition-1405.json',
  'data/lang-by-country.json',
  'data/tj-ref-1421.json',
- 'data/nawawi.json',
- 'data/riyad.json',
- 'data/ruqya-v2.json',
- 'sira.json',
  'fonts/quran-scheherazade.woff2',
  'fonts/plex-400-arabic.woff2',
  'fonts/plex-500-arabic.woff2',
@@ -44,7 +36,19 @@ var SHELL = [
  'page1-frame-1421.svg',
  'page2-frame-1421.svg',
  'fatiha-06.svg',
- 'fatiha-medallion.svg',
+ 'fatiha-medallion.svg'
+];
+var OPTIONAL = [
+ 'adhkar.json',
+ 'qisas.json',
+ 'intro.json',
+ 'answers.json',
+ 'data/hisn-v2.json',
+ 'data/istighfar.json',
+ 'data/nawawi.json',
+ 'data/riyad.json',
+ 'data/ruqya-v2.json',
+ 'sira.json',
  'icons/icon-192.png',
  'icons/icon-512.png',
  'icons/icon-180.png',
@@ -63,9 +67,17 @@ self.addEventListener('install', function (event) {
  // connection would end up with no offline app at all because of a big frame
  event.waitUntil(
  caches.open(VERSION).then(function (cache) {
- return Promise.all(SHELL.map(function (u) {
- return cache.add(new Request(u, { cache: 'reload' })).catch(function () { return null; });
+ // الأساسية: addAll يرفض كله لو واحد فشل ⇒ التثبيت يفشل، والـSW القديم يفضل شغال،
+ // والمحاولة تتكرر في التحديث الجاي. لا كاش ناقص يتقدَّم على أنه سليم.
+ return cache.addAll(CORE.map(function (u) { return new Request(u, { cache: 'reload' }); }))
+ .then(function () {
+ return Promise.all(OPTIONAL.map(function (u) {
+ return cache.add(new Request(u, { cache: 'reload' })).catch(function () {
+ console.warn('[sw] ملف ثانوي لم يُخزَّن: ' + u);
+ return null;
+ });
  }));
+ });
  }).then(function () { return self.skipWaiting(); })
  );
 });
@@ -200,7 +212,35 @@ self.addEventListener('fetch', function (event) {
  return; // anything else off-origin: straight to the network
  }
 
- if (req.mode === 'navigate' || NET_FIRST.test(url.pathname)) {
+ // صفحة بديلة عند انقطاع الشبكة: صفحة بيضا مش رسالة
+ function offlinePage() {
+ var body = '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">'
+ + '<meta name="viewport" content="width=device-width,initial-scale=1">'
+ + '<title>المصحف</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;'
+ + 'background:#f5efdf;color:#16332a;font-family:system-ui,sans-serif;text-align:center;padding:24px">'
+ + '<div><p style="font-size:17px;line-height:1.9;margin:0 0 10px">لا يوجد اتصال، والصفحة غير محفوظة على هذا الجهاز.</p>'
+ + '<p style="font-size:14px;line-height:1.9;color:#5f6a59;margin:0">افتح التطبيق مرة واحدة والشبكة متاحة، فيُحفظ للقراءة بلا إنترنت.</p></div>'
+ + '</body></html>';
+ return new Response(body, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+ }
+
+ // التنقّل: كاش أولًا. الصفحة مخزّنة، ولا داعي لأن ينتظر القارئ شبكةً قد لا توجد.
+ // التحديث يجري في الخلفية، فيظهر البناء الجديد في الفتحة التالية.
+ if (req.mode === 'navigate') {
+ event.respondWith(
+ cacheMatch(req).then(function (hit) { return hit || cacheMatch('index.html'); }).then(function (hit) {
+ var net = fetch(req, { cache: 'no-cache' }).then(function (res) {
+ if (res && res.ok) { put(req, res.clone()); putDoc(res); }
+ return res;
+ }).catch(function () { return null; });
+ if (hit) { event.waitUntil(net); return hit; }
+ return net.then(function (res) { return res || offlinePage(); });
+ })
+ );
+ return;
+ }
+
+ if (NET_FIRST.test(url.pathname)) {
  event.respondWith(new Promise(function (resolve) {
  var settled = false;
  function give(hit) {
@@ -214,7 +254,7 @@ self.addEventListener('fetch', function (event) {
  });
  }
  // a slow network must not hold the reader: fall back to the stored page
- var timer = setTimeout(function () { fromCache().then(give); }, 3000);
+ var timer = setTimeout(function () { fromCache().then(give); }, 800);
  // revalidate the document: a stored copy in the browser's own HTTP cache
  // is how the offline page stayed one build behind
  fetch(req, { cache: 'no-cache' }).then(function (res) {
