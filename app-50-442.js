@@ -3014,16 +3014,9 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
         'ولذلك لا يعمل زرّ حجم الخط في وضع المصحف: الصفحة تُرسم بمقاسها المطبوع. ' +
         'والفضل في النص والتقسيم للمجمع.</p>' +
       '</div>' +
-      '<div class="about-card">' +
-        '<h2>ألوان التجويد: اللوحة والمصدر</h2>' +
-        '<p>الألوان هي لوحة مصحف التجويد والتحفيظ — دار المعرفة (دمشق)، بلا تغيير: ثمانية صفوف، ' +
-        'القلقلة زرقاء فاتحة، والإخفاء والغنّة خضراء، والتفخيم أزرق غامق.</p>' +
-        '<p>وحدود الأحكام محسوبة بقواعد <b>Tajweed Rule Corpus — Quranpedia</b>، ' +
-        '<b>مُراجَعة من متخصصين</b> (Specialist-reviewed Tajweed rules applied across the Quran)، ' +
-        'بترخيص CC BY 4.0 (يسمح بالاستخدام التجاري مع ذكر المصدر): ' +
-        '<a href="https://github.com/quran-ws/quran-tajweed" target="_blank" rel="noopener">quran-ws/quran-tajweed</a> · ' +
-        '<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">نصّ الترخيص</a>.</p>' +
-      '</div>' +
+      /* ٢ يناير: بطاقة «ألوان التجويد — دار المعرفة» أُزيلت — لا تلوين في التطبيق،
+         فلا يُترك إسناد لشيء غير معروض. */
+      
       '<div class="about-card privacy-note">' +
         '<h2>مجاني، بلا إعلانات، بلا تتبع</h2>' +
         '<p>لا إعلانات، ولا تحليلات، ولا حساب، ولا نجمع أي بيانات عنك. ' +
@@ -3132,10 +3125,11 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
             + 'والتطبيق لا يحفظ نصوص الترجمات ولا يفحصها: تُجلب عند الطلب وتُعرض باسم طبعتها كما '
             + 'تعرّف بها الخدمة نفسها، فما فيها من مصدرها لا منّا</li>' +
           '<li>الخطوط: Scheherazade New و IBM Plex Sans Arabic (رخصة SIL Open Font). وخطوط صفحات ' +
-            'المصحف (QPC V2) من مؤسسة القرآن — <span dir="ltr" style="display:inline-block;font-size:11.5px;color:var(--ink-faint)">Quran fonts provided by Quran Foundation</span></li>' +
+            'المصحف (QPC V2) ملكٌ لمجمع الملك فهد لطباعة المصحف الشريف، ونأخذها عن طريق مؤسسة القرآن ' +
+            '<span dir="ltr" style="display:inline-block;font-size:11.5px;color:var(--ink-faint)">Quran fonts provided by Quran Foundation</span> (المستضيف، لا المالك)</li>' +
         '</ul>' +
         '<p style="margin-top:10px;font-size:12.5px">' +
-        'نص القرآن الكريم من مشروع تنزيل (tanzil.net) — يمكن استخدامه في أي موقع أو تطبيق بشرط ذكر المصدر ' +
+        'نص القرآن الكريم من طبعة مجمع الملك فهد لطباعة المصحف الشريف ١٤٢١هـ؛ وأصله الرقمي الأول النص العثماني لمشروع تنزيل (tanzil.net). ' +
         'وربط الموقع tanzil.net، ويجب أن تبقى ملاحظة حقوق النشر هذه مع النص. ' +
         'يرجى متابعة التحديثات على tanzil.net/updates.</p>' +
         '<p style="font-size:12.5px">نص القرآن هنا هو نص تنزيل بالرسم العثماني، ' +
