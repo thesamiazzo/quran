@@ -10566,6 +10566,28 @@ function qcfKickFont(pn) {
     face.load().then(function (loaded) {
       document.fonts.add(loaded);
       state.qfonts[pn] = 'ok';
+      /* rev13: الحفظ صريح عند كل تحميل ناجح، لا اعتمادًا على عامل الخدمة وحده —
+         فأول زيارة تسبق سيطرة العامل، والكاش يبقى فارغًا والعدّاد يقرأ صفرًا وهو
+         يحمل ٨ خطوط. بعد هذا السطر: الكاش هو مصدر الرقم، ويتحرّك فورًا. */
+      try {
+        if (window.caches) {
+          caches.open(PF_CACHE).then(function (c) {
+            return c.match(qcfUrl(pn)).then(function (hit) {
+              if (hit) return null;
+              return fetch(qcfUrl(pn)).then(function (r) {
+                if (!r || !r.ok) return null;
+                return r.blob().then(function (bl) {
+                  if (bl && bl.size >= QCF_MIN_BYTES) {
+                    return c.put(qcfUrl(pn), new Response(bl, { headers: { 'content-type': 'font/woff2' } }));
+                  }
+                  return null;
+                });
+              });
+            });
+          }).then(function () { qcfReadySoon(); }).catch(function () {});
+        }
+      } catch (eStore) {}
+      qcfReadySoon();           // الرقم يتحرّك قدام عينه، لا بعد إعادة تحميل
       prefetchAround(pn);
       if (state.qcf && pageVisible(pn)) renderRead();
       /* 425: fitLines يخرج بدري قبل وصول خط الصفحة (qfonts[pn]!=='ok') فلا يقيس
@@ -10618,6 +10640,7 @@ function qcfKickFont(pn) {
       store.set('qcfidx', pfEvict(ix, pfKeep(pn)));
       try { delete state.qfonts[pn]; } catch (e1) {}
       qcfKickFont(pn);          // يقرأ الخطّ من الكاش الذي كُتب للتوّ
+      qcfReadyCount();
       setTimeout(function () { if (state.qcf && pageVisible(pn)) qcfState(pn); }, 1200);
     }).catch(function (e) {
       state.qfonts[pn] = 'error';
@@ -10675,6 +10698,29 @@ function qcfKickFont(pn) {
     }
     sp.textContent = txt;
   }
+  /* rev13: كم صفحة خطّها محفوظ على الجهاز، من نفس كاش عامل الخدمة الذي يقدّمه
+     بلا شبكة — لا عدّاد منفصل يمكن أن يكذب. */
+  var QCF_TOTAL = 604;
+  function qcfReadyPaint(n) {
+    var els = document.querySelectorAll('.qcf-ready'), i;
+    for (i = 0; i < els.length; i++) els[i].textContent = ar(n) + '/' + ar(QCF_TOTAL);
+  }
+  var __qcfReadyT = 0;
+  function qcfReadySoon() {
+    if (__qcfReadyT) clearTimeout(__qcfReadyT);
+    __qcfReadyT = setTimeout(function () { __qcfReadyT = 0; qcfReadyCount(); }, 350);
+  }
+  function qcfReadyCount() {
+    if (!window.caches) return;
+    try {
+      caches.open(PF_CACHE).then(function (c) { return c.keys(); }).then(function (ks) {
+        var n = 0, i;
+        for (i = 0; i < ks.length; i++) if (/\/p\d+\.woff2$/i.test(ks[i].url)) n++;
+        qcfReadyPaint(n);
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
   function qcfQuiet() {
     var box = document.querySelector('.pg-status'); if (!box) return;
     var sp = box.querySelector('.qcf-state');
@@ -12967,6 +13013,10 @@ function qcfKickFont(pn) {
         'aria-label="انتقال إلى صفحة" data-pg="' + pn + '">' +
       '<div class="ps-draw" role="group" aria-label="وضع الرسم" ' +
         'style="display:flex;gap:6px;align-items:center;margin-inline-start:10px">' + drawPills() +
+        /* rev13: تقدّم حفظ خطوط المصحف — «جاهز/الإجمالي». على السطر نفسه وبحجم
+           صغير، فلا يزيد ارتفاع سطر الحالة ولا يتغيّر مقياس الصفحة. */
+        '<span class="qcf-ready" aria-label="خطوط المصحف المحفوظة" ' +
+          'style="font-size:11px;opacity:.75;white-space:nowrap;font-variant-numeric:tabular-nums"></span>' +
       '</div>' + reviewChip(pn) +
       '</div>';
   }
