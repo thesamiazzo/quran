@@ -9808,24 +9808,11 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
            على ٣٩٠). في العرضي الهدَر ١٢٨ والصفحة تبدأ ١٣٠ — مفيش فراغ، فالسطر
            كان بيتخبّى تحت الهدَر (قِيس على ١٢٨٠×٧٢٠: الـDOM يقول ظاهر والشاشة
            فاضية). السطر يفضل مكانه تحت الصفحة في العرضي. */
-        if (pl0 > 0) {
-          var hdr0 = document.querySelector('header');
-          var rowH = 61;
-          if (hdr0 && hdr0.firstElementChild) {
-            var rh = Math.round(hdr0.firstElementChild.getBoundingClientRect().height);
-            if (rh > 20) rowH = rh;
-          }
-          /* الطولي: تحت صفّ الأيقونات (٨٨). العرضي: مكانه القديم ٢٦ داخل الهدَر،
-             وإلا نزل فوق أعلى الصفحة وغطّى شريطها. */
-          var __port = !(window.matchMedia && window.matchMedia('(orientation: landscape)').matches);
-          var topV = (__port ? Math.max(88, rowH + 6) : 26) + 'px';
-          if (st0.style.top !== topV) st0.style.top = topV;
-          if (st0.style.bottom !== 'auto') st0.style.bottom = 'auto';
-        } else {
-          if (st0.style.top) st0.style.top = '';
-          var need2 = Math.round(tb0.getBoundingClientRect().height + pl0) + 'px';
-          if (st0.style.bottom !== need2) st0.style.bottom = need2;
-        }
+        /* ٢ يناير: الكتلة تفضل تحت الصفحة في كل الحالات؛ سطر التنقّل وحده يطلع
+           للفراغ بـCSS. ده يحفظ ارتفاع الصفحة وأزرار الوضع و«راجعت هذا الوجه» معًا. */
+        if (st0.style.top) st0.style.top = '';
+        var need2 = Math.round(tb0.getBoundingClientRect().height + pl0) + 'px';
+        if (st0.style.bottom !== need2) st0.style.bottom = need2;
       }
     }
     // صفحة مكبَّرة لا تُقاس بالارتفاع: التصغير تحويلٌ على نفس العنصر، فلو
@@ -15147,9 +15134,10 @@ function qcfKickFont(pn) {
          على الهدَر مش على ورق الصفحة: خلفية شفافة وz-index فوق ٣٠. */
       /* وقت التشغيل في الفراغ: سطر التنقّل لوحده — بلا أزرار وضع وبلا «راجعت هذا
          الوجه» (مكانهم تحت الصفحة)، وتحت صفّ الأيقونات لا فوقه. */
-      '@media (orientation:portrait){body.player-on .pg-status{padding:2px 12px;row-gap:0;gap:6px;' +
-      'background:transparent;z-index:31;flex-wrap:nowrap;overflow-x:auto;max-height:40px}' +
-      'body.player-on .pg-status .ps-draw,body.player-on .pg-status .ps-rev{display:none!important}}' +
+      /* ٢ يناير: سطر التنقّل لوحده يطلع في الفراغ، وأزرار الوضع و«راجعت هذا الوجه»
+         تفضل مكانها تحت الصفحة — تنقّل ووضع مش تشغيل، فما يختفيوش مع المشغّل. */
+      '@media (orientation:portrait){body.player-on .pg-status .ps-step{position:fixed;left:0;right:0;top:88px;' +
+      'z-index:31;background:transparent;justify-content:center}}' +
       /* العرضي: صفّ واحد بدل صفّين. بارتفاع ٨١ كان يأكل من مساحة الصفحة فتنكمش
          ١٢٪ وقت التشغيل (قِيس ٤١٠ ← ٣٦١ على ١٢٨٠×٧٢٠). صفّ واحد = ٤١px. */
       /* ٢ يناير: قاعدة nowrap/overflow-x في العرضي اتشالت — كانت تقصّ سطر التنقّل
