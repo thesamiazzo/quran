@@ -1,0 +1,13 @@
+{
+ "verses": 6236,
+ "letters": 338191,
+ "pages": 604,
+ "linesPerPage": 15,
+ "sourceShas": {
+  "mushaf-v1421j.json": "b9c75d9ec0b7ec5c8df22c4cc9b693acb341707524ccdca87685fdcc4ff53813",
+  "quran-print-1421.json": "a0fa6d771b45858375c4f7c7632ed9d471efe6d6823838444189cdbd26443b69",
+  "pages.json": "d6eaedeaa2b9b83d190839d043061e6c7671d5e40d7f2f10074d0be41ffb5b69"
+ },
+ "note": "أرقام مرجعية مثبّتة في ٢ يناير ٢٠٢٧ من ملفات المصدر (quran-print-1421.json وmushaf-v1421j.json) قبل الفحص، لا تُحسب من البناء المفحوص. أي تغيير في النص أو التخطيط يستلزم تحديثًا صريحًا لهذا الملف. ص١ وص٢ قالب افتتاحي بـ٧ أسطر.",
+ "openingPagesLines": 7
+}
