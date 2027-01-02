@@ -1304,7 +1304,7 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
           '<button type="button" data-act="draw" data-v="mushaf" aria-pressed="' + (drawState() === 'mushaf') + '">صفحة مصحف</button>' +
           '<button type="button" data-act="draw" data-v="verses" aria-pressed="' + (drawState() === 'verses') + '">آية آية</button>' +
           /* ٢ يناير: وضع التجويد أُخفي من العرض بطلب المالك — الصفحة المطبوعة وحدها.
-             ملفات البيانات (data-tajweed-marked-v1421.json و tj-ref-1421.json) باقية كما هي. */
+             ملفات بيانات التلوين باقية خارج المستودع، لا في العرض. */
         '</div>' +
         '<div class="section-label">تمرير تلقائي</div>' +
         '<div class="seg" role="group" aria-label="تمرير تلقائي" id="dsp-scroll">' +
@@ -9324,25 +9324,13 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
 
   /* ---------- tajweed ---------- */
 
-  function loadTafkhim(then) {
-    if (state.tfData) { if (then) then(); return; }
-    var p = window.__TAFKHIM__
-      ? Promise.resolve(window.__TAFKHIM__)
-      : fetch('data/tafkhim-print-1421.json').then(function (r) { return r.json(); });
-    p.then(function (d) { state.tfData = d; if (then) then(); })
-      .catch(function () { state.tfData = null; });
-  }
+  /* ٢ يناير: مسار بيانات التلوين أُخرج من المستودع العام والتلوين مسقوط بطلب المالك.
+     الدالة باقية كوصلة فارغة حتى لا ينكسر أي نداء قديم، وبلا أي طلب شبكة. */
+  function loadTafkhim(then) { if (typeof then === 'function') { /* لا شيء */ } }
 
-  function loadTajweed(then) {
-    if (state.tjData) { if (then) then(); return; }
-    var p = window.__TAJWEED__
-      ? Promise.resolve(window.__TAJWEED__)
-      : fetch('data/tj-ref-1421.json').then(function (r) { return r.json(); });
-    p.then(function (d) {
-      state.tjData = d;
-      if (then) then();
-    }).catch(function () { state.tjData = null; });
-  }
+  /* ٢ يناير: مسار بيانات التلوين أُخرج من المستودع العام والتلوين مسقوط بطلب المالك.
+     الدالة باقية كوصلة فارغة حتى لا ينكسر أي نداء قديم، وبلا أي طلب شبكة. */
+  function loadTajweed(then) { if (typeof then === 'function') { /* لا شيء */ } }
 
   // Conventional teaching-mushaf palette. Keyed by the rule classes the source
   // carries, so the colours follow the printed scheme rather than the API's.
@@ -13331,7 +13319,7 @@ function qcfKickFont(pn) {
     });
     Object.keys(CLASS_STYLE).forEach(function (rule) {
       var fam = CLASS_STYLE[rule][0];
-      // «ساكن» مذكور في CLASS_STYLE لكن كوربس التلوين (tj-ref-1421) لا يحمل
+      // «ساكن» مذكور في CLASS_STYLE لكن كوربس التلوين لا يحمل
       // صنفه: لا يُرسم في الصفحة ولا في عرض الآيات. فلا يُضاف له صفّ في
       // المفتاح، لأن الصفّ كان سيَعِد بلونٍ لا يظهر أبدًا.
       if (fam === 'silent') return;
