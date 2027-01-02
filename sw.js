@@ -2,13 +2,17 @@
  Caches the whole app shell and the Quran text so reading works offline.
  Recitations are streamed from mp3quran.net and are deliberately not cached. */
 
-var VERSION = 'quran-v63.90';
+var VERSION = 'quran-v63.91';
 /* قايمتان: الأساسية صارمة — لو واحدة فشلت، التثبيت كله يفشل ويعيد المحاولة في
    التحديث الجاي، بدل كاش ناقص شكله سليم. والثانوية متسامحة وتُسجَّل بالاسم. */
 var CORE = [
  './',
  'index.html',
- 'app-50-442.js',
+ /* ٢ يناير: اسم الحزمة صار يحمل الـrev ويتغيّر كل رفعة، فقائمة ثابتة باسم
+    `app-50-442.js` كانت تكاش نسخة قديمة أبدًا. الصحيح: `build.json` — وهو
+    المفتاح الذي يقول للتطبيق أي حزمة يشغّل — يُكاش، والحزمة نفسها تدخل الكاش
+    عند أول جلب لها (مسار NET_FIRST للـjs). */
+ 'build.json',
  'privacy.html',
  'terms.html',
  'sources.html',
