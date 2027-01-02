@@ -9809,6 +9809,10 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
         /* ٢ يناير: وقت التشغيل كان السطر يُدفع لأعلى فيضيق على الصفحة فتصغر.
            صار يجلس في الفراغ الذي يتركه صفّ الأزرار المخفيّ: مرئيّ في الحالتين،
            وخارج حساب مساحة الصفحة. */
+        /* الفراغ اللي بين صفّ الأزرار وأعلى الصفحة موجود في الطولي وحده (٨٤px
+           على ٣٩٠). في العرضي الهدَر ١٢٨ والصفحة تبدأ ١٣٠ — مفيش فراغ، فالسطر
+           كان بيتخبّى تحت الهدَر (قِيس على ١٢٨٠×٧٢٠: الـDOM يقول ظاهر والشاشة
+           فاضية). السطر يفضل مكانه تحت الصفحة في العرضي. */
         if (pl0 > 0) {
           var hdr0 = document.querySelector('header');
           var rowH = 61;
@@ -9816,7 +9820,10 @@ st.textContent += "\n.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}\n" +
             var rh = Math.round(hdr0.firstElementChild.getBoundingClientRect().height);
             if (rh > 20) rowH = rh;
           }
-          var topV = rowH + 'px';
+          /* الطولي: تحت صفّ الأيقونات (٨٨). العرضي: مكانه القديم ٢٦ داخل الهدَر،
+             وإلا نزل فوق أعلى الصفحة وغطّى شريطها. */
+          var __port = !(window.matchMedia && window.matchMedia('(orientation: landscape)').matches);
+          var topV = (__port ? Math.max(88, rowH + 6) : 26) + 'px';
           if (st0.style.top !== topV) st0.style.top = topV;
           if (st0.style.bottom !== 'auto') st0.style.bottom = 'auto';
         } else {
@@ -15139,7 +15146,17 @@ function qcfKickFont(pn) {
          كان السطر تحت الصفحة، ووقت التشغيل يدفعه المشغّل لأعلى فتضيق المساحة
          وتصغر الصفحة (٤٧٨ ← ٤١٤ طولًا، ٤٠٩ ← ٣٤٥ عرضًا). صار السطر في الفراغ:
          مرئيّ في الحالتين، وخارج التخطيط، فلا يدفع شيئًا. */
-      'body.player-on .pg-status{padding:4px 12px 6px;row-gap:0;gap:6px;background:var(--paper);z-index:7}' +
+      /* ٢ يناير (قياس المالك): الهدَر sticky z-index 30 والستاتس 7 فالسطر بيترسم
+         تحته، وخلفية --paper في الغامق = rgb(14,21,18) = نفس الخلفية. السطر قاعد
+         على الهدَر مش على ورق الصفحة: خلفية شفافة وz-index فوق ٣٠. */
+      /* وقت التشغيل في الفراغ: سطر التنقّل لوحده — بلا أزرار وضع وبلا «راجعت هذا
+         الوجه» (مكانهم تحت الصفحة)، وتحت صفّ الأيقونات لا فوقه. */
+      '@media (orientation:portrait){body.player-on .pg-status{padding:2px 12px;row-gap:0;gap:6px;' +
+      'background:transparent;z-index:31;flex-wrap:nowrap;overflow-x:auto;max-height:40px}' +
+      'body.player-on .pg-status .ps-draw,body.player-on .pg-status .ps-rev{display:none!important}}' +
+      /* العرضي: صفّ واحد بدل صفّين. بارتفاع ٨١ كان يأكل من مساحة الصفحة فتنكمش
+         ١٢٪ وقت التشغيل (قِيس ٤١٠ ← ٣٦١ على ١٢٨٠×٧٢٠). صفّ واحد = ٤١px. */
+      '@media (orientation:landscape){body.player-on .pg-status{flex-wrap:nowrap;overflow-x:auto}}' +
       'body.player-on .pg-status .ps-step{height:26px}' +
       'body.player-on .pg-status .ps-c{font-size:12.5px}';
     (document.head || document.documentElement).appendChild(st);
