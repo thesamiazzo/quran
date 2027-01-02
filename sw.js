@@ -2,7 +2,7 @@
  Caches the whole app shell and the Quran text so reading works offline.
  Recitations are streamed from mp3quran.net and are deliberately not cached. */
 
-var VERSION = 'quran-v64.1';
+var VERSION = 'quran-v64.2';
 /* قايمتان: الأساسية صارمة — لو واحدة فشلت، التثبيت كله يفشل ويعيد المحاولة في
    التحديث الجاي، بدل كاش ناقص شكله سليم. والثانوية متسامحة وتُسجَّل بالاسم. */
 var CORE = [
@@ -32,6 +32,7 @@ var CORE = [
  'data/edition-1405.json',
  'data/lang-by-country.json',
  'fonts/quran-scheherazade.woff2',
+ 'fonts/amiri-quran-arabic.woff2',
  'fonts/plex-400-arabic.woff2',
  'fonts/plex-500-arabic.woff2',
  'fonts/plex-600-arabic.woff2',
