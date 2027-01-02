@@ -41,10 +41,34 @@
     d.appendChild(b);
     (document.body || document.documentElement).appendChild(d);
   }
+  /* ٢ يناير (rev24): الارتداد إلى نسخة محفوظة كان **صامتًا** — شبكة تُقطع (504) فيعمل
+     التطبيق بنسخة قديمة والمستخدم لا يدري. الصمت هو العيب، لا الارتداد: النسخة المحفوظة
+     تُعرض الآن **مع إعلان ظاهر** وزر تحديث، ويبقى `fail()` للحالة التي تفشل فيها كلتاهما. */
+  function noticeOld() {
+    if (document.getElementById('boot-old')) return;
+    var d = document.createElement('div');
+    d.id = 'boot-old';
+    d.setAttribute('role', 'status');
+    d.dir = 'rtl';
+    d.style.cssText = 'position:fixed;inset:auto 12px 24px;background:#3a2f10;color:#f8f5ed;' +
+      'padding:12px 14px;border-radius:12px;font:14px/1.6 system-ui,"IBM Plex Sans Arabic",sans-serif;' +
+      'z-index:99999;display:flex;gap:10px;align-items:center;justify-content:space-between';
+    var t = document.createElement('span');
+    t.textContent = 'تعذّر تحميل أحدث نسخة. تُعرض نسخة محفوظة على جهازك وقد تكون أقدم.';
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = 'تحديث';
+    b.style.cssText = 'background:#f8f5ed;color:#0e1512;border:0;border-radius:8px;padding:7px 12px;' +
+      'font:inherit;font-weight:600;white-space:nowrap';
+    b.onclick = function () { location.reload(); };
+    d.appendChild(t);
+    d.appendChild(b);
+    (document.body || document.documentElement).appendChild(d);
+  }
   function load(name, tried) {
     var s = document.createElement('script');
     s.src = '/quran/' + name + '?v=1';
-    s.onload = function () { remember(name); };
+    s.onload = function () { remember(name); if (tried) noticeOld(); };
     s.onerror = function () {
       var lg = lastGood();
       if (!tried && lg && lg !== name) { load(lg, true); return; }
