@@ -1,0 +1,12 @@
+adhan.mp3 — licence and attribution
+=====================================
+
+File:        adhan.mp3 (in this repository, at audio/adhan.mp3)
+Author:      Seyfula Islam (recorded and uploaded to Wikimedia Commons)
+Source:      Wikimedia Commons — https://commons.wikimedia.org/wiki/File:Adhan,_Great_Mosque_of_Mecca_-_Jan_21,_2013.webm
+Original licence: Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+             https://creativecommons.org/licenses/by/3.0/
+
+This file is a derivative: the original was re-encoded to 48 kbit/s mono (duration 3:17).
+CC BY 3.0 requires attribution; it carries no ShareAlike term, so this derivative is
+distributed under CC BY 3.0 with the attribution above.
